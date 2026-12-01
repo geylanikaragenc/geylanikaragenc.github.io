@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Geylani Karagenç</title>
+<meta name="description" content="İstanbul Aydın Üniversitesi siber güvenlik öğrencisi Geylani Karagenç'in kişisel sitesi: projeler, yetenekler, sertifikalar ve yazılar.">
+<meta name="theme-color" content="#061215">
+<meta property="og:title" content="Geylani Karagenç">
+<meta property="og:description" content="Siber güvenlik öğrencisi, İstanbul Aydın Üniversitesi. Projeler, yetenekler ve yazılar.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061215'/%3E%3Cpath d='M9 10l7 12 7-12' stroke='%2356e0cb' stroke-width='2' fill='none'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='23' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='16' cy='22' r='3.4' fill='%23ff6b5a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/early.js"></script>
+</head>
+<body>
+<a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
+
+<div id="boot" aria-hidden="true">
+  <div class="boot-box">
+    <pre id="boot-lines"></pre>
+    <p class="boot-skip" data-i18n="boot.skip">geçmek için tıkla</p>
+  </div>
+</div>
+
+<header class="bar" id="bar">
+  <div class="bar-row">
+    <a class="logo" href="#top" aria-label="Geylani Karagenç, başa dön">gk<span class="cur">_</span></a>
+    <nav id="nav-links" class="links" aria-label="Bölümler">
+      <a href="#hakkimda" data-i18n="nav.about">Hakkımda</a>
+      <a href="#yetenekler" data-i18n="nav.skills">Yetenekler</a>
+      <a href="#projeler" data-i18n="nav.projects">Projeler</a>
+      <a href="#egitim" data-i18n="nav.education">Eğitim</a>
+      <a href="#blog" data-i18n="nav.blog">Blog</a>
+      <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
+    </nav>
+    <div class="bar-r">
+      <button id="lang-btn" class="chip" type="button" lang="en" data-i18n="nav.lang">English</button>
+      <button id="menu-btn" class="chip menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" data-i18n="nav.menu">Menü</button>
+    </div>
+  </div>
+  <div class="ticker" id="ticker" role="region" aria-label="Duyurular">
+    <span class="tick-label"><span class="dot" aria-hidden="true"></span><span data-i18n="tick.label">Duyurular</span></span>
+    <div class="tick-view" id="tick-view" tabindex="0"><div class="tick-track" id="tick-track"></div></div>
+  </div>
+</header>
+
+<main id="home">
+  <section id="top" class="hero">
+    <canvas id="net" aria-hidden="true"></canvas>
+    <p class="hint" data-i18n="hero.hint">Ağ canlı: imleci gezdir, bir yere tıkla.</p>
+    <div class="hero-in">
+      <p class="status"><span class="dot" aria-hidden="true"></span><b data-i18n="top.status">Staja ve işe açık</b><span data-i18n="top.city">İstanbul</span><time id="clock"></time></p>
+      <p class="kicker" data-i18n="hero.kicker">Siber güvenlik öğrencisi, İstanbul Aydın Üniversitesi</p>
+      <h1 id="name" aria-label="Geylani Karagenç"><span class="l1" aria-hidden="true">Geylani</span><span class="l2" aria-hidden="true">Karagenç</span></h1>
+      <p class="lead" data-i18n="hero.lead">Ağları dinliyor, paketleri inceliyor, güvenli ve kullanışlı web uygulamaları geliştiriyorum.</p>
+      <div class="ctas">
+        <a class="btn pri" href="#projeler" data-i18n="hero.cta1">Projelerime bak</a>
+        <a class="btn" href="#iletisim" data-i18n="hero.cta2">İletişime geç</a>
+      </div>
+      <dl class="meta">
+        <div><dt data-i18n="hero.m.field">Alan</dt><dd data-i18n="hero.m.fieldv">Siber güvenlik ve yazılım</dd></div>
+        <div><dt data-i18n="hero.m.base">Konum</dt><dd data-i18n="hero.m.basev">İstanbul, Türkiye</dd></div>
+        <div><dt data-i18n="hero.m.mode">Çalışma şekli</dt><dd data-i18n="hero.m.modev">Ofis, hibrit veya uzaktan</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="hakkimda" class="band about">
+    <div class="wrap">
+      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="about.title">Hakkımda</span></h2>
+      <div class="about-grid">
+        <div class="prose">
+          <p data-i18n="about.p1"></p>
+          <p data-i18n="about.p2"></p>
+          <p data-i18n="about.p3"></p>
+        </div>
+        <figure class="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>geylani@iau: ~</span></div>
+<pre><span class="pr">$</span> whoami
+<span class="out">geylani karagenç</span>
+<span class="pr">$</span> cat hedef.txt
+<span class="out" data-i18n="about.goal">siber güvenlikte Türkiye ve dünya</span>
+<span class="pr">$</span> ls ~/simdi
+<span class="out" data-i18n="about.now">Wireshark, Nmap, Linux</span>
+<span class="pr">$</span> echo $ACIK
+<span class="out" data-i18n="about.open">staj, proje, iş birliği</span>
+<span class="pr">$</span> <span class="caret" aria-hidden="true"></span></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="yetenekler" class="band alt skills">
+    <div class="wrap">
+      <div class="sk-head">
+        <div>
+          <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="skills.title">Yetenekler</span></h2>
+          <p class="sub" data-i18n="skills.lead">GitHub'daki projelerimden ve sertifikalarımdan derlendi.</p>
+        </div>
+        <ul class="legend">
+          <li><i class="lg used" aria-hidden="true"></i><span data-i18n="skills.used">Projede kullandım</span></li>
+          <li><i class="lg learning" aria-hidden="true"></i><span data-i18n="skills.learning">Öğreniyorum</span></li>
+        </ul>
+      </div>
+      <div class="sk-grid" id="sk-grid"></div>
+      <p class="soft"><b data-i18n="skills.soft">Ayrıca</b> <span data-i18n="skills.softv">Ekip çalışması, problem çözme, disiplin ve hızlı öğrenme.</span></p>
+    </div>
+  </section>
+
+  <section id="projeler" class="band projects">
+    <div class="wrap">
+      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="projects.title">Projeler</span></h2>
+
+      <article class="proj tp">
+        <div class="proj-text">
+          <p class="pill" data-i18n="tp.tag">Öne çıkan proje</p>
+          <h3>TablePay</h3>
+          <p class="proj-sub" data-i18n="tp.sub">QR ile masadan sipariş ve ödeme</p>
+          <p data-i18n="tp.desc"></p>
+          <ul class="pts">
+            <li data-i18n="tp.p1"></li>
+            <li data-i18n="tp.p2"></li>
+            <li data-i18n="tp.p3"></li>
+            <li data-i18n="tp.p4"></li>
+          </ul>
+          <ul class="chips"><li>Node.js</li><li>Express</li><li>iyzico</li><li>Firebase</li><li>QR</li><li>node:test</li></ul>
+          <p class="state"><span class="dot" aria-hidden="true"></span><span data-i18n="tp.status">Durum: demo hazır</span></p>
+        </div>
+        <figure class="phone-wrap">
+          <div class="phone" id="tp-phone" role="group" aria-label="TablePay demo" aria-live="polite"></div>
+          <figcaption data-i18n="tp.try">Telefondaki demoyu dene</figcaption>
+        </figure>
+      </article>
+
+      <article class="proj rs">
+        <div class="rs-head">
+          <div>
+            <p class="pill" data-i18n="rs.tag">20 sitelik seri</p>
+            <h3 data-i18n="rs.title">20 restoran için web sitesi serisi</h3>
+            <p data-i18n="rs.desc"></p>
+            <ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Node.js</li><li>Cloudflare Tunnel</li></ul>
+            <p class="state"><span class="dot c" aria-hidden="true"></span><span data-i18n="rs.status">Durum: işletmelere sunuluyor</span></p>
+          </div>
+          <ul class="pts">
+            <li data-i18n="rs.p1"></li>
+            <li data-i18n="rs.p2"></li>
+            <li data-i18n="rs.p3"></li>
+            <li data-i18n="rs.p4"></li>
+          </ul>
+        </div>
+        <div class="rs-track" id="rs-track" tabindex="0" aria-label="Restoran siteleri galerisi">
+          <figure class="rs-item"><img src="img/rs-01.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-02.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-03.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-04.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-05.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-06.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-07.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-08.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-09.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-10.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-11.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-12.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-13.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-14.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-15.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-16.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-17.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-18.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-19.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+          <figure class="rs-item"><img src="img/rs-20.jpg" width="360" height="720" loading="lazy" decoding="async" alt="Konsept restoran sitesi, mobil görünüm" data-i18n-alt="rs.alt"></figure>
+        </div>
+        <div class="rs-ctl">
+          <button class="mini" id="rs-prev" type="button" data-i18n="rs.prev">Önceki</button>
+          <button class="mini" id="rs-next" type="button" data-i18n="rs.next">Sonraki</button>
+          <p class="note" data-i18n="rs.note"></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="egitim" class="band alt edu">
+    <div class="wrap">
+      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="edu.title">Eğitim ve sertifikalar</span></h2>
+      <div class="school">
+        <div>
+          <h3 data-i18n="edu.school">İstanbul Aydın Üniversitesi</h3>
+          <p data-i18n="edu.degree">Önlisans, Siber Güvenlik</p>
+        </div>
+        <p class="mut"><span data-i18n="edu.date"></span><br><span data-i18n="edu.note"></span></p>
+      </div>
+      <div class="tl" id="tl">
+        <div class="tl-track"><div class="tl-fill" id="tl-fill"></div></div>
+        <div class="tl-m dn first" data-when="2025-09-15"><span><b data-i18n="edu.start">Başlangıç</b><em></em></span></div>
+        <div class="tl-m up first" data-when="2025-10-15"><span><b data-i18n="edu.certm">2 sertifika</b><em></em></span></div>
+        <div class="tl-m up today" data-when="today"><span><b data-i18n="edu.today">Bugün</b><em></em></span></div>
+        <div class="tl-m dn last" data-when="2027-06-15"><span><b data-i18n="edu.grad">Mezuniyet</b><em></em></span></div>
+      </div>
+      <div class="edu-cols">
+        <div>
+          <h3 class="h3" data-i18n="edu.certs">Sertifikalar</h3>
+          <ul class="list">
+            <li><b data-i18n="cert.net">Ağ Temelleri</b><span class="mut" data-i18n="cert.date">Ekim 2025</span><span class="mut">BTK Akademi</span></li>
+            <li><b data-i18n="cert.sec">Siber Güvenliğe Giriş</b><span class="mut" data-i18n="cert.date">Ekim 2025</span><span class="mut">BTK Akademi</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="h3" data-i18n="edu.langs">Diller</h3>
+          <ul class="list">
+            <li><b data-i18n="lang.tr">Türkçe</b><span class="mut" data-i18n="lang.trl">Ana dil</span></li>
+            <li><b data-i18n="lang.en">İngilizce</b><span class="mut" data-i18n="lang.enl">Tam profesyonel yetkinlik</span></li>
+            <li><b data-i18n="lang.pl">Lehçe</b><span class="mut" data-i18n="lang.pll">Başlangıç</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="iletisim" class="band alt contact">
+    <div class="wrap">
+      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="contact.title">İletişim</span></h2>
+      <p class="big" data-i18n="contact.big">Bağlantı kuralım.</p>
+      <p class="sub" data-i18n="contact.lead"></p>
+      <div class="cgrid">
+        <div class="crow"><span class="cl" data-i18n="contact.email">E-posta</span><a href="mailto:geylanikaragenc@stu.aydin.edu.tr">geylanikaragenc@stu.aydin.edu.tr</a><button class="mini" type="button" data-copy="geylanikaragenc@stu.aydin.edu.tr" data-i18n="contact.copy">Kopyala</button></div>
+        <div class="crow"><span class="cl" data-i18n="contact.phone">Telefon</span><span id="phone-slot"><button class="mini" id="phone-btn" type="button" data-i18n="contact.phoneBtn">Numarayı göster</button></span></div>
+        <div class="crow"><span class="cl">GitHub</span><a href="https://github.com/geylanikaragenc" target="_blank" rel="noopener">github.com/geylanikaragenc</a></div>
+        <div class="crow"><span class="cl">Instagram</span><a href="https://www.instagram.com/emre.maestro34/" target="_blank" rel="noopener">@emre.maestro34</a></div>
+      </div>
+      <p id="copy-status" class="sr" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<button class="blog-tab" id="blog-tab" type="button" aria-controls="blog-drawer" aria-expanded="false"><span data-i18n="blog.title">Blog</span><b id="blog-count" aria-hidden="true"></b></button>
+<div class="scrim" id="scrim" hidden></div>
+<aside id="blog-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="blog-h" hidden>
+  <div class="dr-head">
+    <div>
+      <h2 id="blog-h"><span class="path" aria-hidden="true">~/</span><span data-i18n="blog.title">Blog</span></h2>
+      <p class="mut" data-i18n="blog.lead">Öğrendiklerim, denediklerim ve kısa notlarım.</p>
+    </div>
+    <button class="mini" id="blog-close" type="button" data-i18n="blog.close">Kapat</button>
+  </div>
+  <div class="dr-body" id="post-list"></div>
+</aside>
+<div id="term" class="term-dlg" role="dialog" aria-modal="true" aria-label="Blog terminali" hidden></div>
+
+<footer class="foot">
+  <span>© <span id="year">2026</span> Geylani Karagenç</span>
+  <span data-i18n="footer.made">İstanbul'da elle kodlandı</span>
+  <nav aria-label="Alt bağlantılar">
+    <a href="https://github.com/geylanikaragenc" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.instagram.com/emre.maestro34/" target="_blank" rel="noopener">Instagram</a>
+    <a href="#top" data-i18n="footer.top">Başa dön</a>
+  </nav>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/blogstore.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/ghwriter.js"></script>
+<script src="js/network.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
