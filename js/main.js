@@ -33,6 +33,7 @@
     renderPhone();
     placeTimeline();
     updateClock();
+    if (gamesOpen) Games.menu();
     if (termBuilt) { const keep = termOpen; const draft = $('#post-text') ? $('#post-text').value : ''; termBuilt = false; if (keep) { buildTerm(); showPanel(); if ($('#post-text')) $('#post-text').value = draft; } }
   }
   $('#lang-btn').addEventListener('click', () => setLang(lang === 'tr' ? 'en' : 'tr'));
@@ -176,6 +177,7 @@
   }
   function openDrawer(id) {
     target = id || null;
+    if (gamesOpen) closeGames(true);
     if (!drawerOpen) {
       drawerOpener = document.activeElement;
       drawer.hidden = false; scrim.hidden = false; drawerOpen = true;
@@ -197,7 +199,7 @@
   }
   tab.addEventListener('click', () => { if (location.hash === '#blog') openDrawer(null); else location.hash = 'blog'; });
   $('#blog-close').addEventListener('click', () => closeDrawer(false));
-  scrim.addEventListener('click', () => closeDrawer(false));
+  scrim.addEventListener('click', () => { closeDrawer(false); closeGames(false); });
   drawer.addEventListener('click', e => {
     const b = e.target.closest('[data-link]'); if (!b) return;
     const url = location.origin + location.pathname + '#yazi-' + b.getAttribute('data-link');
@@ -211,6 +213,32 @@
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   };
   drawer.addEventListener('keydown', e => trap(drawer, e));
+
+  /* ---------- oyunlar çekmecesi ---------- */
+  const gDrawer = $('#games-drawer'), gTab = $('#games-tab');
+  let gamesOpen = false, gamesOpener = null, gamesMounted = false;
+  function openGames() {
+    if (drawerOpen) closeDrawer(true);
+    if (gamesOpen) return;
+    gamesOpener = document.activeElement;
+    gDrawer.hidden = false; scrim.hidden = false; gamesOpen = true;
+    gTab.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    if (!gamesMounted) { Games.mount($('#games-body'), { t: k => t(k) }); gamesMounted = true; } else Games.menu();
+    $('#games-close').focus();
+  }
+  function closeGames(fromRoute) {
+    if (!gamesOpen) return;
+    Games.stop();
+    gDrawer.hidden = true; scrim.hidden = true; gamesOpen = false;
+    gTab.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (!fromRoute && location.hash === '#oyunlar') clearHash();
+    if (gamesOpener && gamesOpener.focus) gamesOpener.focus();
+  }
+  gTab.addEventListener('click', () => { if (location.hash === '#oyunlar') openGames(); else location.hash = 'oyunlar'; });
+  $('#games-close').addEventListener('click', () => closeGames(false));
+  gDrawer.addEventListener('keydown', e => trap(gDrawer, e));
 
   /* ---------- duyuru bandı ---------- */
   const track = $('#tick-track'), tview = $('#tick-view');
@@ -287,6 +315,7 @@
 
   function openTerm() {
     if (drawerOpen) closeDrawer(true);
+    if (gamesOpen) closeGames(true);
     if (!termBuilt) buildTerm();
     if (!termOpen) { termOpener = document.activeElement; term.hidden = false; termOpen = true; document.body.style.overflow = 'hidden'; }
     if (!greeted) { greeted = true; log('$ ssh geylani@blog', 'dim'); }
@@ -365,13 +394,15 @@
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'terminal') { openTerm(); return; }
     closeTerm(true);
+    if (h === 'oyunlar') { openGames(); return; }
+    closeGames(true);
     if (h === 'blog' || h.indexOf('yazi-') === 0) { openDrawer(h.indexOf('yazi-') === 0 ? h.slice(5) : null); return; }
     closeDrawer(true);
   }
   window.addEventListener('hashchange', () => { $('#bar').classList.remove('open'); route(); });
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    if (termOpen) closeTerm(false); else if (drawerOpen) closeDrawer(false);
+    if (e.key !== 'Escape') { if (gamesOpen) Games.key(e); return; }
+    if (termOpen) closeTerm(false); else if (gamesOpen) closeGames(false); else if (drawerOpen) closeDrawer(false);
   });
 
   /* ---------- TablePay demosu ---------- */
@@ -470,7 +501,7 @@
   loadPosts();
   route();
   const h0 = location.hash.slice(1);
-  if (h0 && h0 !== 'blog' && h0 !== 'terminal' && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
+  if (h0 && h0 !== 'blog' && h0 !== 'terminal' && h0 !== 'oyunlar' && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
   boot(() => { decrypt(); });
   if (typeof initNetwork === 'function') initNetwork($('#net'), { reduced: reduced });
 }
