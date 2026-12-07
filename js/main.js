@@ -18,6 +18,7 @@
   function applyI18n() {
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-alt]').forEach(el => { el.alt = t(el.getAttribute('data-i18n-alt')); });
+    $$('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'))); });
     root.lang = lang;
     $('#lang-btn').lang = lang === 'tr' ? 'en' : 'tr';
     const md = $('meta[name="description"]');
@@ -28,6 +29,7 @@
     store('lang', l);
     applyI18n();
     renderSkills();
+    renderCourses();
     renderBlog();
     renderTicker();
     renderPhone();
@@ -446,6 +448,42 @@
     const nb = $('#tp-phone button'); if (nb && e.detail === 0) nb.focus();
   });
 
+  /* ---------- uygulama ekranları (QuaTro, Codlab) ---------- */
+  $$('.app-view').forEach(view => {
+    const main = $('.app-main', view), cap = $('.app-cap', view), ths = $$('.app-th', view);
+    let cur = 0, timer = null, seen = false;
+    const show = (i, user) => {
+      cur = (i + ths.length) % ths.length;
+      const b = ths[cur], key = b.getAttribute('data-cap');
+      ths.forEach((x, j) => { x.classList.toggle('on', j === cur); x.setAttribute('aria-selected', j === cur ? 'true' : 'false'); });
+      main.src = b.getAttribute('data-src');
+      main.setAttribute('data-i18n-alt', key); main.alt = t(key);
+      cap.setAttribute('data-i18n', key); cap.textContent = t(key);
+      if (user) stop();
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const start = () => { if (!reduced && !timer) timer = setInterval(() => show(cur + 1), 4200); };
+    ths.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
+    $('.app-thumbs', view).addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); show(cur + (e.key === 'ArrowRight' ? 1 : -1), true); ths[cur].focus();
+    });
+    view.addEventListener('pointerenter', stop);
+    view.addEventListener('pointerleave', () => { if (seen) start(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { seen = true; start(); } else stop(); }), { threshold: .4 }).observe(view);
+    }
+  });
+
+  /* ---------- bölüm dersleri ---------- */
+  function renderCourses() {
+    if (typeof COURSES === 'undefined' || !$('#crs-now')) return;
+    const li = c => '<li><code>' + esc(c.c) + '</code><span>' + esc(pick(c)) + (c.el ? ' <em>' + esc(t('crs.elective')) + '</em>' : '') + '</span></li>';
+    $('#crs-now').innerHTML = COURSES.now.map(li).join('');
+    $('#crs-done').innerHTML = COURSES.done.map(li).join('');
+    $('#crs-learned').innerHTML = COURSES.learned.map(x => '<span class="lchip">' + esc(typeof x === 'string' ? x : pick(x)) + '</span>').join('');
+  }
+
   /* ---------- galeri ---------- */
   const rsTrack = $('#rs-track');
   const slide = dir => rsTrack.scrollBy({ left: dir * Math.max(rsTrack.clientWidth * .8, 180), behavior: reduced ? 'auto' : 'smooth' });
@@ -493,6 +531,7 @@
   $('#year').textContent = new Date().getFullYear();
   applyI18n();
   renderSkills();
+  renderCourses();
   renderPhone();
   placeTimeline();
   updateClock();

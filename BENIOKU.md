@@ -13,10 +13,11 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `data/posts.json` | **Blog yazıları ve duyurular** (terminalden yazılır) |
 | `js/blogstore.js`, `js/ghwriter.js` | Blog verisi ve GitHub'a yazma |
 | `js/skills.js` | Yetenekler ve kanıtları |
+| `js/courses.js` | Bölüm dersleri (bu dönem / tamamlanan); yeni dönemde buradan güncellenir |
 | `js/markdown.js` | Yazıları biçimlendiren küçük çevirici |
 | `js/network.js` | Girişteki canlı ağ animasyonu |
 | `js/main.js` | Dil, açılış, blog çekmecesi, duyuru bandı, terminal, TablePay demosu, galeri, iletişim |
-| `img/` | Restoran sitelerinin mobil önizlemeleri |
+| `img/` | Restoran sitelerinin mobil önizlemeleri (`rs-*`), QuaTro Cyber Simulator (`qt-*`) ve QuaTro Codlab (`cl-*`) ekranları |
 | `CNAME` | GitHub Pages için alan adı |
 
 ## Blog ve duyurular
