@@ -1,8 +1,8 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.quatrostudios.codlab",
-        "sha256_cert_fingerprints": ["73:D3:3F:74:24:7E:14:0D:40:F6:79:95:DF:B4:38:A8:1F:17:39:39:EB:0C:B1:29:FA:9E:84:B0:76:49:51:B4"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.quatrostudios.codlab",
+    "sha256_cert_fingerprints": ["A5:48:EF:77:42:41:57:A0:78:60:27:42:1C:96:79:F6:0F:70:9C:51:65:96:10:E6:94:FB:F2:32:A4:84:20:A0"]
+  }
+}]
