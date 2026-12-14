@@ -205,6 +205,12 @@ a.tick-it:hover{color:var(--aqua)}
 .proj.app.violet .proj-sub{color:#a996ff}
 .proj.app.violet .pts li::before{border-color:#a996ff}
 .proj.app.violet .app-view::before{background:radial-gradient(closest-side,rgba(124,92,255,.32),transparent)}
+.proj.store .proj-sub{color:#e2c98f}
+.proj.store .pts li::before{border-color:#e2c98f}
+.store-view{position:relative;isolation:isolate;margin:0}
+.store-view::before{content:"";position:absolute;inset:8% 6% 10%;z-index:-1;background:radial-gradient(closest-side,rgba(226,201,143,.22),transparent);filter:blur(30px)}
+.store-view a{display:block;border-radius:14px}
+.store-view img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 40px 80px -34px rgba(0,0,0,.9)}
 .app-cta{margin:22px 0 0}
 .app-cta .btn{gap:2px}
 .app-view{position:relative;isolation:isolate;display:grid;justify-items:center;gap:12px;margin:0}
