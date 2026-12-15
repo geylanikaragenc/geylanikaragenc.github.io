@@ -143,8 +143,8 @@
   };
   function loadPosts() {
     if (postsReq) return postsReq;
-    postsReq = fetch('data/posts.json?v=' + Date.now(), { cache: 'no-store' })
-      .then(r => { if (r.status === 404) return []; if (!r.ok) throw new Error('http'); return r.json(); })
+    postsReq = PasskeyBlog.readPosts()
+      .catch(() => fetch('data/posts.json?v=' + Date.now(), { cache: 'no-store' }).then(r => { if (r.status === 404) return []; if (!r.ok) throw new Error('http'); return r.json(); }))
       .then(j => { POSTS = merge(BlogStore.normalizePosts(j)); postsState = 'ok'; })
       .catch(() => { POSTS = merge(POSTS); postsState = POSTS.length ? 'ok' : 'error'; })
       .then(() => { postsReq = null; renderBlog(); renderTicker(); });
@@ -371,16 +371,11 @@
   }
   window.addEventListener('resize', () => { clearTimeout(renderTicker.tm); renderTicker.tm = setTimeout(renderTicker, 250); });
 
-  /* ---------- sahibine özel terminal (#terminal) ---------- */
-  const TOKEN_KEY = 'gk_gh_token';
-  const tokenStore = {
-    get() { try { return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } },
-    set(v, remember) { try { (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, v); } catch (e) { /* yok */ } },
-    clear() { try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e) { /* yok */ } }
-  };
+  /* ---------- sahibine özel terminal (#terminal): parmak iziyle giriş ---------- */
   const term = $('#term');
-  let termBuilt = false, termOpen = false, termOpener = null, myPosts = [], greeted = false;
+  let termBuilt = false, termOpen = false, termOpener = null, myPosts = [], greeted = false, registered = null;
   const errMsg = e => t('term.err.' + ((e && e.code) || 'http'));
+  const FP_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg>';
 
   function log(text, cls) {
     const p = document.createElement('p');
@@ -394,36 +389,47 @@
     term.innerHTML = '<div class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>geylani@blog: ~</span>' +
       '<button class="mini" id="term-close" type="button">' + esc(t('term.close')) + '</button></div><div class="term-scroll">' +
       '<div class="term-log" id="term-log" aria-live="polite">' + oldLog + '</div>' +
-      '<form class="tform" id="login-form" hidden autocomplete="off"><label class="pl" for="tok">$ login · ' + esc(t('term.login')) + '</label>' +
-      '<input class="tin" id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">' +
-      '<div class="trow"><label class="tchk"><input type="checkbox" id="remember" checked><span>' + esc(t('term.remember')) + '</span></label>' +
-      '<button class="tbtn" type="submit">' + esc(t('term.enter')) + '</button></div>' +
-      '<details class="thelp"><summary>' + esc(t('term.help')) + '</summary><p>' + esc(t('term.helpText')) + '</p>' +
-      '<p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></p></details></form>' +
+      '<div class="tform fp-login" id="login-form" hidden><p class="pl">$ login · ' + esc(t('term.fp.intro')) + '</p>' +
+      '<button class="fp-btn" id="fp-btn" type="button">' + FP_SVG + '<span id="fp-lbl">' + esc(t('term.fp.login')) + '</span></button>' +
+      '<p class="mut fp-note" id="fp-note"></p></div>' +
       '<form class="tform" id="compose-form" hidden><label class="pl" for="post-text">$ nano yeni-yazi.md</label>' +
       '<textarea class="tarea" id="post-text" placeholder="' + esc(t('term.placeholder')) + '"></textarea>' +
       '<div class="trow"><label class="tchk"><input type="checkbox" id="post-announce"><span>' + esc(t('term.announce')) + '</span></label>' +
       '<span class="sp" id="post-count">0 ' + esc(t('term.chars')) + '</span></div>' +
       '<div class="trow"><button class="tbtn" id="share-btn" type="submit">' + esc(t('term.share')) + '</button>' +
       '<button class="tbtn ghost" id="note-btn" type="button">' + esc(t('term.note')) + '</button>' +
+      '<button class="tbtn ghost" id="addkey-btn" type="button">' + esc(t('term.fp.add')) + '</button>' +
       '<button class="tbtn warn" id="logout-btn" type="button">' + esc(t('term.logout')) + '</button></div>' +
       '<p class="t-h">$ ls ~/paylasimlar · ' + esc(t('term.recent')) + '</p><ul class="mine" id="my-posts"></ul></form></div></div>';
     termBuilt = true;
 
     $('#term-close').addEventListener('click', () => closeTerm(false));
     term.addEventListener('keydown', e => trap(term, e));
-    $('#login-form').addEventListener('submit', e => { e.preventDefault(); doLogin(); });
+    $('#fp-btn').addEventListener('click', doLogin);
     $('#compose-form').addEventListener('submit', e => { e.preventDefault(); doPublish('post'); });
     $('#note-btn').addEventListener('click', () => doPublish('note'));
-    $('#logout-btn').addEventListener('click', () => { tokenStore.clear(); log('$ logout', 'dim'); showLogin(); });
+    $('#addkey-btn').addEventListener('click', addDevice);
+    $('#logout-btn').addEventListener('click', () => { PasskeyBlog.logout(); log('$ logout', 'dim'); showLogin(); });
     const area = $('#post-text');
     area.addEventListener('input', () => { $('#post-count').textContent = area.value.length + ' ' + t('term.chars'); });
     area.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doPublish('post'); } });
     $('#my-posts').addEventListener('click', onDelete);
   }
-  function showLogin() { $('#login-form').hidden = false; $('#compose-form').hidden = true; $('#tok').focus(); }
+  function setFpLabel() {
+    const lbl = $('#fp-lbl'), note = $('#fp-note'); if (!lbl) return;
+    lbl.textContent = t(registered === false ? 'term.fp.setup' : 'term.fp.login');
+    note.textContent = !PasskeyBlog.supported() ? t('term.err.unsupported') : registered === false ? t('term.fp.first') : '';
+  }
+  function showLogin() {
+    $('#login-form').hidden = false; $('#compose-form').hidden = true; setFpLabel(); $('#fp-btn').focus();
+    PasskeyBlog.status().then(s => { registered = !!s.registered; setFpLabel(); }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
+  }
   function showCompose() { $('#login-form').hidden = true; $('#compose-form').hidden = false; $('#post-text').focus(); renderMine(); }
-  function showPanel() { if (tokenStore.get()) { showCompose(); refreshMine(); } else showLogin(); }
+  function showPanel() {
+    if (!PasskeyBlog.session.get()) { showLogin(); return; }
+    PasskeyBlog.status().then(s => { registered = !!s.registered; if (s.session) { showCompose(); refreshMine(); } else { PasskeyBlog.session.clear(); showLogin(); } })
+      .catch(e => { log('[HATA] ' + errMsg(e), 'err'); showLogin(); });
+  }
   function setBusy(b) { $$('#compose-form button, #login-form button', term).forEach(x => { x.disabled = b; }); }
 
   function openTerm() {
@@ -440,23 +446,27 @@
   }
 
   function doLogin() {
-    const input = $('#tok'), v = input.value.trim();
-    log('$ login', 'dim'); log(t('term.checking'), 'dim');
-    setBusy(true);
-    GHWriter.verifyToken(v).then(() => {
-      tokenStore.set(v, $('#remember').checked);
-      input.value = '';
-      log('[ OK ] ' + t('term.ok'), 'ok');
+    const first = registered === false;
+    log(first ? '$ passkey --register' : '$ passkey --login', 'dim'); log(t('term.fp.wait'), 'dim');
+    setBusy(true); $('#fp-btn').classList.add('scan');
+    (first ? PasskeyBlog.register(navigator.platform || '') : PasskeyBlog.login()).then(() => {
+      registered = true;
+      log('[ OK ] ' + t(first ? 'term.fp.added' : 'term.ok'), 'ok');
       showCompose(); refreshMine();
-    }).catch(e => { log('[HATA] ' + errMsg(e), 'err'); }).then(() => setBusy(false));
+    }).catch(e => { log('[HATA] ' + errMsg(e), 'err'); }).then(() => { setBusy(false); const b = $('#fp-btn'); if (b) b.classList.remove('scan'); });
   }
-  function onAuthFail(e) { if (e && (e.code === 'auth' || e.code === 'readonly')) { tokenStore.clear(); showLogin(); } }
+  function addDevice() {
+    log('$ passkey --add', 'dim'); log(t('term.fp.wait'), 'dim');
+    setBusy(true);
+    PasskeyBlog.register(navigator.platform || '').then(() => log('[ OK ] ' + t('term.fp.added'), 'ok'))
+      .catch(e => { log('[HATA] ' + errMsg(e), 'err'); onAuthFail(e); }).then(() => setBusy(false));
+  }
+  function onAuthFail(e) { if (e && (e.code === 'auth' || e.code === 'locked')) { PasskeyBlog.session.clear(); showLogin(); } }
   function refreshMine() {
-    const tok = tokenStore.get(); if (!tok) return;
-    GHWriter.readPosts(tok).then(r => {
-      myPosts = r.posts; POSTS = merge(r.posts); postsState = 'ok';
+    PasskeyBlog.readPosts().then(list => {
+      myPosts = BlogStore.normalizePosts(list); POSTS = merge(myPosts); postsState = 'ok';
       renderMine(); renderBlog(); renderTicker();
-    }).catch(e => { log('[HATA] ' + errMsg(e), 'err'); onAuthFail(e); });
+    }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
   }
   function renderMine() {
     const ul = $('#my-posts'); if (!ul) return;
@@ -466,16 +476,15 @@
       : '<li class="mut">' + esc(t('term.none')) + '</li>';
   }
   function doPublish(kind) {
-    const area = $('#post-text'), tok = tokenStore.get();
-    if (!tok) { showLogin(); return; }
+    const area = $('#post-text');
+    if (!PasskeyBlog.session.get()) { showLogin(); return; }
     if (!area.value.trim()) { log('[HATA] ' + t('term.empty'), 'err'); return; }
-    const post = BlogStore.makePost({ text: area.value, kind: kind, announce: kind === 'note' || $('#post-announce').checked });
-    log('$ git commit -m "' + BlogStore.firstLine(post.text, 40) + '"', 'dim');
+    log('$ publish "' + BlogStore.firstLine(area.value, 40) + '"', 'dim');
     log(t('term.sending'), 'dim');
     setBusy(true);
-    GHWriter.publish(tok, post).then(list => {
+    PasskeyBlog.create(area.value, kind, kind === 'note' || $('#post-announce').checked).then(post => {
       localAdds = localAdds.concat([post]);
-      myPosts = BlogStore.normalizePosts(list);
+      myPosts = BlogStore.normalizePosts([post].concat(myPosts));
       POSTS = merge(myPosts); postsState = 'ok';
       area.value = ''; $('#post-count').textContent = '0 ' + t('term.chars'); $('#post-announce').checked = false;
       renderMine(); renderBlog(); renderTicker();
@@ -489,12 +498,11 @@
       setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = t('term.del'); } }, 4000);
       return;
     }
-    const id = b.getAttribute('data-del'), tok = tokenStore.get();
-    if (!tok) { showLogin(); return; }
+    const id = b.getAttribute('data-del');
     setBusy(true); b.disabled = true;
-    GHWriter.remove(tok, id).then(list => {
+    PasskeyBlog.remove(id).then(() => {
       localDels.add(id); localAdds = localAdds.filter(p => p.id !== id);
-      myPosts = BlogStore.normalizePosts(list); POSTS = merge(myPosts);
+      myPosts = myPosts.filter(p => p.id !== id); POSTS = merge(myPosts);
       renderMine(); renderBlog(); renderTicker();
       log('[ OK ] ' + t('term.deleted'), 'ok');
     }).catch(err => { log('[HATA] ' + errMsg(err), 'err'); onAuthFail(err); }).then(() => setBusy(false));
