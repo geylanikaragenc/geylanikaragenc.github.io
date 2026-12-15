@@ -3,7 +3,9 @@ var GamesCore = (function () {
   /* ---------- Şifre Kır ---------- */
   var HACK_WORDS = ['SERVER', 'SOCKET', 'BINARY', 'KERNEL', 'CIPHER', 'PACKET', 'BRIDGE', 'ROUTER', 'BACKUP', 'DOMAIN',
     'ACCESS', 'SCRIPT', 'SYSTEM', 'CRYPTO', 'SECURE', 'BUFFER', 'BOTNET', 'HACKER', 'CONFIG', 'BYPASS', 'TROJAN',
-    'SHADOW', 'BEACON', 'VECTOR'];
+    'SHADOW', 'BEACON', 'VECTOR', 'TUNNEL', 'FILTER', 'SIGNAL', 'UPLOAD', 'BRANCH', 'COMMIT', 'DEPLOY', 'CLIENT',
+    'PORTAL', 'REMOTE', 'THREAD', 'STRING', 'OBJECT', 'LAMBDA', 'MODULE', 'SERIAL', 'TOKENS', 'CACHED', 'BREACH', 'HASHED'];
+  var HACK_LEVELS = { easy: { words: 6, tries: 5, mult: 1 }, normal: { words: 8, tries: 4, mult: 2 }, hard: { words: 12, tries: 3, mult: 3 } };
 
   function likeness(a, b) {
     var n = 0;
@@ -70,7 +72,9 @@ var GamesCore = (function () {
 
   /* ---------- Güvenlik Duvarı ---------- */
   var FW_WORDS = ['phishing', 'trojan', 'worm', 'ddos', 'botnet', 'rootkit', 'keylogger', 'spyware', 'ransomware', 'exploit',
-    'backdoor', 'sqli', 'xss', 'bruteforce', 'spoofing', 'mitm', 'zeroday', 'adware', 'payload', 'malware', 'sniffer', 'csrf'];
+    'backdoor', 'sqli', 'xss', 'bruteforce', 'spoofing', 'mitm', 'zeroday', 'adware', 'payload', 'malware', 'sniffer', 'csrf',
+    'smishing', 'vishing', 'cryptojack', 'wiper', 'dropper', 'rce', 'lfi', 'ssrf', 'clickjack', 'typosquat', 'skimmer', 'beacon'];
+  function fwCombo(streak) { return Math.min(5, 1 + Math.floor(streak / 3)); }
   var fwId = 0;
   function fwMatch(threats, typed) {
     var w = String(typed || '').trim().toLowerCase();
@@ -78,7 +82,7 @@ var GamesCore = (function () {
     for (var i = 0; i < threats.length; i++) if (threats[i].word === w) return i;
     return -1;
   }
-  function fwScore(word) { return word.length * 10; }
+  function fwScore(word, combo) { return word.length * 10 * (combo || 1); }
   function fwSpawn(threats, lanes, rand) {
     rand = rand || Math.random;
     var busy = {};
@@ -91,7 +95,8 @@ var GamesCore = (function () {
     return { id: ++fwId, lane: lane, x: 100, word: word };
   }
 
-  return { HACK_WORDS: HACK_WORDS, likeness: likeness, hackRound: hackRound, snakeStep: snakeStep, snakeNew: snakeNew,
+  function snakeLevel(score) { return 1 + Math.floor(score / 5); }
+  return { HACK_LEVELS: HACK_LEVELS, fwCombo: fwCombo, snakeLevel: snakeLevel, HACK_WORDS: HACK_WORDS, likeness: likeness, hackRound: hackRound, snakeStep: snakeStep, snakeNew: snakeNew,
     FW_WORDS: FW_WORDS, fwMatch: fwMatch, fwScore: fwScore, fwSpawn: fwSpawn };
 })();
 if (typeof module !== 'undefined') module.exports = GamesCore;

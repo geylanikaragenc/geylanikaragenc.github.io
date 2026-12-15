@@ -411,6 +411,21 @@ a.tick-it:hover{color:var(--aqua)}
 .fw-t::before{content:"⚠ ";opacity:.7}
 .fw-form .tin{border-radius:999px;padding:0 18px}
 
+.gm-card.g4{--g1:#38bdf8;--g2:#22c55e}
+.gm-levels{display:grid;gap:10px;margin-top:10px}
+.gm-level{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:600 16px var(--disp);cursor:pointer;text-align:left;transition:transform .2s,border-color .2s}
+.gm-level span{font:12px var(--mono);color:var(--mut)}
+.gm-level:hover{transform:translateX(4px)}.gm-level.easy:hover{border-color:var(--aqua)}.gm-level.normal:hover{border-color:#f5c84c}.gm-level.hard:hover{border-color:var(--coral)}
+.gm-chip.combo.on{color:#041014;background:linear-gradient(145deg,#f5c84c,#ff6b5a);border-color:transparent;animation:gm-gel .3s}
+.fw-field.yama{animation:yama .6s}
+@keyframes yama{50%{box-shadow:inset 0 0 40px rgba(86,224,203,.5)}}
+.sn-board.seviye{animation:yama .6s}.sn-board.durdu{opacity:.5;filter:grayscale(.6)}
+.ph-mail{padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-family:var(--sans);transition:border-color .3s,box-shadow .3s}
+.ph-mail h4{margin:6px 0;font:700 16px var(--sans);color:var(--ink)}.ph-mail p{color:var(--mut)}
+.ph-from{font:12px var(--mono)}.ph-from b{color:var(--ink);font-weight:500;word-break:break-all}
+.ph-mail.dogru{border-color:var(--aqua);box-shadow:0 0 24px -8px rgba(86,224,203,.8)}
+.ph-mail.yanlis{border-color:var(--coral);box-shadow:0 0 24px -8px rgba(255,107,90,.8);animation:shake .3s}
+.ph-ans{margin:12px 0 6px}.ph-why{min-height:2.4em;font-family:var(--sans)}
 /* owner terminal */
 .term-dlg{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(2,8,10,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .term-dlg[hidden]{display:none}
