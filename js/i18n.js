@@ -32,7 +32,7 @@ var I18N = {
     "hero.hint": "Ağ canlı: imleci gezdir, bir yere tıkla.",
     "about.title": "Hakkımda",
     "about.p1": "İstanbul Aydın Üniversitesi Siber Güvenlik bölümünde 2. sınıf öğrencisiyim. Ağ güvenliği, Linux, temel saldırı ve savunma mekanizmaları, Wireshark ile trafik analizi ve Nmap taramaları üzerine kendimi geliştiriyorum.",
-    "about.p2": "Bir yandan da yazılım geliştiriyorum. Ekip arkadaşım Yusuf Muammer Yıldız ile QuaTro Studio'yu kurduk: siber güvenliği oyunla anlatan QuaTro Cyber Simulator'ı ve kod yazmayı oyunla öğreten QuaTro Codlab'ı geliştiriyoruz. Bir sistemi korumayı öğrenmenin en iyi yolunun onu gerçekten inşa etmekten geçtiğine inanıyorum.",
+    "about.p2": "Bir yandan da yazılım geliştiriyorum. Ekip arkadaşım Yusuf Muammer Yıldız ile QuaTro Studios'u kurduk: siber güvenliği oyunla anlatan QuaTro Cyber Simulator'ı ve kod yazmayı oyunla öğreten QuaTro Codlab'ı geliştiriyoruz. Bir sistemi korumayı öğrenmenin en iyi yolunun onu gerçekten inşa etmekten geçtiğine inanıyorum.",
     "about.p3": "Öğrenmeye hevesli, disiplinli ve sorun çözmeye odaklıyım. Staj, proje ve iş birliği fırsatlarına açığım.",
     "about.goal": "siber güvenlikte Türkiye ve dünya",
     "about.now": "IDS/IPS, kriptografi, QuaTro",
@@ -255,7 +255,7 @@ var I18N = {
     "hero.hint": "The network is live: move your cursor, click anywhere.",
     "about.title": "About",
     "about.p1": "I'm a second-year Cybersecurity student at Istanbul Aydın University. I'm building my skills in network security, Linux, core attack and defense techniques, traffic analysis with Wireshark and scanning with Nmap.",
-    "about.p2": "I also build software. With my teammate Yusuf Muammer Yıldız I founded QuaTro Studio: we make QuaTro Cyber Simulator, a game that teaches cybersecurity, and QuaTro Codlab, an app that teaches coding through play. I believe the best way to learn to protect a system is to actually build one.",
+    "about.p2": "I also build software. With my teammate Yusuf Muammer Yıldız I founded QuaTro Studios: we make QuaTro Cyber Simulator, a game that teaches cybersecurity, and QuaTro Codlab, an app that teaches coding through play. I believe the best way to learn to protect a system is to actually build one.",
     "about.p3": "Eager to learn, disciplined and focused on solving problems. Open to internships, projects and collaborations.",
     "about.goal": "cybersecurity in Türkiye and worldwide",
     "about.now": "IDS/IPS, cryptography, QuaTro",
@@ -449,17 +449,17 @@ var I18N = {
 };
 if (typeof module !== 'undefined') module.exports = I18N;
 
-/* QuaTro Studio, uygulamalar ve dersler (Aralık 2026) */
+/* QuaTro Studios, uygulamalar ve dersler (Aralık 2026) */
 Object.assign(I18N.tr, {
   "qs.tag": "Kurduğum stüdyo",
-  "qs.desc": "Ekip arkadaşım Yusuf Muammer \"Quax\" Yıldız ile kurduğumuz küçük oyun ve uygulama stüdyosu. Fikirden tasarıma, koddan yayına her şeyi ikimiz yapıyoruz. İki ürünümüz de tarayıcıda çalışıyor ve Google Play'e hazırlanıyor.",
+  "qs.desc": "Ekip arkadaşım Yusuf Muammer \"Quax\" Yıldız ile kurduğumuz, her alana uygulama yapan bağımsız stüdyo. Fikirden tasarıma, koddan yayına her şeyi ikimiz yapıyoruz. İlk iki ürünümüz tarayıcıda çalışıyor ve Google Play'e hazırlanıyor.",
   "qs.s1": "ürün",
   "qs.s2": "programlama dili öğretiyor",
   "qs.s3": "senaryolu SQL labı",
   "qs.s4": "gezilebilir mekân",
   "qs.site": "Stüdyo sitesi",
   "app.open": "yeni sekmede açılır",
-  "qt.tag": "QuaTro Studio · oyun",
+  "qt.tag": "QuaTro Studios · oyun",
   "qt.sub": "Siber güvenliği oynayarak öğreten hikâyeli strateji oyunu",
   "qt.desc": "Kadıköy'de kiralık bir odada başlayan bir hacker'ın hikâyesi. Şehri gezersin, insanlarla konuşursun, seçimlerin hikâyeyi değiştirir. Oyun boyunca oltalama, sosyal mühendislik ve ağ güvenliği gibi konuları yaşayarak öğrenirsin.",
   "qt.p1": "8 mekânlı gezilebilir şehir: kafe, banka, hastane, üniversite, karakol ve yeraltı veri merkezi; seçenekli diyaloglar ilişkileri ve hikâyeyi değiştiriyor",
@@ -474,7 +474,7 @@ Object.assign(I18N.tr, {
   "qt.s3": "Ev: bilgisayar, ağ ve pano",
   "qt.s4": "Oyun içi telefon",
   "qt.s5": "Şehir haritası",
-  "cl.tag": "QuaTro Studio · mobil uygulama",
+  "cl.tag": "QuaTro Studios · mobil uygulama",
   "cl.sub": "Kod yazmayı oynayarak öğreten uygulama",
   "cl.desc": "SQL, HTML, CSS, JavaScript, Python ve C# öğreten bir uygulama. Kısa dersler, gerçekten çalışan kod alıştırmaları ve sanal sunucuda senaryolu lablar var. Arayüz Türkçe, İngilizce ve Almanca.",
   "cl.p1": "6 programlama dili, her dilde 5 seviye; yazılan kod tarayıcıda gerçekten çalıştırılıp kontrol ediliyor",
@@ -513,14 +513,14 @@ Object.assign(I18N.tr, {
 });
 Object.assign(I18N.en, {
   "qs.tag": "Studio I co-founded",
-  "qs.desc": "A small game and app studio I founded with my teammate Yusuf Muammer \"Quax\" Yıldız. The two of us do everything, from the idea and design to the code and release. Both of our products run in the browser and are being prepared for Google Play.",
+  "qs.desc": "An independent studio building apps for every field, which I founded with my teammate Yusuf Muammer \"Quax\" Yıldız. The two of us do everything, from the idea and design to the code and release. Both of our products run in the browser and are being prepared for Google Play.",
   "qs.s1": "products",
   "qs.s2": "programming languages taught",
   "qs.s3": "scenario-based SQL labs",
   "qs.s4": "explorable locations",
   "qs.site": "Studio website",
   "app.open": "opens in a new tab",
-  "qt.tag": "QuaTro Studio · game",
+  "qt.tag": "QuaTro Studios · game",
   "qt.sub": "A story-driven strategy game that teaches cybersecurity through play",
   "qt.desc": "The story of a hacker who starts out in a rented room in Kadıköy. You explore the city, talk to people, and your choices change the story. Along the way you learn about phishing, social engineering and network security by living them.",
   "qt.p1": "An explorable city with 8 locations: café, bank, hospital, university, police station and an underground data centre; branching dialogue changes relationships and the story",
@@ -535,7 +535,7 @@ Object.assign(I18N.en, {
   "qt.s3": "Home: computer, network and board",
   "qt.s4": "In-game phone",
   "qt.s5": "City map",
-  "cl.tag": "QuaTro Studio · mobile app",
+  "cl.tag": "QuaTro Studios · mobile app",
   "cl.sub": "An app that teaches coding through play",
   "cl.desc": "An app that teaches SQL, HTML, CSS, JavaScript, Python and C#. It has short lessons, coding exercises that really run, and scenario-based labs on a virtual server. The interface is in Turkish, English and German.",
   "cl.p1": "6 programming languages with 5 levels each; your code really runs in the browser and is checked",
