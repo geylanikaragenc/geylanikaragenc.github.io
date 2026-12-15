@@ -45,6 +45,7 @@
   function updateClock() {
     try { clock.textContent = new Intl.DateTimeFormat(loc(), { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()); }
     catch (e) { clock.textContent = ''; }
+    $$('#tb-time, .cp-time').forEach(el => { el.textContent = clock.textContent; });
   }
   setInterval(updateClock, 20000);
 
@@ -146,15 +147,59 @@
     return postsReq;
   }
 
-  /* ---------- blog çekmecesi ---------- */
-  const drawer = $('#blog-drawer'), scrim = $('#scrim'), tab = $('#blog-tab');
-  let drawerOpen = false, drawerOpener = null, target = null;
+  /* ---------- tablet: uygulamalar ---------- */
+  const APPS = { yetenekler: 'nav.skills', projeler: 'nav.projects', egitim: 'nav.education', blog: 'nav.blog', oyunlar: 'nav.games' };
+  const tablet = $('#tablet'), tbHome = $('#tb-home'), tbApp = $('#tb-app'), tbView = $('#tb-view'), tbTitle = $('#tb-app-title');
+  let curApp = null, gamesOpen = false, gamesMounted = false, target = null;
   function clearHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* önizlemede yok sayılır */ } }
+  function setHash(h) { try { history.pushState(null, '', '#' + h); } catch (e) { /* önizlemede yok sayılır */ } }
+  function tabletInView() { const r = tablet.getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4; }
+  function showTablet() {
+    const dev = $('#tablet-dev'), r = dev.getBoundingClientRect();
+    if (r.top < 60 || r.top > innerHeight * 0.4) dev.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }
 
+  function openApp(id, scroll) {
+    if (curApp !== id) {
+      if (curApp === 'oyunlar') { Games.stop(); gamesOpen = false; }
+      $$('.tapp', tbView).forEach(sec => { sec.hidden = sec.id !== id; });
+      tbHome.hidden = true; tbApp.hidden = false;
+      tbTitle.setAttribute('data-i18n', APPS[id]); tbTitle.textContent = t(APPS[id]);
+      tbView.scrollTop = 0; curApp = id;
+      tablet.classList.add('in-app');
+      if (id === 'oyunlar') { if (!gamesMounted) { Games.mount($('#games-body'), { t: k => t(k) }); gamesMounted = true; } else Games.menu(); gamesOpen = true; }
+      if (id === 'egitim') placeTimeline();
+      if (id === 'blog') { renderBlog(); loadPosts(); }
+      try { $('#tb-back').focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
+    }
+    if (id === 'blog' && target) focusTarget();
+    if (scroll) showTablet();
+  }
+  function goHome() {
+    if (curApp === 'oyunlar') { Games.stop(); gamesOpen = false; }
+    curApp = null; target = null;
+    tbApp.hidden = true; tbHome.hidden = false; tablet.classList.remove('in-app');
+    $$('.tapp', tbView).forEach(sec => { sec.hidden = true; });
+  }
+  function homeFromUser() {
+    goHome(); setHash('tablet');
+    const f = $('.tb-ic', tbHome);
+    if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* eski */ }
+  }
+  $('#tb-back').addEventListener('click', homeFromUser);
+  $('#tb-homebar').addEventListener('click', homeFromUser);
+  tbHome.addEventListener('click', e => {
+    const a = e.target.closest('[data-app]'); if (!a) return;
+    e.preventDefault(); target = null;
+    const id = a.getAttribute('data-app');
+    setHash(id); openApp(id, false);
+  });
+
+  /* ---------- blog (tablette) ---------- */
   function renderBlog() {
     const list = $('#post-list');
     const posts = POSTS.filter(p => p.kind !== 'note');
-    $('#blog-count').textContent = posts.length ? String(posts.length) : '';
+    $('#tb-blog-count').textContent = posts.length ? String(posts.length) : '';
     let html = '';
     if (target && postsState === 'ok' && !posts.some(p => p.id === target)) {
       html += '<div class="notice" role="status"><b>' + esc(t('blog.notfound')) + '</b>' + esc(t('blog.notfoundSub')) + '</div>';
@@ -171,38 +216,16 @@
         '</button></div><div class="md">' + renderMarkdown(p.text) + '</div></article>').join('');
     }
     list.innerHTML = html;
-    if (drawerOpen && target) focusTarget();
+    if (curApp === 'blog' && target) focusTarget();
   }
   function focusTarget() {
     const el = $$('#post-list .bp').find(a => a.getAttribute('data-id') === target);
-    if (el) { el.scrollIntoView({ block: 'start' }); el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl'); }
+    if (!el) return;
+    const top = el.getBoundingClientRect().top - tbView.getBoundingClientRect().top + tbView.scrollTop - 12;
+    tbView.scrollTop = top;
+    el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl');
   }
-  function openDrawer(id) {
-    target = id || null;
-    if (gamesOpen) closeGames(true);
-    if (!drawerOpen) {
-      drawerOpener = document.activeElement;
-      drawer.hidden = false; scrim.hidden = false; drawerOpen = true;
-      tab.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
-      $('#blog-close').focus();
-    }
-    renderBlog();
-    loadPosts();
-  }
-  function closeDrawer(fromRoute) {
-    if (!drawerOpen) return;
-    drawer.hidden = true; scrim.hidden = true; drawerOpen = false; target = null;
-    tab.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-    const h = location.hash.slice(1);
-    if (!fromRoute && (h === 'blog' || h.indexOf('yazi-') === 0)) clearHash();
-    if (drawerOpener && drawerOpener.focus) drawerOpener.focus();
-  }
-  tab.addEventListener('click', () => { if (location.hash === '#blog') openDrawer(null); else location.hash = 'blog'; });
-  $('#blog-close').addEventListener('click', () => closeDrawer(false));
-  scrim.addEventListener('click', () => { closeDrawer(false); closeGames(false); });
-  drawer.addEventListener('click', e => {
+  $('#post-list').addEventListener('click', e => {
     const b = e.target.closest('[data-link]'); if (!b) return;
     const url = location.origin + location.pathname + '#yazi-' + b.getAttribute('data-link');
     try { navigator.clipboard.writeText(url).then(() => { b.textContent = t('blog.copied'); setTimeout(() => { b.textContent = t('blog.copy'); }, 1600); }, () => {}); } catch (x) { /* yok */ }
@@ -214,33 +237,6 @@
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   };
-  drawer.addEventListener('keydown', e => trap(drawer, e));
-
-  /* ---------- oyunlar çekmecesi ---------- */
-  const gDrawer = $('#games-drawer'), gTab = $('#games-tab');
-  let gamesOpen = false, gamesOpener = null, gamesMounted = false;
-  function openGames() {
-    if (drawerOpen) closeDrawer(true);
-    if (gamesOpen) return;
-    gamesOpener = document.activeElement;
-    gDrawer.hidden = false; scrim.hidden = false; gamesOpen = true;
-    gTab.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-    if (!gamesMounted) { Games.mount($('#games-body'), { t: k => t(k) }); gamesMounted = true; } else Games.menu();
-    $('#games-close').focus();
-  }
-  function closeGames(fromRoute) {
-    if (!gamesOpen) return;
-    Games.stop();
-    gDrawer.hidden = true; scrim.hidden = true; gamesOpen = false;
-    gTab.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-    if (!fromRoute && location.hash === '#oyunlar') clearHash();
-    if (gamesOpener && gamesOpener.focus) gamesOpener.focus();
-  }
-  gTab.addEventListener('click', () => { if (location.hash === '#oyunlar') openGames(); else location.hash = 'oyunlar'; });
-  $('#games-close').addEventListener('click', () => closeGames(false));
-  gDrawer.addEventListener('keydown', e => trap(gDrawer, e));
 
   /* ---------- duyuru bandı ---------- */
   const track = $('#tick-track'), tview = $('#tick-view');
@@ -316,8 +312,6 @@
   function setBusy(b) { $$('#compose-form button, #login-form button', term).forEach(x => { x.disabled = b; }); }
 
   function openTerm() {
-    if (drawerOpen) closeDrawer(true);
-    if (gamesOpen) closeGames(true);
     if (!termBuilt) buildTerm();
     if (!termOpen) { termOpener = document.activeElement; term.hidden = false; termOpen = true; document.body.style.overflow = 'hidden'; }
     if (!greeted) { greeted = true; log('$ ssh geylani@blog', 'dim'); }
@@ -396,15 +390,14 @@
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'terminal') { openTerm(); return; }
     closeTerm(true);
-    if (h === 'oyunlar') { openGames(); return; }
-    closeGames(true);
-    if (h === 'blog' || h.indexOf('yazi-') === 0) { openDrawer(h.indexOf('yazi-') === 0 ? h.slice(5) : null); return; }
-    closeDrawer(true);
+    if (h.indexOf('yazi-') === 0) { target = h.slice(5); openApp('blog', true); return; }
+    if (APPS[h]) { if (curApp !== h) target = null; openApp(h, true); return; }
+    if (h === 'tablet' || !h) goHome();
   }
   window.addEventListener('hashchange', () => { $('#bar').classList.remove('open'); route(); });
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') { if (gamesOpen) Games.key(e); return; }
-    if (termOpen) closeTerm(false); else if (gamesOpen) closeGames(false); else if (drawerOpen) closeDrawer(false);
+    if (e.key !== 'Escape') { if (gamesOpen && tabletInView()) Games.key(e); return; }
+    if (termOpen) closeTerm(false); else if (curApp && tablet.contains(document.activeElement)) homeFromUser();
   });
 
   /* ---------- TablePay demosu ---------- */
@@ -540,7 +533,7 @@
   loadPosts();
   route();
   const h0 = location.hash.slice(1);
-  if (h0 && h0 !== 'blog' && h0 !== 'terminal' && h0 !== 'oyunlar' && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
+  if (h0 && h0 !== 'terminal' && h0 !== 'tablet' && !APPS[h0] && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
   boot(() => { decrypt(); });
   if (typeof initNetwork === 'function') initNetwork($('#net'), { reduced: reduced });
 }

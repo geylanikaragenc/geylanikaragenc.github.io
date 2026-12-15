@@ -1,4 +1,4 @@
-/* Sağdan açılan mini oyunlar: Şifre Kır, Paket Yılanı, Güvenlik Duvarı. Kurallar games-core.js'te. */
+/* Tabletteki mini oyunlar. Kurallar games-core.js'te. */
 var Games = (function () {
   var api = null, root = null, active = null;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -11,7 +11,10 @@ var Games = (function () {
     { id: 'hack', tone: 'g1', icon: SVG('<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>') },
     { id: 'snake', tone: 'g2', icon: SVG('<path d="M4 17c0-3 3-3 3-6s-3-3-3-6"/><path d="M4 17h9a4 4 0 0 0 0-8h-2"/><circle cx="18" cy="6" r="2"/>') },
     { id: 'fw', tone: 'g3', icon: SVG('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>') },
-    { id: 'phish', tone: 'g4', icon: SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/><path d="M17 15l4 4"/>') }
+    { id: 'phish', tone: 'g4', icon: SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/><path d="M17 15l4 4"/>') },
+    { id: 'match', tone: 'g5', icon: SVG('<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/><path d="M7 8.5v2M17 13.5v2"/>') },
+    { id: 'pass', tone: 'g6', icon: SVG('<path d="M4 12h3M9 12h3M14 12h3"/><rect x="2.5" y="7" width="19" height="10" rx="3"/><path d="M19.5 12h.01"/>') },
+    { id: 'hunt', tone: 'g7', icon: SVG('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M11 8v3l2 2"/>') }
   ];
   var isEn = function () { return t('nav.lang') !== 'English'; };
 
@@ -39,7 +42,7 @@ var Games = (function () {
     if (rec) best(id, score);
     var box = document.createElement('div');
     box.className = 'gm-end' + (rec && score > 0 ? ' rekor' : '');
-    box.innerHTML = '<p class="' + (msgKey.indexOf('win') >= 0 || msgKey === 'g.hack.granted' || msgKey === 'g.fw.over' ? 'ok' : 'err') + '">' + esc(t(msgKey)) + (extra ? ' ' + esc(extra) : '') + '</p>' +
+    box.innerHTML = '<p class="' + (msgKey.indexOf('win') >= 0 || msgKey === 'g.hack.granted' || msgKey === 'g.fw.over' || msgKey === 'g.hunt.win' ? 'ok' : 'err') + '">' + esc(t(msgKey)) + (extra ? ' ' + esc(extra) : '') + '</p>' +
       '<p>' + esc(t('g.score')) + ': <b>' + score + '</b>' + (rec && score > 0 ? ' <span class="ok">' + esc(t('games.newbest')) + '</span>' : ' · ' + esc(t('games.best')) + ': ' + Math.max(prev, score)) + '</p>' +
       '<div class="trow"><button class="tbtn" type="button" data-again="' + id + '">' + esc(t('games.again')) + '</button><button class="tbtn ghost" type="button" data-menu>' + esc(t('games.back')) + '</button></div>';
     stage.appendChild(box);
@@ -152,66 +155,205 @@ var Games = (function () {
     };
   }
 
-  /* ---------- Güvenlik Duvarı ---------- */
+  /* ---------- Güvenlik Duvarı: zararlı paketlere dokun, temizleri geçir ---------- */
   function firewall() {
     var LANES = 4, DURATION = 45, lives = 3, score = 0, streak = 0, nextPatch = 200, threats = [], raf = 0, last = 0, elapsed = 0, spawnIn = 0.4, over = false;
     var stage = frame('fw', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="fw-score">0</b></span><span class="gm-chip">' + esc(t('g.fw.time')) + ': <b id="fw-time">' + DURATION + '</b></span>' +
-      '<span class="gm-chip">' + esc(t('g.fw.lives')) + ': <b id="fw-lives"></b></span><span class="gm-chip combo" id="fw-combo">x1</span></div>' +
-      '<div class="fw-field" id="fw-field" aria-hidden="true"><div class="fw-wall"></div>' + Array.from({ length: LANES }, function () { return '<div class="fw-lane"></div>'; }).join('') + '</div>' +
-      '<form class="fw-form" id="fw-form" autocomplete="off"><label class="pr" for="fw-input">$ block</label>' +
-      '<input class="tin" id="fw-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + esc(t('g.fw.ph')) + '"></form>' +
-      '<p class="dim gm-help">' + esc(t('g.fw.help')) + '</p>');
-    var field = stage.querySelector('#fw-field'), input = stage.querySelector('#fw-input');
-    var lanes = field.querySelectorAll('.fw-lane');
+      '<span class="gm-chip">' + esc(t('g.fw.lives')) + ': <b id="fw-lives" class="gm-dots"></b></span><span class="gm-chip combo" id="fw-combo">x1</span></div>' +
+      '<div class="fw-legend"><span class="fw-k bad">' + esc(t('g.fw.bad')) + '</span><span class="fw-k good">' + esc(t('g.fw.good')) + '</span></div>' +
+      '<div class="fw-field" id="fw-field"><div class="fw-wall" aria-hidden="true"></div>' + Array.from({ length: LANES }, function () { return '<div class="fw-lane"></div>'; }).join('') + '</div>' +
+      '<p class="fw-msg" id="fw-msg" aria-live="polite"></p><p class="dim gm-help">' + esc(t('g.fw.help')) + '</p>');
+    var field = stage.querySelector('#fw-field'), lanes = field.querySelectorAll('.fw-lane'), msg = stage.querySelector('#fw-msg');
+    var flash = function (k, cls) { msg.textContent = t(k); msg.className = 'fw-msg ' + cls; };
     var hud = function () {
       stage.querySelector('#fw-score').textContent = score;
       stage.querySelector('#fw-time').textContent = Math.max(0, Math.ceil(DURATION - elapsed));
       var cb = stage.querySelector('#fw-combo'), cv = GamesCore.fwCombo(streak); cb.textContent = 'x' + cv; cb.classList.toggle('on', cv > 1);
       var l = stage.querySelector('#fw-lives'); l.innerHTML = ''; for (var i = 0; i < 3; i++) { var d = document.createElement('i'); d.className = 'gm-dot' + (i < lives ? ' on' : '') + (lives <= 1 ? ' low' : ''); l.appendChild(d); }
     };
+    var shake = function () { field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); };
     var remove = function (th, cls) {
       threats = threats.filter(function (x) { return x !== th; });
-      th.el.classList.add(cls);
+      th.el.disabled = true; th.el.classList.add(cls);
       setTimeout(function () { th.el.remove(); }, 320);
     };
-    var tryBlock = function () {
-      var i = GamesCore.fwMatch(threats, input.value);
-      if (i < 0) return false;
-      var th = threats[i]; streak += 1; var c = GamesCore.fwCombo(streak); score += GamesCore.fwScore(th.word, c); remove(th, 'hit'); input.value = '';
-      if (score >= nextPatch) { nextPatch += 200; if (lives < 3) { lives += 1; field.classList.remove('yama'); void field.offsetWidth; field.classList.add('yama'); } }
+    var tap = function (th) {
+      if (over || threats.indexOf(th) < 0) return;
+      if (GamesCore.fwTap(th) === 'block') {
+        streak += 1; score += GamesCore.fwScore(true, GamesCore.fwCombo(streak)); remove(th, 'hit'); flash('g.fw.blocked', 'ok');
+        if (score >= nextPatch) { nextPatch += 200; if (lives < 3) { lives += 1; field.classList.remove('yama'); void field.offsetWidth; field.classList.add('yama'); flash('g.fw.patched', 'ok'); } }
+      } else { lives -= 1; streak = 0; remove(th, 'fp'); shake(); flash('g.fw.fp', 'err'); }
       hud();
-      return true;
+      if (lives <= 0) end('g.fw.down');
     };
-    var end = function (msg) {
-      if (over) return; over = true; cancelAnimationFrame(raf); input.disabled = true;
+    var end = function (k) {
+      if (over) return; over = true; cancelAnimationFrame(raf);
       threats.forEach(function (th) { th.el.remove(); }); threats = [];
-      endScreen(stage, 'fw', score, msg);
+      endScreen(stage, 'fw', score, k);
     };
     var loop = function (now) {
+      if (over) return;
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; elapsed += dt;
       spawnIn -= dt;
       if (spawnIn <= 0) {
         var th = GamesCore.fwSpawn(threats, LANES);
-        th.v = 8 + elapsed * 0.22;
-        th.el = document.createElement('span'); th.el.className = 'fw-t'; th.el.textContent = th.word;
+        th.v = 9 + elapsed * 0.25;
+        th.el = document.createElement('button'); th.el.type = 'button'; th.el.className = 'fw-t ' + (th.bad ? 'bad' : 'good'); th.el.textContent = th.word;
+        th.el.addEventListener('pointerdown', (function (x) { return function (e) { e.preventDefault(); tap(x); }; })(th));
+        th.el.addEventListener('keydown', (function (x) { return function (e) { if (e.key === 'Enter') { e.preventDefault(); tap(x); } }; })(th));
         lanes[th.lane].appendChild(th.el);
         threats.push(th);
-        spawnIn = Math.max(0.85, 1.7 - elapsed * 0.02);
+        spawnIn = Math.max(0.6, 1.4 - elapsed * 0.018);
       }
       threats.slice().forEach(function (th) {
         th.x -= th.v * dt; th.el.style.left = th.x + '%';
-        if (th.x <= 0) { lives -= 1; streak = 0; remove(th, 'breach'); field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); }
+        if (th.x <= 0) {
+          if (GamesCore.fwReach(th) === 'breach') { lives -= 1; streak = 0; remove(th, 'breach'); shake(); flash('g.fw.breach', 'err'); }
+          else { score += 2; remove(th, 'pass'); }
+        }
       });
       hud();
       if (lives <= 0) return end('g.fw.down');
       if (elapsed >= DURATION) return end('g.fw.over');
       raf = requestAnimationFrame(loop);
     };
-    input.addEventListener('input', tryBlock);
-    stage.querySelector('#fw-form').addEventListener('submit', function (e) { e.preventDefault(); if (!tryBlock()) { input.classList.remove('nope'); void input.offsetWidth; input.classList.add('nope'); } });
-    input.focus();
+    hud();
     raf = requestAnimationFrame(loop);
     return { stop: function () { cancelAnimationFrame(raf); over = true; } };
+  }
+
+  /* ---------- Saldırı ve Savunma: hafıza eşleştirme ---------- */
+  var PAIRS = {
+    tr: [['Oltalama', 'Farkındalık eğitimi'], ['DDoS', 'Trafik sınırlama'], ['SQL enjeksiyonu', 'Parametreli sorgu'], ['Kaba kuvvet', 'İki adımlı doğrulama'], ['Fidye yazılımı', 'Çevrimdışı yedek'], ['XSS', 'Çıktıyı kodlama'], ['Ortadaki adam', 'TLS şifreleme'], ['Keylogger', 'Antivirüs ve EDR']],
+    en: [['Phishing', 'Awareness training'], ['DDoS', 'Rate limiting'], ['SQL injection', 'Parameterized query'], ['Brute force', 'Two-factor auth'], ['Ransomware', 'Offline backup'], ['XSS', 'Output encoding'], ['Man in the middle', 'TLS encryption'], ['Keylogger', 'Antivirus and EDR']]
+  };
+  function match() {
+    var pairs = PAIRS[isEn() ? 'en' : 'tr'].slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6);
+    var cards = [];
+    pairs.forEach(function (p, i) { cards.push({ k: i, txt: p[0], side: 'atk' }); cards.push({ k: i, txt: p[1], side: 'def' }); });
+    cards.sort(function () { return Math.random() - 0.5; });
+    var open = [], found = 0, moves = 0, t0 = Date.now(), lock = false, timer = 0;
+    var stage = frame('match', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.match.moves')) + ': <b id="mt-moves">0</b></span><span class="gm-chip">' + esc(t('g.fw.time')) + ': <b id="mt-time">0</b></span><span class="gm-chip"><b id="mt-found">0</b>/' + pairs.length + '</span></div>' +
+      '<div class="mt-grid" id="mt-grid">' + cards.map(function (c, i) { return '<button class="mt-card" type="button" data-i="' + i + '" aria-label="' + esc(t('g.match.card')) + ' ' + (i + 1) + '"><span class="mt-back" aria-hidden="true">?</span><span class="mt-face ' + c.side + '">' + esc(c.txt) + '</span></button>'; }).join('') + '</div>' +
+      '<p class="dim gm-help">' + esc(t('g.match.help')) + '</p>');
+    var grid = stage.querySelector('#mt-grid');
+    timer = setInterval(function () { stage.querySelector('#mt-time').textContent = Math.floor((Date.now() - t0) / 1000); }, 500);
+    grid.addEventListener('click', function (e) {
+      var b = e.target.closest('.mt-card'); if (!b || lock || b.classList.contains('up')) return;
+      b.classList.add('up'); b.setAttribute('aria-label', cards[+b.getAttribute('data-i')].txt); open.push(b);
+      if (open.length < 2) return;
+      moves += 1; stage.querySelector('#mt-moves').textContent = moves;
+      var A = cards[+open[0].getAttribute('data-i')], B = cards[+open[1].getAttribute('data-i')];
+      if (A.k === B.k && A.side !== B.side) {
+        open.forEach(function (x) { x.classList.add('ok'); x.disabled = true; }); open = []; found += 1;
+        stage.querySelector('#mt-found').textContent = found;
+        if (found === pairs.length) {
+          clearInterval(timer);
+          var secs = Math.floor((Date.now() - t0) / 1000), score = Math.max(10, 300 - (moves - pairs.length) * 15 - secs * 2);
+          endScreen(stage, 'match', score, 'g.match.win');
+        }
+      } else {
+        lock = true; open.forEach(function (x) { x.classList.add('no'); });
+        setTimeout(function () { open.forEach(function (x) { x.classList.remove('up', 'no'); x.setAttribute('aria-label', t('g.match.card')); }); open = []; lock = false; }, 800);
+      }
+    });
+    return { stop: function () { clearInterval(timer); } };
+  }
+
+  /* ---------- Şifre Gücü ---------- */
+  var PWS = [
+    { p: '123456', l: 0, tr: 'Dünyada en çok kullanılan şifre, saniyeler içinde kırılır.', en: 'The most used password in the world, cracked in seconds.' },
+    { p: 'galatasaray1905', l: 0, tr: 'Takım adı ve kuruluş yılı sözlük saldırısında ilk denenenlerdendir.', en: 'A team name plus its founding year is among the first guesses.' },
+    { p: 'P@ssw0rd', l: 0, tr: 'Harfi sembolle değiştirmek bilinen bir hiledir ve 8 karakter kısa.', en: 'Swapping letters for symbols is a known trick, and 8 characters is short.' },
+    { p: 'Ankara1923', l: 1, tr: 'İki karakter türü var ama şehir ve yıl tahmin edilebilir.', en: 'Two kinds of characters, but a city and a year are guessable.' },
+    { p: 'Mavi.Deniz-Kitap-Saat', l: 2, tr: 'Dört rastgele kelimeden oluşan uzun parola hem güçlü hem akılda kalır.', en: 'Four random words make a long passphrase that is strong and easy to remember.' },
+    { p: 'G7#kq!m2Vz9w', l: 2, tr: '12 karakter, dört türün hepsi ve rastgele: şifre yöneticisi tarzı.', en: '12 random characters using all four kinds: password manager style.' },
+    { p: 'Kedi2024', l: 0, tr: 'Kısa ve evcil hayvan adı ile yıl: kolay tahmin edilir.', en: 'Short, a pet name and a year: easy to guess.' },
+    { p: 'kahve.sabah.71', l: 1, tr: 'Fena değil ama kısa ve tek tür harf ağırlıklı; birkaç kelime daha ekle.', en: 'Not bad, but short; add a few more words.' },
+    { p: 'qwerty123', l: 0, tr: 'Klavye sırası ve ardışık sayılar zayıflığın tanımıdır.', en: 'Keyboard order and sequential numbers are the definition of weak.' },
+    { p: 'Gunes-Bulut-Yagmur-Kar-9', l: 2, tr: 'Uzunluk en önemli etkendir: 24 karakterlik parola çok güçlüdür.', en: 'Length matters most: a 24-character passphrase is very strong.' },
+    { p: 'Istanbul34!', l: 1, tr: 'Üç tür karakter var ama şehir ve plaka kodu tahmin edilebilir.', en: 'Three kinds of characters, but a city and its plate code are guessable.' },
+    { p: 'aaaaaaaa', l: 0, tr: 'Tek karakterin tekrarı anında kırılır.', en: 'A single repeated character falls instantly.' }
+  ];
+  function pass() {
+    var items = PWS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 8), i = 0, score = 0, streak = 0, en = isEn();
+    var LV = ['g.pass.weak', 'g.pass.mid', 'g.pass.strong'];
+    var stage = frame('pass', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="pw-score">0</b></span><span class="gm-chip"><b id="pw-n">1</b>/' + items.length + '</span></div><div id="pw-card"></div><p class="dim gm-help">' + esc(t('g.pass.help')) + '</p>');
+    var card = stage.querySelector('#pw-card');
+    var show = function () {
+      stage.querySelector('#pw-n').textContent = i + 1;
+      card.innerHTML = '<div class="pw-box"><span class="pw-lbl">' + esc(t('g.pass.label')) + '</span><code class="pw-val">' + esc(items[i].p) + '</code><span class="pw-meter" id="pw-meter"><i></i><i></i><i></i></span></div>' +
+        '<div class="trow pw-ans">' + LV.map(function (k, n) { return '<button class="tbtn pw-b l' + n + '" type="button" data-pw="' + n + '">' + esc(t(k)) + '</button>'; }).join('') + '</div><p class="ph-why" id="pw-why" aria-live="polite"></p>';
+    };
+    stage.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pw]');
+      if (b) {
+        var it = items[i], ok = +b.getAttribute('data-pw') === it.l;
+        card.querySelectorAll('[data-pw]').forEach(function (x) { x.disabled = true; });
+        if (ok) { streak += 1; score += 10 * Math.min(3, streak); } else streak = 0;
+        var m = card.querySelector('#pw-meter'); m.className = 'pw-meter on l' + it.l;
+        var w = card.querySelector('#pw-why'); w.className = 'ph-why ' + (ok ? 'ok' : 'err');
+        w.textContent = (ok ? t('g.phish.right') : t('g.phish.wrong') + ' ' + t(LV[it.l]) + '.') + ' ' + (en ? it.en : it.tr);
+        stage.querySelector('#pw-score').textContent = score;
+        var nx = document.createElement('button'); nx.className = 'tbtn'; nx.type = 'button'; nx.setAttribute('data-next', ''); nx.textContent = i + 1 < items.length ? t('g.pass.next') : t('g.phish.finish');
+        card.appendChild(nx); nx.focus();
+        return;
+      }
+      if (e.target.closest('[data-next]')) { i += 1; if (i < items.length) show(); else { card.innerHTML = ''; endScreen(stage, 'pass', score, score >= 120 ? 'g.pass.win' : 'g.phish.end'); } }
+    });
+    show();
+    return { stop: function () {} };
+  }
+
+  /* ---------- Saldırgan Avı: sunuculardaki izinsiz girişleri yakala ---------- */
+  function hunt() {
+    var N = 9, DURATION = 30, lives = 3, score = 0, streak = 0, elapsed = 0, last = 0, raf = 0, spawnIn = 0.5, over = false, pops = {};
+    var SRV = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><circle cx="8" cy="6.5" r="1"/><circle cx="8" cy="17.5" r="1"/></svg>';
+    var stage = frame('hunt', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="hn-score">0</b></span><span class="gm-chip">' + esc(t('g.fw.time')) + ': <b id="hn-time">' + DURATION + '</b></span><span class="gm-chip">' + esc(t('g.fw.lives')) + ': <b id="hn-lives" class="gm-dots"></b></span><span class="gm-chip combo" id="hn-combo">x1</span></div>' +
+      '<div class="hn-grid" id="hn-grid">' + Array.from({ length: N }, function (_, i) { return '<button class="hn-srv" type="button" data-s="' + i + '" aria-label="' + esc(t('g.hunt.server')) + ' ' + (i + 1) + '">' + SRV + '<span class="hn-pop" aria-hidden="true"></span><span class="hn-name">srv-0' + (i + 1) + '</span></button>'; }).join('') + '</div>' +
+      '<p class="fw-msg" id="hn-msg" aria-live="polite"></p><p class="dim gm-help">' + esc(t('g.hunt.help')) + '</p>');
+    var grid = stage.querySelector('#hn-grid'), btns = grid.querySelectorAll('.hn-srv'), msg = stage.querySelector('#hn-msg');
+    var hud = function () {
+      stage.querySelector('#hn-score').textContent = score;
+      stage.querySelector('#hn-time').textContent = Math.max(0, Math.ceil(DURATION - elapsed));
+      var cb = stage.querySelector('#hn-combo'), cv = GamesCore.fwCombo(streak); cb.textContent = 'x' + cv; cb.classList.toggle('on', cv > 1);
+      var l = stage.querySelector('#hn-lives'); l.innerHTML = ''; for (var i = 0; i < 3; i++) { var d = document.createElement('i'); d.className = 'gm-dot' + (i < lives ? ' on' : '') + (lives <= 1 ? ' low' : ''); l.appendChild(d); }
+    };
+    var clear = function (i) { delete pops[i]; btns[i].classList.remove('evil', 'admin', 'got', 'miss'); btns[i].querySelector('.hn-pop').textContent = ''; };
+    var flash = function (k, cls) { msg.textContent = t(k); msg.className = 'fw-msg ' + cls; };
+    var end = function (k) { if (over) return; over = true; cancelAnimationFrame(raf); Object.keys(pops).forEach(clear); endScreen(stage, 'hunt', score, k); };
+    grid.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest('.hn-srv'); if (!b || over) return; e.preventDefault();
+      var i = +b.getAttribute('data-s'), p = pops[i]; if (!p || p.done) return;
+      p.done = true;
+      if (p.evil) { streak += 1; score += 10 * GamesCore.fwCombo(streak); b.classList.add('got'); flash('g.hunt.got', 'ok'); }
+      else { lives -= 1; streak = 0; b.classList.add('miss'); flash('g.hunt.admin', 'err'); }
+      p.ttl = Math.min(p.ttl, 0.3); hud();
+      if (lives <= 0) end('g.hunt.down');
+    });
+    var loop = function (now) {
+      if (over) return;
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; elapsed += dt; spawnIn -= dt;
+      if (spawnIn <= 0) {
+        var i = GamesCore.huntPick(N, pops);
+        if (i >= 0) {
+          var evil = Math.random() < 0.72;
+          pops[i] = { evil: evil, ttl: Math.max(0.75, 1.6 - elapsed * 0.03), done: false };
+          btns[i].classList.add(evil ? 'evil' : 'admin'); btns[i].querySelector('.hn-pop').textContent = evil ? t('g.hunt.intruder') : t('g.hunt.adminl');
+        }
+        spawnIn = Math.max(0.35, 0.9 - elapsed * 0.018);
+      }
+      Object.keys(pops).forEach(function (k) {
+        var p = pops[k]; p.ttl -= dt;
+        if (p.ttl <= 0) { if (p.evil && !p.done) { lives -= 1; streak = 0; flash('g.hunt.escaped', 'err'); } clear(k); }
+      });
+      hud();
+      if (lives <= 0) return end('g.hunt.down');
+      if (elapsed >= DURATION) return end('g.hunt.win');
+      raf = requestAnimationFrame(loop);
+    };
+    hud(); raf = requestAnimationFrame(loop);
+    return { stop: function () { over = true; cancelAnimationFrame(raf); } };
   }
 
   /* ---------- Oltalama Avı ---------- */
@@ -274,7 +416,7 @@ var Games = (function () {
     return { stop: function () {} };
   }
 
-  var GAMES = { hack: hack, snake: snake, fw: firewall, phish: phish };
+  var GAMES = { hack: hack, snake: snake, fw: firewall, phish: phish, match: match, pass: pass, hunt: hunt };
   function start(id) { stop(); active = GAMES[id](); }
 
   document.addEventListener('click', function (e) {

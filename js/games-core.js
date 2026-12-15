@@ -70,33 +70,54 @@ var GamesCore = (function () {
     return s;
   }
 
-  /* ---------- Güvenlik Duvarı ---------- */
-  var FW_WORDS = ['phishing', 'trojan', 'worm', 'ddos', 'botnet', 'rootkit', 'keylogger', 'spyware', 'ransomware', 'exploit',
-    'backdoor', 'sqli', 'xss', 'bruteforce', 'spoofing', 'mitm', 'zeroday', 'adware', 'payload', 'malware', 'sniffer', 'csrf',
-    'smishing', 'vishing', 'cryptojack', 'wiper', 'dropper', 'rce', 'lfi', 'ssrf', 'clickjack', 'typosquat', 'skimmer', 'beacon'];
+  /* ---------- Güvenlik Duvarı (dokunarak) ---------- */
+  var FW_BAD = ['DDoS', 'SQLi', 'XSS', 'Trojan', 'Worm', 'Rootkit', 'Botnet', 'Ransomware', 'Keylogger', 'Spyware', 'Exploit', 'Backdoor', 'MITM', 'Brute force', 'Spoofing', 'RCE', 'CSRF', 'Payload'];
+  var FW_GOOD = ['HTTPS :443', 'DNS :53', 'SSH :22', 'NTP :123', 'SMTP :587', 'IMAP :993', 'HTTP :80', 'DHCP :67', 'VPN :1194', 'LDAP :636'];
   function fwCombo(streak) { return Math.min(5, 1 + Math.floor(streak / 3)); }
+  function fwScore(bad, combo) { return bad ? 10 * (combo || 1) : 0; }
   var fwId = 0;
-  function fwMatch(threats, typed) {
-    var w = String(typed || '').trim().toLowerCase();
-    if (!w) return -1;
-    for (var i = 0; i < threats.length; i++) if (threats[i].word === w) return i;
-    return -1;
-  }
-  function fwScore(word, combo) { return word.length * 10 * (combo || 1); }
-  function fwSpawn(threats, lanes, rand) {
+  function fwSpawn(threats, lanes, rand, badRatio) {
     rand = rand || Math.random;
     var busy = {};
-    threats.forEach(function (t) { if (t.x > 70) busy[t.lane] = true; });
+    threats.forEach(function (t) { if (t.x > 72) busy[t.lane] = true; });
     var free = [];
     for (var l = 0; l < lanes; l++) if (!busy[l]) free.push(l);
     if (!free.length) for (var k = 0; k < lanes; k++) free.push(k);
     var lane = free[Math.floor(rand() * free.length)];
-    var word = FW_WORDS[Math.floor(rand() * FW_WORDS.length)];
-    return { id: ++fwId, lane: lane, x: 100, word: word };
+    var bad = rand() < (badRatio == null ? 0.65 : badRatio);
+    var pool = bad ? FW_BAD : FW_GOOD;
+    return { id: ++fwId, lane: lane, x: 100, word: pool[Math.floor(rand() * pool.length)], bad: bad };
+  }
+  /* sonuç: block = zararlıyı durdurdun, fp = temiz paketi durdurdun (yanlış alarm) */
+  function fwTap(th) { return th.bad ? 'block' : 'fp'; }
+  /* duvara ulaşan paket: zararlıysa sızma, temizse sorun yok */
+  function fwReach(th) { return th.bad ? 'breach' : 'pass'; }
+
+  /* ---------- Şifre Gücü ---------- */
+  var COMMON = ['123456', 'password', 'qwerty', '111111', 'abc123', 'sifre', 'parola', 'iloveyou', 'admin', 'letmein', 'galatasaray', 'fenerbahce', 'besiktas', 'welcome', 'dragon', 'monkey'];
+  function pwStrength(pw) {
+    var p = String(pw), low = p.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (COMMON.some(function (c) { return low.indexOf(c) >= 0; }) && p.length < 14) return 0;
+    if (/^(.)\1+$/.test(p) || /^(0123|1234|2345|abcd)/i.test(p)) return 0;
+    var cls = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(function (r) { return r.test(p); }).length;
+    var words = p.split(/[-_ .]/).filter(function (w) { return w.length >= 3; }).length;
+    if (p.length >= 16 || (words >= 4 && p.length >= 18)) return 2;
+    if (p.length >= 12 && cls >= 3) return 2;
+    if (p.length >= 9 && cls >= 2) return 1;
+    return 0;
+  }
+
+  /* ---------- Saldırgan Avı ---------- */
+  function huntPick(n, busy, rand) {
+    rand = rand || Math.random;
+    var free = [];
+    for (var i = 0; i < n; i++) if (!busy[i]) free.push(i);
+    if (!free.length) return -1;
+    return free[Math.floor(rand() * free.length)];
   }
 
   function snakeLevel(score) { return 1 + Math.floor(score / 5); }
   return { HACK_LEVELS: HACK_LEVELS, fwCombo: fwCombo, snakeLevel: snakeLevel, HACK_WORDS: HACK_WORDS, likeness: likeness, hackRound: hackRound, snakeStep: snakeStep, snakeNew: snakeNew,
-    FW_WORDS: FW_WORDS, fwMatch: fwMatch, fwScore: fwScore, fwSpawn: fwSpawn };
+    FW_BAD: FW_BAD, FW_GOOD: FW_GOOD, fwScore: fwScore, fwSpawn: fwSpawn, fwTap: fwTap, fwReach: fwReach, pwStrength: pwStrength, huntPick: huntPick };
 })();
 if (typeof module !== 'undefined') module.exports = GamesCore;

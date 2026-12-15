@@ -22,7 +22,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061215'/%3E%3Cpath d='M9 10l7 12 7-12' stroke='%2356e0cb' stroke-width='2' fill='none'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='23' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='16' cy='22' r='3.4' fill='%23ff6b5a'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
-<link rel="stylesheet" href="css/style.css?v=gm3">
+<link rel="stylesheet" href="css/style.css?v=tb1">
 <script src="js/early.js?v=5281fa6739"></script>
 </head>
 <body>
@@ -40,11 +40,7 @@
     <a class="logo" href="#top" aria-label="Geylani Karagenç, başa dön">gk<span class="cur">_</span></a>
     <nav id="nav-links" class="links" aria-label="Bölümler">
       <a href="#hakkimda" data-i18n="nav.about">Hakkımda</a>
-      <a href="#yetenekler" data-i18n="nav.skills">Yetenekler</a>
-      <a href="#projeler" data-i18n="nav.projects">Projeler</a>
-      <a href="#egitim" data-i18n="nav.education">Eğitim</a>
-      <a href="#blog" data-i18n="nav.blog">Blog</a>
-      <a href="#oyunlar" data-i18n="nav.games">Oyunlar</a>
+      <a href="#tablet" data-i18n="tab.title">Uygulamalar</a>
       <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
     </nav>
     <div class="bar-r">
@@ -103,8 +99,28 @@
       </div>
     </div>
   </section>
-
-  <section id="yetenekler" class="band alt skills">
+  <section id="tablet" class="band tablet-band">
+    <div class="wrap">
+      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="tab.title">Uygulamalar</span></h2>
+      <p class="sub" data-i18n="tab.lead">Bir uygulamaya dokun ve aç.</p>
+      <div class="tablet" id="tablet-dev">
+        <span class="tb-cam" aria-hidden="true"></span>
+        <div class="tb-screen">
+          <div class="tb-status" aria-hidden="true"><span id="tb-time"></span><span class="tb-sys"><svg viewBox="0 0 20 14"><path d="M1 5a13 13 0 0 1 18 0M4 8a8.5 8.5 0 0 1 12 0M7 11a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i class="tb-bat"><i></i></i></span></div>
+          <div class="tb-home" id="tb-home">
+            <p class="tb-hello"><b>Geylani</b><span data-i18n="tab.hello">Hoş geldin. Bir uygulama seç.</span></p>
+            <nav class="tb-grid" aria-label="Uygulamalar" data-i18n-label="tab.title">
+            <a class="tb-ic a1" href="#yetenekler" data-app="yetenekler"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="currentColor"/></svg></span><span class="tb-name" data-i18n="nav.skills">Yetenekler</span></a>
+            <a class="tb-ic a2" href="#projeler" data-app="projeler"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 6V4.5h6V6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18" stroke="currentColor" stroke-width="2"/></svg></span><span class="tb-name" data-i18n="nav.projects">Projeler</span></a>
+            <a class="tb-ic a3" href="#egitim" data-app="egitim"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2 9l10 5 10-5z" fill="currentColor"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="tb-name" data-i18n="nav.education">Eğitim</span></a>
+            <a class="tb-ic a4" href="#blog" data-app="blog"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11h8M8 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b class="tb-badge" id="tb-blog-count"></b></span><span class="tb-name" data-i18n="nav.blog">Blog</span></a>
+            <a class="tb-ic a5" href="#oyunlar" data-app="oyunlar"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v2.5a2.5 2.5 0 0 1-4.4 1.6L15 14H9l-1.6 2.1A2.5 2.5 0 0 1 3 14.5V12a4 4 0 0 1 4-4z" fill="currentColor"/><path d="M7.5 10.5v3M6 12h3" stroke="#000" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1.1" fill="#000" fill-opacity=".45"/><circle cx="17.5" cy="13" r="1.1" fill="#000" fill-opacity=".45"/></svg></span><span class="tb-name" data-i18n="nav.games">Oyunlar</span></a>
+            </nav>
+          </div>
+          <div class="tb-app" id="tb-app" hidden>
+            <div class="tb-appbar"><button class="tb-back" id="tb-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="tab.home">Ana ekran</span></button><b id="tb-app-title"></b></div>
+            <div class="tb-view" id="tb-view">
+  <section id="yetenekler" class="tapp band alt skills" hidden>
     <div class="wrap">
       <div class="sk-head">
         <div>
@@ -120,8 +136,7 @@
       <p class="soft"><b data-i18n="skills.soft">Ayrıca</b> <span data-i18n="skills.softv">Ekip çalışması, problem çözme, disiplin ve hızlı öğrenme.</span></p>
     </div>
   </section>
-
-  <section id="projeler" class="band projects">
+  <section id="projeler" class="tapp band projects" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="projects.title">Projeler</span></h2>
 
@@ -287,8 +302,7 @@
       </article>
     </div>
   </section>
-
-  <section id="egitim" class="band alt edu">
+  <section id="egitim" class="tapp band alt edu" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="edu.title">Eğitim ve sertifikalar</span></h2>
       <div class="school">
@@ -338,46 +352,63 @@
       </div>
     </div>
   </section>
-
-  <section id="iletisim" class="band alt contact">
+  <section id="blog" class="tapp band" hidden>
     <div class="wrap">
-      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="contact.title">İletişim</span></h2>
-      <p class="big" data-i18n="contact.big">Bağlantı kuralım.</p>
-      <p class="sub" data-i18n="contact.lead"></p>
-      <div class="cgrid">
-        <div class="crow"><span class="cl" data-i18n="contact.email">E-posta</span><a href="mailto:geylanikaragenc@stu.aydin.edu.tr">geylanikaragenc@stu.aydin.edu.tr</a><button class="mini" type="button" data-copy="geylanikaragenc@stu.aydin.edu.tr" data-i18n="contact.copy">Kopyala</button></div>
-        <div class="crow"><span class="cl" data-i18n="contact.phone">Telefon</span><span id="phone-slot"><button class="mini" id="phone-btn" type="button" data-i18n="contact.phoneBtn">Numarayı göster</button></span></div>
-        <div class="crow"><span class="cl">GitHub</span><a href="https://github.com/geylanikaragenc" target="_blank" rel="noopener">github.com/geylanikaragenc</a></div>
-        <div class="crow"><span class="cl">Instagram</span><a href="https://www.instagram.com/emre.maestro34/" target="_blank" rel="noopener">@emre.maestro34</a></div>
+      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="blog.title">Blog</span></h2>
+      <p class="sub" data-i18n="blog.lead">Öğrendiklerim, denediklerim ve kısa notlarım.</p>
+      <div class="bl-list" id="post-list"></div>
+    </div>
+  </section>
+  <section id="oyunlar" class="tapp band" hidden>
+    <div class="wrap">
+      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="games.title">Oyunlar</span></h2>
+      <p class="sub" data-i18n="games.lead">Kısa siber güvenlik oyunları. Bir mola ver.</p>
+      <div class="gm-body" id="games-body"></div>
+    </div>
+  </section>
+            </div>
+          </div>
+          <button class="tb-homebar" id="tb-homebar" type="button" aria-label="Ana ekran" data-i18n-label="tab.home"></button>
+        </div>
       </div>
-      <p id="copy-status" class="sr" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="iletisim" class="band alt contact">
+    <div class="wrap ct-wrap">
+      <div class="ct-text">
+        <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="contact.title">İletişim</span></h2>
+        <p class="big" data-i18n="contact.big">Bağlantı kuralım.</p>
+        <p class="sub" data-i18n="contact.lead"></p>
+      </div>
+      <div class="cphone">
+        <span class="cp-notch" aria-hidden="true"></span>
+        <div class="cp-screen">
+          <div class="tb-status" aria-hidden="true"><span class="cp-time"></span><span class="tb-sys"><svg viewBox="0 0 20 14"><path d="M1 5a13 13 0 0 1 18 0M4 8a8.5 8.5 0 0 1 12 0M7 11a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i class="tb-bat"><i></i></i></span></div>
+          <p class="cp-app" data-i18n="contact.call">Rehber</p>
+          <div class="cp-head">
+            <span class="cp-av" aria-hidden="true">GK</span>
+            <b>Geylani Karagenç</b>
+            <span class="cp-sub"><span class="dot" aria-hidden="true"></span><span data-i18n="top.status">Staja ve işe açık</span></span>
+          </div>
+          <div class="cp-acts">
+            <a class="cp-act mail" href="mailto:geylanikaragenc@stu.aydin.edu.tr" aria-label="E-posta" data-i18n-label="contact.email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="contact.email">E-posta</span></a>
+            <a class="cp-act gh" href="https://github.com/geylanikaragenc" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.8 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.6 0 3.7-2.3 4.6-4.4 4.8.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z" fill="currentColor"/></svg><span>GitHub</span></a>
+            <a class="cp-act ig" href="https://www.instagram.com/emre.maestro34/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a>
+          </div>
+          <div class="cgrid">
+            <div class="crow"><span class="cl" data-i18n="contact.email">E-posta</span><a href="mailto:geylanikaragenc@stu.aydin.edu.tr">geylanikaragenc@stu.aydin.edu.tr</a><button class="mini" type="button" data-copy="geylanikaragenc@stu.aydin.edu.tr" data-i18n="contact.copy">Kopyala</button></div>
+            <div class="crow"><span class="cl" data-i18n="contact.phone">Telefon</span><span id="phone-slot"><button class="mini" id="phone-btn" type="button" data-i18n="contact.phoneBtn">Numarayı göster</button></span></div>
+            <div class="crow"><span class="cl">GitHub</span><a href="https://github.com/geylanikaragenc" target="_blank" rel="noopener">github.com/geylanikaragenc</a></div>
+            <div class="crow"><span class="cl">Instagram</span><a href="https://www.instagram.com/emre.maestro34/" target="_blank" rel="noopener">@emre.maestro34</a></div>
+          </div>
+          <p id="copy-status" class="sr" aria-live="polite"></p>
+          <span class="cp-bar" aria-hidden="true"></span>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<button class="blog-tab" id="blog-tab" type="button" aria-controls="blog-drawer" aria-expanded="false"><span data-i18n="blog.title">Blog</span><b id="blog-count" aria-hidden="true"></b></button>
-<div class="scrim" id="scrim" hidden></div>
-<aside id="blog-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="blog-h" hidden>
-  <div class="dr-head">
-    <div>
-      <h2 id="blog-h"><span class="path" aria-hidden="true">~/</span><span data-i18n="blog.title">Blog</span></h2>
-      <p class="mut" data-i18n="blog.lead">Öğrendiklerim, denediklerim ve kısa notlarım.</p>
-    </div>
-    <button class="mini" id="blog-close" type="button" data-i18n="blog.close">Kapat</button>
-  </div>
-  <div class="dr-body" id="post-list"></div>
-</aside>
-<button class="games-tab" id="games-tab" type="button" aria-controls="games-drawer" aria-expanded="false"><span data-i18n="games.title">Oyunlar</span></button>
-<aside id="games-drawer" class="drawer right" role="dialog" aria-modal="true" aria-labelledby="games-h" hidden>
-  <div class="dr-head">
-    <div>
-      <h2 id="games-h"><span class="path" aria-hidden="true">~/</span><span data-i18n="games.title">Oyunlar</span></h2>
-      <p class="mut" data-i18n="games.lead">Terminalde çalışan kısa oyunlar. Bir mola ver.</p>
-    </div>
-    <button class="mini" id="games-close" type="button" data-i18n="games.close">Kapat</button>
-  </div>
-  <div class="dr-body gm-body" id="games-body"></div>
-</aside>
 <div id="term" class="term-dlg" role="dialog" aria-modal="true" aria-label="Blog terminali" hidden></div>
 
 <footer class="foot">
@@ -390,15 +421,15 @@
   </nav>
 </footer>
 
-<script src="js/i18n.js?v=gm3"></script>
+<script src="js/i18n.js?v=tb1"></script>
 <script src="js/markdown.js?v=5281fa6739"></script>
 <script src="js/blogstore.js?v=5281fa6739"></script>
 <script src="js/skills.js?v=5281fa6739"></script>
 <script src="js/courses.js?v=5281fa6739"></script>
 <script src="js/ghwriter.js?v=5281fa6739"></script>
-<script src="js/games-core.js?v=gm3"></script>
-<script src="js/games.js?v=gm3"></script>
+<script src="js/games-core.js?v=tb1"></script>
+<script src="js/games.js?v=tb1"></script>
 <script src="js/network.js?v=5281fa6739"></script>
-<script src="js/main.js?v=5281fa6739"></script>
+<script src="js/main.js?v=tb1"></script>
 </body>
 </html>
