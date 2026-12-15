@@ -64,7 +64,30 @@ var BlogStore = (function () {
     } catch (e) { return iso; }
   }
 
+  /* Yazıdaki #etiketleri sırasıyla, tekrarsız ve küçük harfle döndürür. "# Başlık" (boşluklu) etiket sayılmaz. */
+  var TAG_RE = /(^|[\s(])#([0-9A-Za-zÇĞİÖŞÜçğıöşü_-]{2,30})/g;
+  function tags(text) {
+    var out = [], m, s = String(text || '').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ');
+    TAG_RE.lastIndex = 0;
+    while ((m = TAG_RE.exec(s))) {
+      var tg = m[2].toLocaleLowerCase('tr-TR');
+      if (/^[0-9]+$/.test(tg)) continue;
+      if (out.indexOf(tg) < 0) out.push(tg);
+    }
+    return out;
+  }
+  function fold(s) { return String(s || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i'); }
+  /* Arama: her kelime yazıda geçmeli (büyük/küçük harf ve Türkçe işaretler önemsiz). */
+  function matches(post, query, tag) {
+    if (tag && tags(post.text).indexOf(tag) < 0) return false;
+    var words = fold(query).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    var hay = fold(post.text);
+    return words.every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+
   return {
+    tags: tags, matches: matches,
     b64EncodeUtf8: b64EncodeUtf8, b64DecodeUtf8: b64DecodeUtf8, makePost: makePost, addPost: addPost,
     removePost: removePost, normalizePosts: normalizePosts, firstLine: firstLine, tickerItems: tickerItems, formatStamp: formatStamp
   };

@@ -4,7 +4,8 @@
   const root = document.documentElement;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.prototype.slice.call((el || document).querySelectorAll(s));
-  const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const osReduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let reduced = osReduced || root.classList.contains('az');
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const sstore = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -322,17 +323,37 @@
     setHash(curFolder + '/' + id); openApp(curFolder, id);
   });
   tbFolder.addEventListener('click', e => { if (e.target === tbFolder) goBack(); });
+  /* klavye: açık klasörde Tab dışarı kaçmaz; ana ekranda ve klasörde ok tuşlarıyla simgeler arasında gezilir */
+  tbFolder.addEventListener('keydown', e => trap($('.tf-panel', tbFolder), e));
+  const arrowNav = (box, sel) => box.addEventListener('keydown', e => {
+    const k = e.key; if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(k) < 0) return;
+    const items = $$(sel, box), i = items.indexOf(document.activeElement); if (i < 0) return;
+    const w = items[0] ? items[0].offsetWidth : 0;
+    const cols = w ? Math.max(1, Math.round(box.clientWidth / w)) : 1;
+    let j = i;
+    if (k === 'ArrowLeft') j = i - 1; else if (k === 'ArrowRight') j = i + 1;
+    else if (k === 'ArrowUp') j = i - cols; else if (k === 'ArrowDown') j = i + cols;
+    else if (k === 'Home') j = 0; else j = items.length - 1;
+    if (j < 0 || j >= items.length) return;
+    e.preventDefault(); e.stopPropagation(); items[j].focus();
+  });
+  arrowNav(tbGrid, '.tb-fold'); arrowNav(tfGrid, '.tf-app');
   renderHome();
 
   /* ---------- blog (tablette) ---------- */
   function renderBlog() {
     const list = $('#post-list');
-    const posts = POSTS.filter(p => p.kind !== 'note');
+    const all = POSTS.filter(p => p.kind !== 'note');
+    const filtering = curApp === 'hepsi' && (blogTag || blogQ.trim());
+    const posts = filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
+    renderBlogTools(all, posts, filtering);
     let html = '';
     if (target && postsState === 'ok' && !posts.some(p => p.id === target)) {
       html += '<div class="notice" role="status"><b>' + esc(t('blog.notfound')) + '</b>' + esc(t('blog.notfoundSub')) + '</div>';
     }
-    if (!posts.length) {
+    if (!posts.length && all.length) {
+      html += '<div class="notice" role="status">' + esc(t('blog.noMatch')) + '</div>';
+    } else if (!posts.length) {
       if (postsState === 'loading') html += '<p class="mut">' + esc(t('blog.loading')) + '</p>';
       else if (postsState === 'error') html += '<div class="notice" role="status">' + esc(t('blog.error')) + '</div>';
       else html += '<div class="empty term"><div class="term-bar"><i></i><i></i><i></i><span>~/blog</span></div>' +
@@ -341,13 +362,39 @@
     } else {
       html += posts.map(p => '<article class="bp" data-id="' + esc(p.id) + '" data-part="hepsi ' + esc(p.id) + '"><div class="bp-meta"><time datetime="' + esc(p.date) + '">' +
         esc(BlogStore.formatStamp(p.date, lang)) + '</time><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(t('blog.copy')) +
-        '</button></div><div class="md">' + renderMarkdown(p.text) + '</div></article>').join('');
+        '</button></div><div class="md">' + renderMarkdown(p.text) + '</div>' + tagRow(p) + '</article>').join('');
     }
     list.innerHTML = html;
     if (curFolder === 'blog' && curApp) { showPart($('#blog'), curApp); if (target) focusTarget(); }
+    if (curApp === 'hepsi' && !all.length) $('#bl-tools').hidden = true;
     renderHome();
     if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
   }
+  /* blog: etiketler ve arama */
+  let blogQ = '', blogTag = '';
+  const tagRow = p => {
+    const tg = BlogStore.tags(p.text);
+    return tg.length ? '<p class="bp-tags">' + tg.map(x => '<button class="bp-tag" type="button" data-tag="' + esc(x) + '">#' + esc(x) + '</button>').join('') + '</p>' : '';
+  };
+  function renderBlogTools(all, shown, filtering) {
+    const box = $('#bl-etiketler'), inp = $('#bl-ara'), out = $('#bl-sonuc');
+    inp.placeholder = t('blog.search');
+    const count = {};
+    all.forEach(p => BlogStore.tags(p.text).forEach(x => { count[x] = (count[x] || 0) + 1; }));
+    const names = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b, 'tr'));
+    if (blogTag && names.indexOf(blogTag) < 0) names.unshift(blogTag);
+    box.innerHTML = names.length ? '<button class="bl-tag" type="button" data-tag="" aria-pressed="' + (!blogTag) + '">' + esc(t('blog.allTags')) + '</button>' +
+      names.map(x => '<button class="bl-tag" type="button" data-tag="' + esc(x) + '" aria-pressed="' + (x === blogTag) + '">#' + esc(x) + '<small>' + (count[x] || 0) + '</small></button>').join('') : '';
+    out.textContent = filtering ? shown.length + ' ' + t('blog.posts') : '';
+  }
+  function setBlogTag(tag) {
+    blogTag = blogTag === tag ? '' : tag;
+    if (curApp !== 'hepsi') { setHash('blog/hepsi'); openApp('blog', 'hepsi'); } else renderBlog();
+  }
+  $('#bl-ara').addEventListener('input', e => { blogQ = e.target.value; renderBlog(); });
+  $('#bl-ara').addEventListener('keydown', e => { if (e.key === 'Escape' && blogQ) { e.stopPropagation(); e.target.value = ''; blogQ = ''; renderBlog(); } });
+  $('#bl-etiketler').addEventListener('click', e => { const b = e.target.closest('[data-tag]'); if (b) setBlogTag(b.getAttribute('data-tag')); });
+  $('#post-list').addEventListener('click', e => { const b = e.target.closest('.bp-tag'); if (b) setBlogTag(b.getAttribute('data-tag')); });
   function focusTarget() {
     const el = $$('#post-list .bp').find(a => a.getAttribute('data-id') === target);
     if (!el) return;
@@ -837,5 +884,27 @@
   const h0 = location.hash.slice(1);
   if (h0 && h0 !== 'terminal' && h0 !== 'tablet' && FOLDERS.indexOf(h0.split('/')[0]) < 0 && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
   boot(() => { decrypt(); });
-  if (typeof initNetwork === 'function') initNetwork($('#net'), { reduced: reduced });
+  const net = typeof initNetwork === 'function' ? initNetwork($('#net'), { reduced: reduced }) : null;
+
+  /* ---------- hareketi azalt: cihaz ayarına ek olarak sitedeki düğme ---------- */
+  {
+    const btn = $('#hareket-btn');
+    const paint = () => {
+      const on = root.classList.contains('az');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('data-i18n', on ? 'motion.on' : 'motion.off');
+      btn.textContent = t(on ? 'motion.on' : 'motion.off');
+    };
+    if (osReduced) btn.hidden = true;
+    else {
+      paint();
+      btn.addEventListener('click', () => {
+        const on = !root.classList.contains('az');
+        root.classList.toggle('az', on); store('gk_az', on ? '1' : '0');
+        reduced = on;
+        if (net) { if (on) net.stop(); else net.start(); }
+        paint();
+      });
+    }
+  }
 }

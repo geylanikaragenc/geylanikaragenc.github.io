@@ -834,3 +834,23 @@ Object.assign(I18N.en, {
   "kvkk.p6": "The texts, design, code, games and images on this site belong to Geylani Karagenç and may not be copied, reproduced or used without permission. QuaTro Studios is the joint studio of Geylani Karagenç and Yusuf Muammer Yıldız. The games on this site were written from scratch for it. Fonts are used under their own open licences.",
   "kvkk.date": "Last updated: 15 December 2026"
 });
+Object.assign(I18N.tr, {
+  "blog.search": "Yazılarda ara",
+  "blog.rss": "RSS ile takip et",
+  "blog.tags": "Etiketler",
+  "blog.allTags": "Tümü",
+  "blog.noMatch": "Bu aramaya uyan yazı yok. Başka bir kelime ya da etiket dene.",
+  "blog.posts": "yazı bulundu",
+  "motion.off": "Hareketi azalt",
+  "motion.on": "Hareket azaltıldı"
+});
+Object.assign(I18N.en, {
+  "blog.search": "Search posts",
+  "blog.rss": "Follow via RSS",
+  "blog.tags": "Tags",
+  "blog.allTags": "All",
+  "blog.noMatch": "No posts match. Try another word or tag.",
+  "blog.posts": "posts found",
+  "motion.off": "Reduce motion",
+  "motion.on": "Motion reduced"
+});
