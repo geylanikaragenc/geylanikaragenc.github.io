@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Advisory – Consulting Website Sample</title>
+<meta name="description" content="Sample consulting website: strategy, operations and growth advisory for small and mid-sized businesses.">
+<style>
+  :root{--ink:#14202e;--muted:#5d6b7d;--line:#e4e8ee;--bg:#fbfaf7;--brand:#1f3a5f;--accent:#c8a165}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .sans{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .banner{font-family:Inter,system-ui,sans-serif;background:#1f3a5f;color:#dfe8f3;font-size:12.5px;text-align:center;padding:7px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+  .logo{font-size:22px;letter-spacing:.5px}.logo b{color:var(--accent)}
+  nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;font-size:14.5px}
+  nav a{color:var(--ink);text-decoration:none}
+  .cta{font-family:Inter,system-ui,sans-serif;display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;font-size:15px}
+  .cta.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;padding:64px 0 80px}
+  .hero h1{font-size:50px;line-height:1.1;margin:0 0 18px;font-weight:400}
+  .hero h1 em{color:var(--brand)}
+  .hero p{font-size:19px;color:var(--muted);margin:0 0 28px;font-family:Inter,system-ui,sans-serif}
+  .hero-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px;box-shadow:0 20px 40px rgba(20,32,46,.06)}
+  .hero-card .n{font-size:40px;color:var(--brand)} .hero-card .l{font-family:Inter,system-ui,sans-serif;font-size:14px;color:var(--muted);margin-bottom:16px}
+  section{padding:72px 0;border-top:1px solid var(--line)}
+  .eyebrow{font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--accent);font-weight:700}
+  h2{font-size:34px;font-weight:400;margin:8px 0 28px}
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .svc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}
+  .svc h3{margin:12px 0 8px;font-size:20px;font-weight:400}
+  .svc p{font-family:Inter,system-ui,sans-serif;font-size:15px;color:var(--muted);margin:0}
+  .ico{width:40px;height:40px;border-radius:8px;background:#eef2f8;display:grid;place-items:center}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;font-family:Inter,system-ui,sans-serif}
+  .step b{display:block;font-size:13px;color:var(--accent);margin-bottom:6px}.step h4{margin:0 0 6px;font-size:17px}.step p{margin:0;color:var(--muted);font-size:14.5px}
+  .quote{background:var(--brand);color:#fff;border-radius:12px;padding:40px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+  .quote blockquote{margin:0;font-size:22px;line-height:1.5}
+  .quote cite{display:block;margin-top:10px;font-style:normal;font-family:Inter,system-ui,sans-serif;font-size:14px;color:#c9d6e8}
+  .avatar{width:64px;height:64px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-family:Inter,system-ui,sans-serif;font-weight:700;color:var(--brand)}
+  .about{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:center}
+  .portrait{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(160deg,#dfe6ef,#c9d3e0);display:grid;place-items:center;color:#7f8ea3;font-family:Inter,system-ui,sans-serif;font-size:14px}
+  .about p{font-family:Inter,system-ui,sans-serif;color:var(--muted)}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-family:Inter,system-ui,sans-serif}
+  form .full{grid-column:1/-1}
+  input,textarea,select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
+  .contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px}
+  .contact ul{list-style:none;padding:0;font-family:Inter,system-ui,sans-serif;color:var(--muted)}
+  .contact li{margin-bottom:10px}
+  footer{border-top:1px solid var(--line);padding:28px 0;font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+  .ok{display:none;grid-column:1/-1;background:#e9f6ee;color:#1d6b3d;padding:12px;border-radius:6px}
+  @media(max-width:860px){.hero,.about,.contact{grid-template-columns:1fr}.services{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.hero h1{font-size:38px}nav ul{display:none}form{grid-template-columns:1fr}.quote{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="banner">Sample website built by Geylani K. – content is placeholder and will be replaced with yours.</div>
+<div class="wrap">
+  <nav><div class="logo">Meridian <b>Advisory</b></div>
+    <ul><li><a href="#services">Services</a></li><li><a href="#process">Process</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul>
+    <a class="cta" href="#contact">Book a call</a></nav>
+
+  <div class="hero">
+    <div><h1>Clear strategy.<br><em>Measurable</em> growth.</h1>
+      <p>Independent consulting for small and mid-sized businesses that want sharper operations, better margins and a plan the whole team understands.</p>
+      <a class="cta" href="#contact">Book a free 30-min call</a> &nbsp; <a class="cta alt" href="#services">See services</a></div>
+    <div class="hero-card"><div class="n">12+</div><div class="l">years advising founders and leadership teams</div><div class="n">80+</div><div class="l">projects across retail, logistics and services</div><div class="n">4.9/5</div><div class="l" style="margin:0">average client rating</div></div>
+  </div>
+</div>
+
+<section id="services"><div class="wrap">
+  <div class="eyebrow">Services</div><h2>How I can help</h2>
+  <div class="services">
+    <div class="svc"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></div><h3>Growth strategy</h3><p>Market review, pricing and a 12-month roadmap with clear priorities and owners.</p></div>
+    <div class="svc"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></div><h3>Operations review</h3><p>Find the bottlenecks in your processes and systems, then fix the few that matter most.</p></div>
+    <div class="svc"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f3a5f" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></div><h3>Leadership coaching</h3><p>Monthly sessions for founders and managers to turn strategy into weekly action.</p></div>
+  </div>
+</div></section>
+
+<section id="process"><div class="wrap">
+  <div class="eyebrow">Process</div><h2>A simple, transparent way of working</h2>
+  <div class="steps">
+    <div class="step"><b>01</b><h4>Discovery call</h4><p>30 minutes to understand your goals and challenges. Free.</p></div>
+    <div class="step"><b>02</b><h4>Diagnosis</h4><p>Data review and team interviews; a short written summary within a week.</p></div>
+    <div class="step"><b>03</b><h4>Plan</h4><p>A prioritised action plan with timelines, owners and KPIs.</p></div>
+    <div class="step"><b>04</b><h4>Implementation</h4><p>Hands-on support and monthly check-ins until results show.</p></div>
+  </div>
+  <div class="quote" style="margin-top:48px"><div class="avatar">JR</div><div><blockquote>“Sample testimonial: a short, specific quote from a past client about the result they got goes here.”</blockquote><cite>Client name, Company – placeholder</cite></div></div>
+</div></section>
+
+<section id="about"><div class="wrap about">
+  <div class="portrait">Your photo here</div>
+  <div><div class="eyebrow">About</div><h2>Hi, I'm Alex Morgan</h2>
+    <p>Placeholder bio: a few sentences about your background, the kinds of companies you help and what makes your approach different. Real copy, photo and logo will be supplied by you.</p>
+    <p>Certifications, past employers or notable clients can be listed here to build trust.</p>
+    <a class="cta" href="#contact">Work with me</a></div>
+</div></section>
+
+<section id="contact"><div class="wrap contact">
+  <div><div class="eyebrow">Contact</div><h2>Let's talk about your business</h2>
+    <ul><li>📧 hello@meridian-advisory.example</li><li>📞 +971 00 000 0000</li><li>📍 Dubai · remote worldwide</li></ul></div>
+  <form id="cf">
+    <input placeholder="Name" required><input type="email" placeholder="Email" required>
+    <select class="full"><option>What do you need help with?</option><option>Growth strategy</option><option>Operations review</option><option>Leadership coaching</option></select>
+    <textarea class="full" rows="5" placeholder="Tell me a little about your business"></textarea>
+    <button class="cta full" style="border:0;cursor:pointer">Send message</button>
+    <div class="ok" id="ok">Thanks! (Demo – in the live site this goes to your inbox.)</div>
+  </form>
+</div></section>
+
+<div class="wrap"><footer><span>© 2026 Meridian Advisory (sample)</span><span>Privacy · Terms</span></footer></div>
+<script>document.getElementById("cf").onsubmit=e=>{e.preventDefault();document.getElementById("ok").style.display="block";e.target.reset()}</script>
+</body>
+</html>

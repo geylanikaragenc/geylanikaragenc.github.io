@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predict the Weekend – Football Predictor Demo</title>
+<style>
+  :root{--bg:#0e1621;--panel:#16212f;--panel2:#1c2a3b;--ink:#eef3f8;--muted:#93a3b8;--line:#26364a;--accent:#22c55e;--accent2:#facc15;--bad:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  button{font:inherit;cursor:pointer}
+  input,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);width:100%}
+  .banner{background:#13281c;color:#a7f3c0;font-size:13px;padding:8px 16px;text-align:center}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
+  .brand{font-weight:800;letter-spacing:-.3px;font-size:18px}.brand span{color:var(--accent)}
+  nav{display:flex;gap:6px}
+  nav button{background:none;border:0;color:var(--muted);padding:8px 12px;border-radius:8px;font-weight:600}
+  nav button.on{background:var(--panel2);color:var(--ink)}
+  main{max-width:900px;margin:0 auto;padding:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .btn{border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#06210f;font-weight:700}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .muted{color:var(--muted);font-size:14px}
+  h2{margin:0 0 6px;font-size:20px}
+  .fixture{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .fixture:last-child{border-bottom:0}
+  .team{font-weight:600}.team.r{text-align:right}
+  .picks{display:flex;gap:6px}
+  .picks button{min-width:58px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:13px}
+  .picks button.sel{background:var(--accent);color:#06210f;border-color:var(--accent)}
+  .picks button:disabled{opacity:.55;cursor:default}
+  .res{font-size:12px;text-align:center;color:var(--muted);grid-column:1/-1;margin-top:-4px}
+  .res .ok{color:var(--accent)} .res .no{color:var(--bad)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  tr.me td{color:var(--accent2)}
+  .rank{width:36px;color:var(--muted)}
+  .msg{border-left:3px solid var(--accent);padding:8px 12px;margin:10px 0;background:var(--panel2);border-radius:0 10px 10px 0}
+  .msg small{color:var(--muted);display:block;margin-bottom:2px}
+  .auth{max-width:380px;margin:40px auto}
+  .field{margin-bottom:12px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tag{font-size:12px;background:var(--panel2);border:1px solid var(--line);padding:3px 8px;border-radius:999px;color:var(--muted)}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--accent);color:#06210f;font-weight:700;padding:10px 16px;border-radius:10px;display:none}
+  @media(max-width:560px){.picks button{min-width:44px;padding:7px}.fixture{grid-template-columns:1fr;text-align:center}.team.r{text-align:center}.picks{justify-content:center}}
+</style>
+</head>
+<body>
+<div class="banner">Clickable demo – data stays in your browser. Real version: Supabase accounts, database, weekly email reminders. Built by Geylani K.</div>
+<header>
+  <div class="brand">Predict<span>the</span>Weekend</div>
+  <nav id="nav" style="display:none">
+    <button data-v="play" class="on">This week</button><button data-v="table">Leaderboard</button><button data-v="news">News</button><button data-v="admin" id="adminTab">Admin</button><button data-v="out">Sign out</button>
+  </nav>
+</header>
+<main id="view"></main>
+<div class="toast" id="toast"></div>
+<script>
+const TEAMS=[["Leeds","Sunderland"],["Burnley","Coventry"],["Middlesbrough","Sheffield Utd"],["Norwich","Watford"],["Stoke","Hull"],["Bristol City","Millwall"],["Preston","QPR"],["Swansea","Derby"]];
+const BOTS=["Jamie","Priya","Tom","Sophie","Callum","Ade","Megan"];
+const store={get(k,d){try{const v=localStorage.getItem("ptw_"+k);return v?JSON.parse(v):d}catch(e){return (window.__m||{})[k]??d}},set(k,v){(window.__m=window.__m||{})[k]=v;try{localStorage.setItem("ptw_"+k,JSON.stringify(v))}catch(e){}}};
+const rnd=s=>{let x=Math.sin(s)*10000;return x-Math.floor(x)};
+const outcome=s=>{const r=rnd(s);return r<.45?"H":r<.72?"D":"A"};
+// Week 14 = finished (results known), Week 15 = open for predictions
+function weekFixtures(w){return TEAMS.map((t,i)=>{const sh=(i+w)%TEAMS.length;const h=TEAMS[sh][0],a=TEAMS[(sh+3)%TEAMS.length][1];return {id:w*100+i,home:h,away:a}})}
+let db=store.get("db",null);
+if(!db){db={users:{},preds:{},results:{},week:15,news:[{at:Date.now()-86400000,text:"Welcome to the league! Predictions for each round close at kick-off on Saturday."}]};
+  weekFixtures(14).forEach(f=>db.results[f.id]=outcome(f.id));
+  BOTS.forEach((b,i)=>{db.users[b.toLowerCase()+"@demo"]={name:b,pw:"-",admin:false};[12,13,14].forEach(w=>weekFixtures(w).forEach(f=>{if(w<14)db.results[f.id]=db.results[f.id]||outcome(f.id);db.preds[`${b.toLowerCase()}@demo|${f.id}`]=rnd(f.id*7+i*13)<.55?db.results[f.id]:["H","D","A"][Math.floor(rnd(f.id+i)*3)]}))});
+  db.users["admin@demo.com"]={name:"League Admin",pw:"admin123",admin:true};
+  store.set("db",db)}
+let me=store.get("me",null), view="play";
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save=()=>store.set("db",db);
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",1600)}
+function points(email){let p=0,c=0;for(const [k,v] of Object.entries(db.preds)){const [e,id]=k.split("|");if(e===email&&db.results[id]){c++;if(db.results[id]===v)p+=3}}return {p,c}}
+function render(){
+  $("nav").style.display=me?"flex":"none";
+  if(!me){return renderAuth()}
+  $("adminTab").style.display=db.users[me].admin?"":"none";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  ({play:renderPlay,table:renderTable,news:renderNews,admin:renderAdmin})[view]();
+}
+function renderAuth(){
+  $("view").innerHTML=`<div class="auth card"><h2>Join the league</h2><p class="muted">Free to play. Predict home win, draw or away win for every match. 3 points per correct pick.</p>
+  <form id="f"><div class="field"><label>Name</label><input id="n" required placeholder="Your name"></div>
+  <div class="field"><label>Email</label><input id="e" type="email" required></div>
+  <div class="field"><label>Password</label><input id="p" type="password" required minlength="4"></div>
+  <button class="btn" style="width:100%">Sign up / Sign in</button></form>
+  <p class="muted" style="margin-top:12px">Admin demo: admin@demo.com / admin123</p></div>`;
+  $("f").onsubmit=e=>{e.preventDefault();const em=$("e").value.trim().toLowerCase(),pw=$("p").value,nm=$("n").value.trim();
+    const u=db.users[em];if(u&&u.pw!==pw)return toast("Wrong password");if(!u){db.users[em]={name:nm||em,pw,admin:false};save()}
+    me=em;store.set("me",me);view="play";render()}}
+function renderPlay(){
+  const fx=weekFixtures(db.week), last=weekFixtures(db.week-1);
+  const done=fx.filter(f=>db.preds[`${me}|${f.id}`]).length;
+  $("view").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Round ${db.week}</h2><div class="muted">Pick a result for each match – you can change picks until the round closes.</div></div><span class="tag">${done}/${fx.length} picked</span></div>
+  ${fx.map(f=>fixtureRow(f,false)).join("")}</div>
+  <div class="card"><h2>Round ${db.week-1} – results</h2><div class="muted">Your score this round: <b style="color:var(--accent)">${last.filter(f=>db.preds[`${me}|${f.id}`]===db.results[f.id]).length*3} pts</b></div>${last.map(f=>fixtureRow(f,true)).join("")}</div>`;
+  $("view").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{db.preds[`${me}|${b.dataset.id}`]=b.dataset.p;save();renderPlay()})}
+function fixtureRow(f,locked){const mine=db.preds[`${me}|${f.id}`],res=db.results[f.id];
+  const btn=(k,l)=>`<button ${locked?"disabled":""} class="${mine===k?"sel":""}" data-id="${f.id}" data-p="${k}">${l}</button>`;
+  return `<div class="fixture"><div class="team r">${f.home}</div><div class="picks">${btn("H","Home")}${btn("D","Draw")}${btn("A","Away")}</div><div class="team">${f.away}</div>
+  ${locked?`<div class="res">Result: <b>${{H:"Home win",D:"Draw",A:"Away win"}[res]}</b> · ${mine?(mine===res?'<span class="ok">✓ +3</span>':'<span class="no">✗ 0</span>'):"no pick"}</div>`:""}</div>`}
+function renderTable(){
+  const rows=Object.entries(db.users).filter(([e,u])=>!u.admin).map(([e,u])=>({e,name:u.name,...points(e)})).sort((a,b)=>b.p-a.p||a.name.localeCompare(b.name));
+  $("view").innerHTML=`<div class="card"><h2>Leaderboard</h2><div class="muted">Season standings after round ${db.week-1}.</div>
+  <table><thead><tr><th class="rank">#</th><th>Player</th><th style="text-align:right">Picks scored</th><th style="text-align:right">Points</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr class="${r.e===me?"me":""}"><td class="rank">${i+1}</td><td>${esc(r.name)}${r.e===me?" (you)":""}</td><td class="n" style="font-weight:400">${r.c}</td><td class="n">${r.p}</td></tr>`).join("")}</tbody></table></div>`}
+function renderNews(){
+  $("view").innerHTML=`<div class="card"><h2>Messages from the league</h2>${db.news.slice().reverse().map(m=>`<div class="msg"><small>${new Date(m.at).toLocaleString()}</small>${esc(m.text)}</div>`).join("")||'<p class="muted">No messages yet.</p>'}</div>`}
+function renderAdmin(){
+  const fx=weekFixtures(db.week);
+  $("view").innerHTML=`<div class="card"><h2>Send a message to all players</h2><p class="muted">In the live version this also sends an email to every participant.</p>
+  <textarea id="msg" rows="3" placeholder="e.g. Round ${db.week} closes Saturday 15:00 – get your picks in!"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="send">Send message</button></div></div>
+  <div class="card"><h2>Enter results – Round ${db.week}</h2><p class="muted">Results add points for everyone instantly. In production these can be pulled from a football data API.</p>
+  ${fx.map(f=>`<div class="fixture"><div class="team r">${f.home}</div><div class="picks">${["H","D","A"].map(k=>`<button class="${db.results[f.id]===k?"sel":""}" data-rid="${f.id}" data-r="${k}">${{H:"Home",D:"Draw",A:"Away"}[k]}</button>`).join("")}</div><div class="team">${f.away}</div></div>`).join("")}
+  <div class="row" style="margin-top:12px"><button class="btn" id="close">Close round & open next</button><span class="muted">Players: ${Object.values(db.users).filter(u=>!u.admin).length}</span></div></div>`;
+  $("send").onclick=()=>{const t=$("msg").value.trim();if(!t)return;db.news.push({at:Date.now(),text:t});save();toast("Message sent to all players");$("msg").value=""};
+  $("view").querySelectorAll("[data-rid]").forEach(b=>b.onclick=()=>{db.results[b.dataset.rid]=b.dataset.r;save();renderAdmin()});
+  $("close").onclick=()=>{fx.forEach(f=>{if(!db.results[f.id])db.results[f.id]=outcome(f.id)});db.week++;save();toast(`Round ${db.week} is open`);view="table";render()}}
+$("nav").onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==="out"){me=null;store.set("me",null)}else view=v;render()};
+render();
+</script>
+</body>
+</html>
