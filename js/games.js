@@ -423,8 +423,8 @@ var Games = (function () {
     if (!root || !root.contains(e.target)) return;
     var g = e.target.closest('[data-game],[data-again]');
     if (g) { start(g.getAttribute('data-game') || g.getAttribute('data-again')); return; }
-    if (e.target.closest('[data-menu]')) menu();
+    if (e.target.closest('[data-menu]')) { if (api && api.onMenu) { stop(); api.onMenu(); } else menu(); }
   });
 
-  return { mount: mount, menu: menu, stop: stop, key: key };
+  return { mount: mount, menu: menu, stop: stop, key: key, start: start, list: function () { return LIST; } };
 })();

@@ -22,7 +22,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061215'/%3E%3Cpath d='M9 10l7 12 7-12' stroke='%2356e0cb' stroke-width='2' fill='none'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='23' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='16' cy='22' r='3.4' fill='%23ff6b5a'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
-<link rel="stylesheet" href="css/style.css?v=tb1">
+<link rel="stylesheet" href="css/style.css?v=tb2">
 <script src="js/early.js?v=5281fa6739"></script>
 </head>
 <body>
@@ -107,15 +107,20 @@
         <span class="tb-cam" aria-hidden="true"></span>
         <div class="tb-screen">
           <div class="tb-status" aria-hidden="true"><span id="tb-time"></span><span class="tb-sys"><svg viewBox="0 0 20 14"><path d="M1 5a13 13 0 0 1 18 0M4 8a8.5 8.5 0 0 1 12 0M7 11a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i class="tb-bat"><i></i></i></span></div>
+          <div class="lock tb-lock" id="tb-lock">
+            <div class="lk-top"><b class="lk-clock"></b><span class="lk-date"></span></div>
+            <button class="lk-fp" type="button" data-i18n-label="lock.label" aria-label="Parmak iziyle kilidi aç"><svg class="fp" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg><span class="lk-scan" aria-hidden="true"></span></button>
+            <p class="lk-hint" data-i18n="lock.hint">Kilidi açmak için parmak izine dokun</p>
+          </div>
           <div class="tb-home" id="tb-home">
-            <p class="tb-hello"><b>Geylani</b><span data-i18n="tab.hello">Hoş geldin. Bir uygulama seç.</span></p>
-            <nav class="tb-grid" aria-label="Tablet" data-i18n-label="tab.title">
-            <a class="tb-ic a1" href="#yetenekler" data-app="yetenekler"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="currentColor"/></svg></span><span class="tb-name" data-i18n="nav.skills">Yetenekler</span></a>
-            <a class="tb-ic a2" href="#projeler" data-app="projeler"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 6V4.5h6V6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18" stroke="currentColor" stroke-width="2"/></svg></span><span class="tb-name" data-i18n="nav.projects">Projeler</span></a>
-            <a class="tb-ic a3" href="#egitim" data-app="egitim"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2 9l10 5 10-5z" fill="currentColor"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="tb-name" data-i18n="nav.education">Eğitim</span></a>
-            <a class="tb-ic a4" href="#blog" data-app="blog"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11h8M8 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b class="tb-badge" id="tb-blog-count"></b></span><span class="tb-name" data-i18n="nav.blog">Blog</span></a>
-            <a class="tb-ic a5" href="#oyunlar" data-app="oyunlar"><span class="tb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v2.5a2.5 2.5 0 0 1-4.4 1.6L15 14H9l-1.6 2.1A2.5 2.5 0 0 1 3 14.5V12a4 4 0 0 1 4-4z" fill="currentColor"/><path d="M7.5 10.5v3M6 12h3" stroke="#000" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1.1" fill="#000" fill-opacity=".45"/><circle cx="17.5" cy="13" r="1.1" fill="#000" fill-opacity=".45"/></svg></span><span class="tb-name" data-i18n="nav.games">Oyunlar</span></a>
-            </nav>
+            <p class="tb-hello"><b>Geylani</b><span data-i18n="tab.hello">Hoş geldin. Bir klasör seç.</span></p>
+            <nav class="tb-grid" id="tb-grid" aria-label="Tablet" data-i18n-label="tab.title"></nav>
+          </div>
+          <div class="tb-folder" id="tb-folder" hidden>
+            <div class="tf-panel" role="dialog" aria-modal="true" aria-labelledby="tf-title">
+              <h3 class="tf-title" id="tf-title"></h3>
+              <div class="tf-grid" id="tf-grid"></div>
+            </div>
           </div>
           <div class="tb-app" id="tb-app" hidden>
             <div class="tb-appbar"><button class="tb-back" id="tb-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="tab.home">Ana ekran</span></button><b id="tb-app-title"></b></div>
@@ -132,15 +137,15 @@
           <li><i class="lg learning" aria-hidden="true"></i><span data-i18n="skills.learning">Öğreniyorum</span></li>
         </ul>
       </div>
-      <div class="sk-grid" id="sk-grid"></div>
-      <p class="soft"><b data-i18n="skills.soft">Ayrıca</b> <span data-i18n="skills.softv">Ekip çalışması, problem çözme, disiplin ve hızlı öğrenme.</span></p>
+      <div class="sk-grid" id="sk-grid" data-part="*"></div>
+      <p class="soft" data-part="soft"><b data-i18n="skills.soft">Ayrıca</b> <span data-i18n="skills.softv">Ekip çalışması, problem çözme, disiplin ve hızlı öğrenme.</span></p>
     </div>
   </section>
   <section id="projeler" class="tapp band projects" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="projects.title">Projeler</span></h2>
 
-      <div class="studio">
+      <div class="studio" data-part="studio">
         <div class="studio-l">
           <p class="pill aq" data-i18n="qs.tag"></p>
           <h3 class="studio-h"><span class="qmark" aria-hidden="true">Q</span>QuaTro Studios</h3>
@@ -155,7 +160,7 @@
         </dl>
       </div>
 
-      <article class="proj app " id="p-quatro">
+      <article class="proj app" id="p-quatro" data-part="quatro">
         <div class="proj-text">
           <p class="pill" data-i18n="qt.tag"></p>
           <h3>QuaTro Cyber Simulator</h3>
@@ -185,7 +190,7 @@
         </figure>
       </article>
 
-      <article class="proj app violet" id="p-codlab">
+      <article class="proj app violet" id="p-codlab" data-part="codlab">
         <div class="proj-text">
           <p class="pill" data-i18n="cl.tag"></p>
           <h3>QuaTro Codlab</h3>
@@ -214,7 +219,7 @@
         </figure>
       </article>
 
-      <article class="proj app store" id="p-store">
+      <article class="proj app store" id="p-store" data-part="store">
         <div class="proj-text">
           <p class="pill" data-i18n="st.tag"></p>
           <h3>QuaTro Store</h3>
@@ -235,7 +240,7 @@
         </figure>
       </article>
 
-      <article class="proj tp" id="p-tablepay">
+      <article class="proj tp" id="p-tablepay" data-part="tablepay">
         <div class="proj-text">
           <p class="pill" data-i18n="tp.tag">Öne çıkan proje</p>
           <h3>TablePay</h3>
@@ -256,7 +261,7 @@
         </figure>
       </article>
 
-      <article class="proj rs">
+      <article class="proj rs" data-part="rs">
         <div class="rs-head">
           <div>
             <p class="pill" data-i18n="rs.tag">20 sitelik seri</p>
@@ -305,18 +310,18 @@
   <section id="egitim" class="tapp band alt edu" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="edu.title">Eğitim ve sertifikalar</span></h2>
-      <div class="school">
+      <div class="school" data-part="okul">
         <div>
           <h3 data-i18n="edu.school">İstanbul Aydın Üniversitesi</h3>
           <p data-i18n="edu.degree">Önlisans, Siber Güvenlik</p>
         </div>
         <p class="mut"><span data-i18n="edu.date"></span><br><span data-i18n="edu.note"></span></p>
       </div>
-      <dl class="edu-stats">
+      <dl class="edu-stats" data-part="okul">
         <div><dt>3,70<small>/4</small></dt><dd data-i18n="edu.gpa"></dd></div>
         <div><dt>60</dt><dd data-i18n="edu.ects"></dd></div>
       </dl>
-      <div class="tl" id="tl">
+      <div class="tl" id="tl" data-part="okul">
         <div class="tl-track"><div class="tl-fill" id="tl-fill"></div></div>
         <div class="tl-m dn first" data-when="2025-09-15"><span><b data-i18n="edu.start">Başlangıç</b><em></em></span></div>
         <div class="tl-m up first" data-when="2025-10-15"><span><b data-i18n="edu.certm">2 sertifika</b><em></em></span></div>
@@ -324,7 +329,7 @@
         <div class="tl-m up today" data-when="today"><span><b data-i18n="edu.today">Bugün</b><em></em></span></div>
         <div class="tl-m dn last" data-when="2027-06-15"><span><b data-i18n="edu.grad">Mezuniyet</b><em></em></span></div>
       </div>
-      <div class="courses">
+      <div class="courses" data-part="dersler">
         <h3 class="h3" data-i18n="crs.title">Bölüm dersleri</h3>
         <p class="crs-learned"><b data-i18n="crs.learned">Derslerde öğrendiklerim</b><span id="crs-learned"></span></p>
         <div class="crs-cols">
@@ -333,15 +338,15 @@
         </div>
         <p class="mut crs-common" data-i18n="crs.common"></p>
       </div>
-      <div class="edu-cols">
-        <div>
+      <div class="edu-cols" data-part="sertifika diller">
+        <div data-part="sertifika">
           <h3 class="h3" data-i18n="edu.certs">Sertifikalar</h3>
           <ul class="list">
             <li><b data-i18n="cert.net">Ağ Temelleri</b><span class="mut" data-i18n="cert.date">Ekim 2025</span><span class="mut">BTK Akademi</span></li>
             <li><b data-i18n="cert.sec">Siber Güvenliğe Giriş</b><span class="mut" data-i18n="cert.date">Ekim 2025</span><span class="mut">BTK Akademi</span></li>
           </ul>
         </div>
-        <div>
+        <div data-part="diller">
           <h3 class="h3" data-i18n="edu.langs">Diller</h3>
           <ul class="list">
             <li><b data-i18n="lang.tr">Türkçe</b><span class="mut" data-i18n="lang.trl">Ana dil</span></li>
@@ -356,14 +361,14 @@
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="blog.title">Blog</span></h2>
       <p class="sub" data-i18n="blog.lead">Öğrendiklerim, denediklerim ve kısa notlarım.</p>
-      <div class="bl-list" id="post-list"></div>
+      <div class="bl-list" id="post-list" data-part="*"></div>
     </div>
   </section>
   <section id="oyunlar" class="tapp band" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="games.title">Oyunlar</span></h2>
       <p class="sub" data-i18n="games.lead">Kısa siber güvenlik oyunları. Bir mola ver.</p>
-      <div class="gm-body" id="games-body"></div>
+      <div class="gm-body" id="games-body" data-part="*"></div>
     </div>
   </section>
             </div>
@@ -382,8 +387,13 @@
       </div>
       <div class="cphone">
         <span class="cp-notch" aria-hidden="true"></span>
-        <div class="cp-screen">
+        <div class="cp-screen" id="cp-screen">
           <div class="tb-status" aria-hidden="true"><span class="cp-time"></span><span class="tb-sys"><svg viewBox="0 0 20 14"><path d="M1 5a13 13 0 0 1 18 0M4 8a8.5 8.5 0 0 1 12 0M7 11a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i class="tb-bat"><i></i></i></span></div>
+          <div class="lock cp-lock" id="cp-lock">
+            <div class="lk-top"><b class="lk-clock"></b><span class="lk-date"></span></div>
+            <button class="lk-fp" type="button" data-i18n-label="lock.label" aria-label="Parmak iziyle kilidi aç"><svg class="fp" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg><span class="lk-scan" aria-hidden="true"></span></button>
+            <p class="lk-hint" data-i18n="lock.hint">Kilidi açmak için parmak izine dokun</p>
+          </div>
           <p class="cp-app" data-i18n="contact.call">Rehber</p>
           <div class="cp-head">
             <span class="cp-av" aria-hidden="true">GK</span>
@@ -421,15 +431,15 @@
   </nav>
 </footer>
 
-<script src="js/i18n.js?v=tb1"></script>
+<script src="js/i18n.js?v=tb2"></script>
 <script src="js/markdown.js?v=5281fa6739"></script>
 <script src="js/blogstore.js?v=5281fa6739"></script>
 <script src="js/skills.js?v=5281fa6739"></script>
 <script src="js/courses.js?v=5281fa6739"></script>
 <script src="js/ghwriter.js?v=5281fa6739"></script>
-<script src="js/games-core.js?v=tb1"></script>
-<script src="js/games.js?v=tb1"></script>
+<script src="js/games-core.js?v=tb2"></script>
+<script src="js/games.js?v=tb2"></script>
 <script src="js/network.js?v=5281fa6739"></script>
-<script src="js/main.js?v=tb1"></script>
+<script src="js/main.js?v=tb2"></script>
 </body>
 </html>

@@ -35,7 +35,7 @@
     renderPhone();
     placeTimeline();
     updateClock();
-    if (gamesOpen) Games.menu();
+    tbRefresh();
     if (termBuilt) { const keep = termOpen; const draft = $('#post-text') ? $('#post-text').value : ''; termBuilt = false; if (keep) { buildTerm(); showPanel(); if ($('#post-text')) $('#post-text').value = draft; } }
   }
   $('#lang-btn').addEventListener('click', () => setLang(lang === 'tr' ? 'en' : 'tr'));
@@ -45,7 +45,10 @@
   function updateClock() {
     try { clock.textContent = new Intl.DateTimeFormat(loc(), { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()); }
     catch (e) { clock.textContent = ''; }
-    $$('#tb-time, .cp-time').forEach(el => { el.textContent = clock.textContent; });
+    $$('#tb-time, .cp-time, .lk-clock').forEach(el => { el.textContent = clock.textContent; });
+    let ds = '';
+    try { ds = new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' }).format(new Date()); } catch (e) { /* yok */ }
+    $$('.lk-date').forEach(el => { el.textContent = ds; });
   }
   setInterval(updateClock, 20000);
 
@@ -107,12 +110,13 @@
   const grid = $('#sk-grid');
   const hintHTML = () => '<span class="pr" aria-hidden="true">$</span><span>' + esc(t('skills.hint')) + '</span>';
   function renderSkills() {
-    grid.innerHTML = SKILLS.map((g, gi) =>
-      '<article class="sk-card" data-g="' + gi + '"><div class="sk-top"><span class="sk-ic">' + ICONS[g.icon] + '</span>' +
-      '<div><h3>' + esc(t('cat.' + g.cat)) + '</h3><p>' + esc(t('cat.' + g.cat + 'd')) + '</p></div>' +
-      '<b class="sk-n">' + g.items.length + '</b></div><ul class="sk-list">' +
-      g.items.map((s, i) => '<li><button class="sk ' + s.s + '" type="button" data-i="' + i + '"><i aria-hidden="true"></i>' + esc(pick(s.n)) + '</button></li>').join('') +
-      '</ul><p class="sk-detail" aria-live="polite">' + hintHTML() + '</p></article>').join('');
+    grid.innerHTML = SKILLS.map(g => {
+      const used = g.items.filter(x => x.s === 'used').length, learn = g.items.length - used;
+      return '<article class="ska" data-part="' + g.cat + '"><header class="ska-head"><span class="ska-ic">' + ICONS[g.icon] + '</span><div><h3>' + esc(t('cat.' + g.cat)) + '</h3><p>' + esc(t('cat.' + g.cat + 'd')) + '</p></div></header>' +
+        '<div class="ska-stats"><span class="used"><b>' + used + '</b>' + esc(t('skills.used')) + '</span><span class="learning"><b>' + learn + '</b>' + esc(t('skills.learning')) + '</span></div>' +
+        '<ul class="ska-list">' + g.items.map(x => '<li class="ska-it ' + x.s + '"><div class="ska-n"><b>' + esc(pick(x.n)) + '</b><span class="ska-badge">' + esc(t(x.s === 'used' ? 'skills.used' : 'skills.learning')) + '</span></div><p>' + esc(pick(x.note)) + '</p></li>').join('') + '</ul></article>';
+    }).join('');
+    if (typeof curFolder !== 'undefined' && curFolder === 'yetenekler' && curApp) showPart($('#yetenekler'), curApp);
   }
   function showSkill(btn) {
     const card = btn.closest('.sk-card');
@@ -147,10 +151,59 @@
     return postsReq;
   }
 
-  /* ---------- tablet: uygulamalar ---------- */
-  const APPS = { yetenekler: 'nav.skills', projeler: 'nav.projects', egitim: 'nav.education', blog: 'nav.blog', oyunlar: 'nav.games' };
-  const tablet = $('#tablet'), tbHome = $('#tb-home'), tbApp = $('#tb-app'), tbView = $('#tb-view'), tbTitle = $('#tb-app-title');
-  let curApp = null, gamesOpen = false, gamesMounted = false, target = null;
+  /* ---------- tablet: kilit, klasörler, uygulamalar ---------- */
+  const FOLDERS = ['yetenekler', 'projeler', 'egitim', 'blog', 'oyunlar'];
+  const FNAME = { yetenekler: 'nav.skills', projeler: 'nav.projects', egitim: 'nav.education', blog: 'nav.blog', oyunlar: 'nav.games' };
+  const FCOL = { yetenekler: ['#56e0cb', '#2b7fff'], projeler: ['#ff6b5a', '#f5b638'], egitim: ['#38bdf8', '#6366f1'], blog: ['#a78bfa', '#ec4899'], oyunlar: ['#22c55e', '#0ea5a4'] };
+  const SV = d => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const IC = {
+    sec: SV('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+    dev: SV('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'),
+    ops: SV('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'),
+    soft: SV('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>'),
+    studio: '<b class="ic-q" aria-hidden="true">Q</b>',
+    quatro: SV('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M8 10l2 2-2 2M12 14h4"/>'),
+    codlab: SV('<path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/><circle cx="12" cy="12" r="1.5"/>'),
+    store: SV('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+    tablepay: SV('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 21v-3"/>'),
+    rs: SV('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4-3 7h3v11"/>'),
+    okul: SV('<path d="M12 4L2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/>'),
+    dersler: SV('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/>'),
+    sertifika: SV('<circle cx="12" cy="9" r="6"/><path d="M9 14.5L8 21l4-2 4 2-1-6.5"/>'),
+    diller: SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3"/>'),
+    giris: SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>'),
+    hepsi: SV('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+    yazi: SV('<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h4"/>')
+  };
+  const PAL = [['#56e0cb', '#2b7fff'], ['#ff6b5a', '#f5b638'], ['#a78bfa', '#ec4899'], ['#38bdf8', '#6366f1'], ['#22c55e', '#0ea5a4'], ['#f59e0b', '#ef4444'], ['#6366f1', '#22d3ee']];
+  const GTONE = { g1: PAL[0], g2: PAL[2], g3: PAL[1], g4: ['#38bdf8', '#22c55e'], g5: PAL[5], g6: PAL[6], g7: ['#ef4444', '#a855f7'] };
+  const postTitle = p => {
+    const line = String(p.text || '').split('\n').map(s => s.replace(/[#*_`>\[\]()!-]/g, '').trim()).find(Boolean) || '';
+    return line.length > 24 ? line.slice(0, 23).trim() + '…' : line;
+  };
+  function folderApps(f) {
+    if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: t('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] })).concat([{ id: 'soft', name: t('skills.soft'), ic: IC.soft, c: PAL[4] }]);
+    if (f === 'projeler') return [
+      { id: 'studio', name: 'QuaTro Studios', ic: IC.studio, c: ['#7c3aed', '#facc15'] },
+      { id: 'quatro', name: 'Cyber Simulator', ic: IC.quatro, c: ['#0ea5a4', '#1e3a8a'] },
+      { id: 'codlab', name: 'QuaTro Codlab', ic: IC.codlab, c: ['#8b5cf6', '#ec4899'] },
+      { id: 'store', name: 'QuaTro Store', ic: IC.store, c: ['#f59e0b', '#ef4444'] },
+      { id: 'tablepay', name: 'TablePay', ic: IC.tablepay, c: ['#c8693f', '#7c2d12'] },
+      { id: 'rs', name: t('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] }];
+    if (f === 'egitim') return [
+      { id: 'okul', name: t('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: t('app.courses'), ic: IC.dersler, c: PAL[0] },
+      { id: 'sertifika', name: t('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: t('edu.langs'), ic: IC.diller, c: PAL[4] }];
+    if (f === 'blog') return [{ id: 'giris', name: t('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }, { id: 'hepsi', name: t('app.all'), ic: IC.hepsi, c: PAL[2] }]
+      .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, lang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
+    if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: t('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
+    return [];
+  }
+  const glyph = (a, cls) => '<span class="' + cls + '" style="--g1:' + a.c[0] + ';--g2:' + a.c[1] + '">' + a.ic + (a.lock ? '<i class="ic-lock" aria-hidden="true"></i>' : '') + '</span>';
+
+  const tablet = $('#tablet'), tbScreen = $('#tablet-dev .tb-screen'), tbLock = $('#tb-lock'), tbHome = $('#tb-home'), tbGrid = $('#tb-grid');
+  const tbFolder = $('#tb-folder'), tfGrid = $('#tf-grid'), tfTitle = $('#tf-title');
+  const tbApp = $('#tb-app'), tbView = $('#tb-view'), tbTitle = $('#tb-app-title'), tbBackLbl = $('#tb-back span');
+  let curFolder = null, curApp = null, gamesOpen = false, gamesMounted = false, target = null;
   function clearHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* önizlemede yok sayılır */ } }
   function setHash(h) { try { history.pushState(null, '', '#' + h); } catch (e) { /* önizlemede yok sayılır */ } }
   function tabletInView() { const r = tablet.getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4; }
@@ -158,48 +211,108 @@
     const dev = $('#tablet-dev'), r = dev.getBoundingClientRect();
     if (r.top < 60 || r.top > innerHeight * 0.4) dev.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }
+  const focusQ = el => { if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* eski */ } };
 
-  function openApp(id, scroll) {
-    if (curApp !== id) {
-      if (curApp === 'oyunlar') { Games.stop(); gamesOpen = false; }
-      $$('.tapp', tbView).forEach(sec => { sec.hidden = sec.id !== id; });
-      tbHome.hidden = true; tbApp.hidden = false;
-      tbTitle.setAttribute('data-i18n', APPS[id]); tbTitle.textContent = t(APPS[id]);
-      tbView.scrollTop = 0; curApp = id;
-      tablet.classList.add('in-app');
-      if (id === 'oyunlar') { if (!gamesMounted) { Games.mount($('#games-body'), { t: k => t(k) }); gamesMounted = true; } else Games.menu(); gamesOpen = true; }
-      if (id === 'egitim') placeTimeline();
-      if (id === 'blog') { renderBlog(); loadPosts(); }
-      try { $('#tb-back').focus({ preventScroll: true }); } catch (e) { /* eski tarayıcı */ }
+  /* kilit ekranı: parmak izine dokununca tarar ve açılır */
+  function setupLock(lock, screen, after) {
+    const fp = $('.lk-fp', lock);
+    fp.addEventListener('click', () => {
+      if (lock.classList.contains('scan')) return;
+      lock.classList.add('scan');
+      $('.lk-hint', lock).textContent = t('lock.scanning');
+      setTimeout(() => { lock.classList.add('ok'); $('.lk-hint', lock).textContent = t('lock.ok'); }, reduced ? 60 : 950);
+      setTimeout(() => { unlock(lock, screen); if (after) after(); }, reduced ? 140 : 1500);
+    });
+  }
+  function unlock(lock, screen) {
+    lock.hidden = true; lock.classList.remove('scan', 'ok'); $('.lk-hint', lock).textContent = t('lock.hint');
+    screen.classList.add('unlocked');
+  }
+  setupLock(tbLock, tbScreen, () => focusQ($('.tb-fold', tbGrid)));
+  setupLock($('#cp-lock'), $('#cp-screen'), () => focusQ($('#cp-screen .cp-act')));
+
+  function renderHome() {
+    tbGrid.innerHTML = FOLDERS.map(f => {
+      const apps = folderApps(f), n = f === 'blog' ? POSTS.filter(p => p.kind !== 'note').length : 0;
+      return '<button class="tb-fold" type="button" data-folder="' + f + '" style="--g1:' + FCOL[f][0] + ';--g2:' + FCOL[f][1] + '">' +
+        '<span class="tb-fbox">' + apps.slice(0, 4).map(a => glyph(a, 'tb-mini')).join('') + (n ? '<b class="tb-badge">' + n + '</b>' : '') + '</span>' +
+        '<span class="tb-name">' + esc(t(FNAME[f])) + '</span></button>';
+    }).join('');
+  }
+  function renderFolder() {
+    tfTitle.textContent = t(FNAME[curFolder]);
+    tfGrid.innerHTML = folderApps(curFolder).map((a, i) => '<button class="tf-app" type="button" data-app="' + esc(a.id) + '" style="--d:' + (i * 35) + 'ms">' +
+      glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>').join('');
+  }
+  function openFolder(f, scroll) {
+    if (curApp) closeApp();
+    curFolder = f; renderFolder();
+    tbHome.hidden = false; tbFolder.hidden = false; tbApp.hidden = true;
+    tablet.classList.add('in-folder');
+    focusQ($('.tf-app', tfGrid));
+    if (scroll) showTablet();
+  }
+  function closeApp() {
+    if (curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
+    curApp = null; tbApp.hidden = true; tablet.classList.remove('in-app');
+    $$('.tapp', tbView).forEach(sec => { sec.hidden = true; });
+  }
+  function showPart(sec, part) {
+    $$('[data-part]', sec).forEach(el => { const p = el.getAttribute('data-part').split(' '); el.hidden = !(p.indexOf('*') >= 0 || p.indexOf(part) >= 0); });
+    $$('.wrap > *', sec).forEach(el => { if (!el.hasAttribute('data-part')) el.hidden = true; });
+  }
+  function appName(f, id) { const a = folderApps(f).find(x => x.id === id); return a ? a.name : t(FNAME[f]); }
+  function openApp(f, id, scroll) {
+    if (f === 'blog' && id === 'giris') { openFolder('blog', false); location.hash = 'terminal'; return; }
+    if (curApp && curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
+    curFolder = f; curApp = id;
+    $$('.tapp', tbView).forEach(sec => { sec.hidden = sec.id !== f; });
+    const sec = $('#' + f);
+    if (f === 'blog') { renderBlog(); loadPosts(); }
+    showPart(sec, id);
+    tbHome.hidden = true; tbFolder.hidden = true; tbApp.hidden = false;
+    tablet.classList.add('in-app'); tablet.classList.remove('in-folder');
+    tbTitle.textContent = appName(f, id); tbBackLbl.textContent = t(FNAME[f]);
+    tbView.scrollTop = 0;
+    if (f === 'oyunlar') {
+      if (!gamesMounted) { Games.mount($('#games-body'), { t: k => t(k), onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
+      Games.start(id); gamesOpen = true;
     }
-    if (id === 'blog' && target) focusTarget();
+    if (f === 'egitim') placeTimeline();
+    if (f === 'blog' && target) focusTarget();
+    focusQ($('#tb-back'));
     if (scroll) showTablet();
   }
   function goHome() {
-    if (curApp === 'oyunlar') { Games.stop(); gamesOpen = false; }
-    curApp = null; target = null;
-    tbApp.hidden = true; tbHome.hidden = false; tablet.classList.remove('in-app');
-    $$('.tapp', tbView).forEach(sec => { sec.hidden = true; });
+    if (curApp) closeApp();
+    curFolder = null; target = null;
+    tbFolder.hidden = true; tbHome.hidden = false; tablet.classList.remove('in-folder', 'in-app');
   }
-  function homeFromUser() {
-    goHome(); setHash('tablet');
-    const f = $('.tb-ic', tbHome);
-    if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* eski */ }
+  function goBack() {
+    if (curApp) { const f = curFolder; setHash(f); openFolder(f); }
+    else if (curFolder) { setHash('tablet'); goHome(); focusQ($('.tb-fold', tbGrid)); }
   }
-  $('#tb-back').addEventListener('click', homeFromUser);
-  $('#tb-homebar').addEventListener('click', homeFromUser);
-  tbHome.addEventListener('click', e => {
-    const a = e.target.closest('[data-app]'); if (!a) return;
-    e.preventDefault(); target = null;
-    const id = a.getAttribute('data-app');
-    setHash(id); openApp(id, false);
+  function tbRefresh() {
+    renderHome();
+    if (curApp) { tbTitle.textContent = appName(curFolder, curApp); tbBackLbl.textContent = t(FNAME[curFolder]); if (curFolder === 'oyunlar') Games.start(curApp); }
+    else if (curFolder) renderFolder();
+  }
+  $('#tb-back').addEventListener('click', goBack);
+  $('#tb-homebar').addEventListener('click', () => { if (!tbScreen.classList.contains('unlocked')) return; goHome(); setHash('tablet'); focusQ($('.tb-fold', tbGrid)); });
+  tbGrid.addEventListener('click', e => { const b = e.target.closest('[data-folder]'); if (!b) return; const f = b.getAttribute('data-folder'); setHash(f); openFolder(f); });
+  tfGrid.addEventListener('click', e => {
+    const b = e.target.closest('[data-app]'); if (!b) return;
+    const id = b.getAttribute('data-app'); target = null;
+    if (curFolder === 'blog' && id === 'giris') { location.hash = 'terminal'; return; }
+    setHash(curFolder + '/' + id); openApp(curFolder, id);
   });
+  tbFolder.addEventListener('click', e => { if (e.target === tbFolder) goBack(); });
+  renderHome();
 
   /* ---------- blog (tablette) ---------- */
   function renderBlog() {
     const list = $('#post-list');
     const posts = POSTS.filter(p => p.kind !== 'note');
-    $('#tb-blog-count').textContent = posts.length ? String(posts.length) : '';
     let html = '';
     if (target && postsState === 'ok' && !posts.some(p => p.id === target)) {
       html += '<div class="notice" role="status"><b>' + esc(t('blog.notfound')) + '</b>' + esc(t('blog.notfoundSub')) + '</div>';
@@ -211,12 +324,14 @@
         '<pre><span class="pr">$</span> tail -f blog.log\n<span class="caret" aria-hidden="true"></span></pre>' +
         '<p class="empty-t">' + esc(t('blog.empty')) + '</p><p class="mut">' + esc(t('blog.emptySub')) + '</p></div>';
     } else {
-      html += posts.map(p => '<article class="bp" data-id="' + esc(p.id) + '"><div class="bp-meta"><time datetime="' + esc(p.date) + '">' +
+      html += posts.map(p => '<article class="bp" data-id="' + esc(p.id) + '" data-part="hepsi ' + esc(p.id) + '"><div class="bp-meta"><time datetime="' + esc(p.date) + '">' +
         esc(BlogStore.formatStamp(p.date, lang)) + '</time><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(t('blog.copy')) +
         '</button></div><div class="md">' + renderMarkdown(p.text) + '</div></article>').join('');
     }
     list.innerHTML = html;
-    if (curApp === 'blog' && target) focusTarget();
+    if (curFolder === 'blog' && curApp) { showPart($('#blog'), curApp); if (target) focusTarget(); }
+    renderHome();
+    if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
   }
   function focusTarget() {
     const el = $$('#post-list .bp').find(a => a.getAttribute('data-id') === target);
@@ -390,14 +505,20 @@
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'terminal') { openTerm(); return; }
     closeTerm(true);
-    if (h.indexOf('yazi-') === 0) { target = h.slice(5); openApp('blog', true); return; }
-    if (APPS[h]) { if (curApp !== h) target = null; openApp(h, true); return; }
-    if (h === 'tablet' || !h) goHome();
+    const parts = h.split('/');
+    if (h.indexOf('yazi-') === 0) { unlock(tbLock, tbScreen); target = h.slice(5); openApp('blog', target, true); return; }
+    if (FOLDERS.indexOf(parts[0]) >= 0) {
+      unlock(tbLock, tbScreen);
+      if (parts[1]) { if (curApp !== parts[1]) target = null; openApp(parts[0], parts[1], true); } else openFolder(parts[0], true);
+      return;
+    }
+    if (h === 'tablet') { goHome(); showTablet(); return; }
+    if (!h) goHome();
   }
   window.addEventListener('hashchange', () => { $('#bar').classList.remove('open'); route(); });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') { if (gamesOpen && tabletInView()) Games.key(e); return; }
-    if (termOpen) closeTerm(false); else if (curApp && tablet.contains(document.activeElement)) homeFromUser();
+    if (termOpen) closeTerm(false); else if ((curApp || curFolder) && tablet.contains(document.activeElement)) goBack();
   });
 
   /* ---------- TablePay demosu ---------- */
@@ -533,7 +654,7 @@
   loadPosts();
   route();
   const h0 = location.hash.slice(1);
-  if (h0 && h0 !== 'terminal' && h0 !== 'tablet' && !APPS[h0] && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
+  if (h0 && h0 !== 'terminal' && h0 !== 'tablet' && FOLDERS.indexOf(h0.split('/')[0]) < 0 && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
   boot(() => { decrypt(); });
   if (typeof initNetwork === 'function') initNetwork($('#net'), { reduced: reduced });
 }
