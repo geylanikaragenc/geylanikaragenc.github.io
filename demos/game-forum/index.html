@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyun Topluluğu Forumu – Demo</title>
+<style>
+  :root{--bg:#120f0d;--panel:#1d1815;--panel2:#26201b;--line:#3a3028;--gold:#d9a441;--red:#b8412f;--txt:#eee3d3;--mut:#a8998a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at top,#2a1d14,var(--bg) 60%);color:var(--txt);min-height:100vh}
+  .banner{background:#000;color:#c9b89f;font-size:12px;text-align:center;padding:6px}
+  header{border-bottom:1px solid var(--line);background:rgba(0,0,0,.35)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+  .top{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:Georgia,serif;font-size:24px;font-weight:700;color:var(--gold);letter-spacing:1px;text-shadow:0 0 18px rgba(217,164,65,.35)}
+  nav a{color:var(--mut);text-decoration:none;margin-left:18px;font-size:14px;cursor:pointer}
+  nav a.on,nav a:hover{color:var(--gold)}
+  .btn{background:linear-gradient(#c79236,#9c6c1f);border:1px solid #e0b25a;color:#1a120a;font-weight:700;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px}
+  .btn.ghost{background:transparent;color:var(--gold)}
+  main{display:grid;grid-template-columns:1fr 280px;gap:20px;padding:22px 0}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+  .box h3{margin:0;padding:12px 16px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:var(--panel2);border-bottom:1px solid var(--line)}
+  .cat{display:grid;grid-template-columns:44px 1fr 90px 190px;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+  .cat:last-child{border-bottom:0}.cat:hover{background:#221c18}
+  .ic{width:40px;height:40px;border-radius:8px;background:#2f251d;display:grid;place-items:center;font-size:20px}
+  .cat b{display:block;font-size:15px}.cat small{color:var(--mut);font-size:13px}
+  .num{text-align:center;color:var(--mut);font-size:13px}.num b{color:var(--txt);font-size:15px}
+  .last{font-size:12.5px;color:var(--mut)}.last b{color:var(--txt);font-weight:600}
+  .side p{margin:0;padding:12px 16px;font-size:13.5px;color:var(--mut);border-bottom:1px solid var(--line)}
+  .side p b{color:var(--txt)}
+  .online span{display:inline-block;margin:3px;padding:3px 8px;border-radius:999px;background:#2f251d;font-size:12px}
+  .online span.adm{color:var(--red);font-weight:700}.online span.mod{color:#5aa0e0;font-weight:700}
+  .topic{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+  .topic:hover{background:#221c18}.topic .t{font-weight:600}.topic .m{font-size:12.5px;color:var(--mut)}
+  .pin{color:var(--gold);font-size:11px;font-weight:700;margin-right:6px}
+  .post{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line)}
+  .post .u{padding:16px;background:var(--panel2);text-align:center;font-size:13px;border-right:1px solid var(--line)}
+  .av{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:700;font-size:22px;background:#3a2c20;color:var(--gold)}
+  .rank{font-size:11px;color:var(--mut)}
+  .post .c{padding:16px;line-height:1.6;font-size:14.5px}
+  textarea,input{width:100%;background:#16120f;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:10px;font:inherit}
+  .pad{padding:16px}
+  .crumb{font-size:13px;color:var(--mut);margin-bottom:10px}.crumb a{color:var(--gold);cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center}
+  .modal .box{width:360px}
+  @media(max-width:820px){main{grid-template-columns:1fr}.cat{grid-template-columns:44px 1fr}.cat .num,.cat .last{display:none}nav{display:none}.post{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="banner">Örnek demo – Geylani K. tarafından hazırlandı. Gerçek sürüm: üyelik, moderasyon, bildirimler ve veritabanı ile.</div>
+<header><div class="wrap top">
+  <div class="logo">⚔ EFSANE FORUM</div>
+  <nav><a class="on" onclick="home()">Forum</a><a onclick="home()">Sunucu Tanıtımları</a><a onclick="home()">Etkinlikler</a><a onclick="home()">Pazar</a></nav>
+  <div id="acct"><button class="btn" onclick="openLogin()">Giriş / Kayıt</button></div>
+</div></header>
+<div class="wrap"><main><div id="content"></div>
+  <aside class="side">
+    <div class="box"><h3>İstatistikler</h3><p>Konu: <b>12.480</b></p><p>Mesaj: <b>186.902</b></p><p>Üye: <b>9.214</b></p><p>Son üye: <b>KaraKılıç34</b></p></div>
+    <div class="box online"><h3>Çevrimiçi (37)</h3><div class="pad"><span class="adm">Admin</span><span class="mod">ModEren</span><span>Shamanci</span><span>Ninja_Ali</span><span>SuraTR</span><span>Lykos</span><span>+31</span></div></div>
+  </aside></main></div>
+<div class="modal" id="login"><div class="box"><h3>Giriş yap</h3><div class="pad">
+  <input id="un" placeholder="Kullanıcı adı" style="margin-bottom:10px"><input type="password" placeholder="Şifre" style="margin-bottom:14px">
+  <button class="btn" onclick="doLogin()">Giriş</button> <button class="btn ghost" onclick="closeLogin()">Kapat</button>
+  <p style="font-size:12px;color:var(--mut)">Demo: herhangi bir kullanıcı adı ile giriş yapılır.</p></div></div></div>
+<script>
+let user=null;
+const cats=[
+ {id:1,ic:"📢",n:"Duyurular",d:"Forum ve topluluk duyuruları",t:42,m:310,l:["Yeni yıl etkinliği başladı!","Admin"]},
+ {id:2,ic:"🛡️",n:"Sunucu Tanıtımları",d:"Yeni ve aktif sunucuların tanıtımı",t:1204,m:18322,l:["1-99 Classic sunucu açılıyor","SuraTR"]},
+ {id:3,ic:"📜",n:"Rehberler & Taktikler",d:"Karakter gelişimi, beceriler, boss taktikleri",t:860,m:9450,l:["Şaman destek build rehberi","Shamanci"]},
+ {id:4,ic:"💰",n:"Pazar",d:"Eşya ve hesap alım-satım (kurallara uygun)",t:3120,m:27740,l:["Satılık +9 silah seti","Lykos"]},
+ {id:5,ic:"🎉",n:"Etkinlikler & Turnuvalar",d:"Lonca savaşları, PvP turnuvaları",t:315,m:4102,l:["Haftalık PvP turnuvası kayıtları","ModEren"]},
+ {id:6,ic:"💬",n:"Serbest Kürsü",d:"Oyun dışı sohbet",t:6939,m:126978,l:["Bu oyunu kaç yıldır oynuyorsunuz?","Ninja_Ali"]}];
+let topics={3:[{t:"Şaman destek build rehberi",a:"Shamanci",r:24,v:1840,pin:true,posts:[["Shamanci","Destek şaman için beceri sırası ve ekipman önerilerimi derledim. Önce iyileştirme becerisini maksimuma çıkarın, ardından..."],["Lykos","Çok faydalı olmuş, eline sağlık!"]]},
+ {t:"Boss taktikleri: Ejderha tapınağı",a:"Ninja_Ali",r:11,v:932,posts:[["Ninja_Ali","Grup dağılımı: 2 tank, 2 şaman, gerisi hasar. Faz 2'de alanın kenarına..."]]}]};
+const el=id=>document.getElementById(id);
+function home(){el("content").innerHTML='<div class="box"><h3>Forum Kategorileri</h3>'+cats.map(c=>`<div class="cat" onclick="openCat(${c.id})"><div class="ic">${c.ic}</div><div><b>${c.n}</b><small>${c.d}</small></div><div class="num"><b>${c.t.toLocaleString("tr")}</b><br>konu</div><div class="last">Son: <b>${c.l[0]}</b><br>${c.l[1]} · bugün</div></div>`).join("")+'</div>'}
+function openCat(id){const c=cats.find(x=>x.id==id);const list=topics[id]||[{t:c.l[0],a:c.l[1],r:3,v:120,posts:[[c.l[1],"Örnek konu içeriği."]]}];topics[id]=list;
+ el("content").innerHTML=`<div class="crumb"><a onclick="home()">Forum</a> › ${c.n}</div><div class="box"><h3>${c.n}</h3>`+list.map((t,i)=>`<div class="topic" onclick="openTopic(${id},${i})"><div><div class="t">${t.pin?'<span class="pin">SABİT</span>':''}${t.t}</div><div class="m">${t.a} tarafından</div></div><div class="m">${t.r} cevap · ${t.v} görüntülenme</div></div>`).join("")+`</div>`+(user?`<div class="box"><h3>Yeni konu aç</h3><div class="pad"><input id="nt" placeholder="Konu başlığı" style="margin-bottom:10px"><textarea id="nb" rows="4" placeholder="Mesajın"></textarea><br><br><button class="btn" onclick="newTopic(${id})">Konuyu aç</button></div></div>`:`<p style="color:var(--mut)">Konu açmak için giriş yap.</p>`)}
+function openTopic(cid,i){const c=cats.find(x=>x.id==cid),t=topics[cid][i];
+ el("content").innerHTML=`<div class="crumb"><a onclick="home()">Forum</a> › <a onclick="openCat(${cid})">${c.n}</a> › ${t.t}</div><div class="box"><h3>${t.t}</h3>`+t.posts.map(p=>`<div class="post"><div class="u"><div class="av">${p[0][0]}</div><b>${p[0]}</b><div class="rank">${p[0]=="Admin"?"Yönetici":"Üye"}</div></div><div class="c">${p[1].replace(/</g,"&lt;")}</div></div>`).join("")+`</div>`+(user?`<div class="box"><h3>Cevap yaz</h3><div class="pad"><textarea id="rp" rows="4"></textarea><br><br><button class="btn" onclick="reply(${cid},${i})">Gönder</button></div></div>`:`<p style="color:var(--mut)">Cevap yazmak için giriş yap.</p>`)}
+function reply(cid,i){const v=el("rp").value.trim();if(!v)return;topics[cid][i].posts.push([user,v]);topics[cid][i].r++;openTopic(cid,i)}
+function newTopic(cid){const t=el("nt").value.trim(),b=el("nb").value.trim();if(!t||!b)return;topics[cid].unshift({t,a:user,r:0,v:1,posts:[[user,b]]});openCat(cid)}
+function openLogin(){el("login").style.display="grid"}function closeLogin(){el("login").style.display="none"}
+function doLogin(){user=el("un").value.trim()||"Misafir";closeLogin();el("acct").innerHTML=`<span style="color:var(--gold);font-weight:600">${user.replace(/</g,"")}</span> <button class="btn ghost" onclick="user=null;location.reload()">Çıkış</button>`;home()}
+home();
+</script>
+</body>
+</html>

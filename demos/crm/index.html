@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Database – CRM MVP Demo</title>
+<style>
+  :root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e3e7ef;--brand:#2f5bea;--brand-ink:#fff;--ok:#1f9d55;--warn:#c47f00;--bad:#c2410c;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid #c9d6ff;border-color:var(--brand)}
+  .btn{border:0;border-radius:8px;padding:9px 14px;background:var(--brand);color:var(--brand-ink);font-weight:600}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:#fff;color:var(--bad);border:1px solid #f3d1c4}
+  .demo-banner{background:#fff7e0;color:#6b4e00;font-size:13px;padding:8px 16px;text-align:center;border-bottom:1px solid #f1e2b0}
+  /* login */
+  #login{min-height:calc(100vh - 36px);display:grid;place-items:center;padding:24px}
+  .login-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(20,30,60,.06)}
+  .login-card h1{margin:0 0 4px;font-size:22px}
+  .login-card p{margin:0 0 20px;color:var(--muted);font-size:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .hint{font-size:12px;color:var(--muted);background:var(--bg);border-radius:8px;padding:10px;margin-top:14px}
+  .err{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:6px}
+  /* app */
+  #app{display:none}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line)}
+  header .logo{font-weight:700;letter-spacing:-.2px}
+  header .user{font-size:14px;color:var(--muted);display:flex;gap:12px;align-items:center}
+  main{max-width:1100px;margin:0 auto;padding:24px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:700}
+  .stat .l{font-size:13px;color:var(--muted)}
+  .toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .toolbar input{flex:1;min-width:200px}
+  .toolbar select{width:170px}
+  .table-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#fafbfd;cursor:pointer;user-select:none;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.notes{color:var(--muted);max-width:260px}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+  .pill.Active{background:#e6f6ec;color:var(--ok)}
+  .pill.Lead{background:#e8eeff;color:var(--brand)}
+  .pill.Pending{background:#fff3db;color:var(--warn)}
+  .pill.Inactive{background:#f1f2f5;color:var(--muted)}
+  .row-actions{display:flex;gap:6px;white-space:nowrap}
+  .row-actions button{padding:5px 10px;font-size:13px}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(15,20,35,.45);display:none;place-items:center;padding:16px;z-index:10}
+  .overlay.open{display:grid}
+  .modal{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:480px}
+  .modal h2{margin:0 0 16px;font-size:18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  .role-note{font-size:12px;color:var(--muted);margin:-6px 0 14px}
+  @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div class="demo-banner">Demo with sample data – changes are kept only in this browser. Built by Geylani K.</div>
+
+<section id="login">
+  <form class="login-card" id="loginForm">
+    <h1>Client Database</h1>
+    <p>Sign in to manage your clients.</p>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" style="width:100%">Sign in</button>
+    <div class="hint"><b>Demo accounts</b><br>Admin: admin@demo.com / admin123<br>Manager: manager@demo.com / manager123<br><span style="opacity:.8">Managers can add and edit; only admins can delete.</span></div>
+  </form>
+</section>
+
+<section id="app">
+  <header>
+    <div class="logo">Client Database</div>
+    <div class="user"><span id="whoami"></span><button class="btn ghost" id="logout">Sign out</button></div>
+  </header>
+  <main>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sTotal">0</div><div class="l">Total clients</div></div>
+      <div class="stat"><div class="n" id="sActive">0</div><div class="l">Active</div></div>
+      <div class="stat"><div class="n" id="sLead">0</div><div class="l">Leads</div></div>
+      <div class="stat"><div class="n" id="sPending">0</div><div class="l">Pending</div></div>
+    </div>
+    <div class="toolbar">
+      <input id="search" placeholder="Search name, phone, email or notes…">
+      <select id="filter"><option value="">All statuses</option><option>Active</option><option>Lead</option><option>Pending</option><option>Inactive</option></select>
+      <button class="btn ghost" id="exportBtn">Export CSV</button>
+      <button class="btn" id="addBtn">+ Add client</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-k="name">Name</th><th data-k="phone">Phone</th><th data-k="email">Email</th><th data-k="notes">Notes</th><th data-k="status">Status</th><th data-k="updated">Updated</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none">No clients match your search.</div>
+    </div>
+  </main>
+</section>
+
+<div class="overlay" id="overlay">
+  <form class="modal" id="clientForm">
+    <h2 id="modalTitle">Add client</h2>
+    <div class="field"><label for="fName">Name *</label><input id="fName" required></div>
+    <div class="grid2">
+      <div class="field"><label for="fPhone">Phone</label><input id="fPhone"></div>
+      <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email"></div>
+    </div>
+    <div class="field"><label for="fStatus">Status</label><select id="fStatus"><option>Lead</option><option>Active</option><option>Pending</option><option>Inactive</option></select></div>
+    <div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" rows="3"></textarea></div>
+    <div class="modal-actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Save</button></div>
+  </form>
+</div>
+
+<script>
+const USERS={"admin@demo.com":{pw:"admin123",role:"admin",name:"Admin"},"manager@demo.com":{pw:"manager123",role:"manager",name:"Manager"}};
+const SEED=[
+ {name:"Northwind Bakery",phone:"+44 20 7946 0101",email:"orders@northwind.example",notes:"Weekly bread order, prefers email.",status:"Active"},
+ {name:"Lena Fischer",phone:"+49 30 901820",email:"lena.f@example.com",notes:"Asked for a quote on the premium plan.",status:"Lead"},
+ {name:"Harbor Dental",phone:"+1 415 555 0134",email:"office@harbordental.example",notes:"Contract renewal in March.",status:"Active"},
+ {name:"Marco Bianchi",phone:"+39 06 555 0199",email:"marco.b@example.com",notes:"Waiting for signed agreement.",status:"Pending"},
+ {name:"Green Leaf Café",phone:"+44 161 555 0175",email:"hello@greenleaf.example",notes:"Paused service over winter.",status:"Inactive"},
+ {name:"Aylin Demir",phone:"+90 212 555 0142",email:"aylin.d@example.com",notes:"Referred by Harbor Dental.",status:"Lead"},
+ {name:"Summit Fitness",phone:"+1 303 555 0188",email:"team@summitfit.example",notes:"Two locations, billing to HQ.",status:"Active"}
+];
+let mem={clients:null,session:null};
+const store={
+  get(k,d){try{const v=localStorage.getItem("crm_"+k);return v?JSON.parse(v):d}catch(e){return mem[k]??d}},
+  set(k,v){mem[k]=v;try{localStorage.setItem("crm_"+k,JSON.stringify(v))}catch(e){}}
+};
+let clients=store.get("clients",null);
+if(!clients){const now=Date.now();clients=SEED.map((c,i)=>({id:crypto.randomUUID?crypto.randomUUID():String(now+i),...c,updated:now-i*86400000*3}));store.set("clients",clients)}
+let session=store.get("session",null), sortKey="updated", sortDir=-1, editingId=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showApp(){$("login").style.display="none";$("app").style.display="block";$("whoami").textContent=`${USERS[session].name} (${USERS[session].role})`;render()}
+function showLogin(){$("app").style.display="none";$("login").style.display="grid"}
+$("loginForm").onsubmit=e=>{e.preventDefault();const em=$("email").value.trim().toLowerCase(),u=USERS[em];
+  if(!u||u.pw!==$("pw").value){$("loginErr").textContent="Wrong email or password.";return}
+  $("loginErr").textContent="";session=em;store.set("session",session);showApp()};
+$("logout").onclick=()=>{session=null;store.set("session",null);showLogin()};
+function render(){
+  const q=$("search").value.trim().toLowerCase(),f=$("filter").value;
+  let list=clients.filter(c=>(!f||c.status===f)&&(!q||[c.name,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)));
+  list.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return (x>y?1:x<y?-1:0)*sortDir});
+  const isAdmin=USERS[session].role==="admin";
+  $("rows").innerHTML=list.map(c=>`<tr>
+    <td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td><td class="notes">${esc(c.notes)}</td>
+    <td><span class="pill ${esc(c.status)}">${esc(c.status)}</span></td>
+    <td>${new Date(c.updated).toLocaleDateString()}</td>
+    <td><div class="row-actions"><button class="btn ghost" data-edit="${c.id}">Edit</button>${isAdmin?`<button class="btn danger" data-del="${c.id}">Delete</button>`:""}</div></td></tr>`).join("");
+  $("empty").style.display=list.length?"none":"block";
+  const n=s=>clients.filter(c=>c.status===s).length;
+  $("sTotal").textContent=clients.length;$("sActive").textContent=n("Active");$("sLead").textContent=n("Lead");$("sPending").textContent=n("Pending");
+}
+$("search").oninput=render;$("filter").onchange=render;
+document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortKey===k?-sortDir:1;sortKey=k;render()});
+function openForm(c){editingId=c?c.id:null;$("modalTitle").textContent=c?"Edit client":"Add client";
+  $("fName").value=c?.name||"";$("fPhone").value=c?.phone||"";$("fEmail").value=c?.email||"";$("fStatus").value=c?.status||"Lead";$("fNotes").value=c?.notes||"";
+  $("overlay").classList.add("open");$("fName").focus()}
+$("addBtn").onclick=()=>openForm(null);
+$("cancel").onclick=()=>$("overlay").classList.remove("open");
+$("overlay").onclick=e=>{if(e.target.id==="overlay")$("overlay").classList.remove("open")};
+$("clientForm").onsubmit=e=>{e.preventDefault();
+  const data={name:$("fName").value.trim(),phone:$("fPhone").value.trim(),email:$("fEmail").value.trim(),status:$("fStatus").value,notes:$("fNotes").value.trim(),updated:Date.now()};
+  if(!data.name)return;
+  if(editingId){clients=clients.map(c=>c.id===editingId?{...c,...data}:c)}else{clients.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...data})}
+  store.set("clients",clients);$("overlay").classList.remove("open");render()};
+$("rows").onclick=e=>{const ed=e.target.dataset.edit,del=e.target.dataset.del;
+  if(ed)openForm(clients.find(c=>c.id===ed));
+  if(del&&USERS[session].role==="admin"){const c=clients.find(x=>x.id===del);if(c&&window.confirm?confirmSafe(c.name):true){clients=clients.filter(x=>x.id!==del);store.set("clients",clients);render()}}};
+function confirmSafe(name){try{return confirm(`Delete ${name}?`)}catch(e){return true}}
+$("exportBtn").onclick=()=>{const head=["Name","Phone","Email","Status","Notes","Updated"];
+  const rows=clients.map(c=>[c.name,c.phone,c.email,c.status,c.notes,new Date(c.updated).toISOString()].map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","));
+  const blob=new Blob([[head.join(","),...rows].join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="clients.csv";a.click()};
+if(session&&USERS[session])showApp();else showLogin();
+</script>
+</body>
+</html>
