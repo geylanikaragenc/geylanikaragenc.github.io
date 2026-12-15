@@ -285,7 +285,7 @@ var I18N = {
     "term.err.unknown": "Bu cihaz kayıtlı değil.",
     "term.err.challenge": "Oturumun süresi doldu, tekrar dene.",
     "term.err.none": "Henüz kayıtlı cihaz yok.",
-    "term.err.origin": "Giriş yalnızca geylanikaragenc.github.io adresinde çalışır.",
+    "term.err.origin": "Giriş yalnızca geylanikaragenc.com adresinde çalışır.",
     "term.err.server": "Sunucu hatası, biraz sonra tekrar dene.",
     "term.err.store": "Kaydedilemedi, tekrar dene.",
     "term.err.text": "Yazı boş ya da çok uzun."
@@ -575,7 +575,7 @@ var I18N = {
     "term.err.unknown": "This device is not registered.",
     "term.err.challenge": "The request expired, try again.",
     "term.err.none": "No device is registered yet.",
-    "term.err.origin": "Sign-in only works on geylanikaragenc.github.io.",
+    "term.err.origin": "Sign-in only works on geylanikaragenc.com.",
     "term.err.server": "Server error, try again shortly.",
     "term.err.store": "Could not save, try again.",
     "term.err.text": "The post is empty or too long."

@@ -7,7 +7,7 @@ const BlogStore = require('../js/blogstore.js');
 const renderMarkdown = require('../js/markdown.js');
 
 const ROOT = path.join(__dirname, '..');
-const SITE = 'https://geylanikaragenc.github.io/';
+const SITE = 'https://geylanikaragenc.com/';
 const src = fs.readFileSync(path.join(ROOT, 'js/passkey.js'), 'utf8');
 const BASE = /var BASE = '([^']+)'/.exec(src)[1];
 const KEY = /var KEY = '([^']+)'/.exec(src)[1];

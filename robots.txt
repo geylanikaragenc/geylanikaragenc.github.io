@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://geylanikaragenc.github.io/sitemap.xml
+Sitemap: https://geylanikaragenc.com/sitemap.xml
