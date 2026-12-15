@@ -1,5 +1,6 @@
-/* Blog girişi: parmak izi (passkey) ve Supabase. Sunucu tarafı: Supabase Edge Function "blog-auth".
-   Yazma ve silme yalnızca kayıtlı passkey ile açılan oturumla yapılabilir. Okuma herkese açık. */
+/* Blog girişi: parmak izi (passkey) ya da şifre, Supabase. Sunucu tarafı: Supabase Edge Function "blog-auth".
+   Yazma ve silme yalnızca parmak izi ya da şifreyle açılan oturumla yapılabilir. Okuma herkese açık.
+   Şifre sunucuda yalnızca PBKDF2 özeti olarak saklanır; 15 dakikada 8 yanlış denemeden sonra şifreli giriş kilitlenir. */
 var PasskeyBlog = (function () {
   var BASE = 'https://mixgxpbhrvtqsrhiyivx.supabase.co';
   var FN = BASE + '/functions/v1/blog-auth';
@@ -99,6 +100,12 @@ var PasskeyBlog = (function () {
     }).then(function (j) { if (j.token) session.set(j.token); return j; });
   }
 
+  function pwLogin(password) {
+    return call('pw-login', { password: String(password || '') }).then(function (j) { if (j.token) session.set(j.token); return j; });
+  }
+  function setPassword(password) {
+    return call('set-password', { password: String(password || '') }).then(function (j) { if (j.token) session.set(j.token); return j; });
+  }
   function status() { return call('status'); }
   function create(text, kind, announce) { return call('create', { text: text, kind: kind, announce: !!announce }).then(function (j) { return j.post; }); }
   function remove(id) { return call('delete', { id: id }); }
@@ -108,5 +115,5 @@ var PasskeyBlog = (function () {
       .then(function (r) { if (!r.ok) throw err('http'); return r.json(); });
   }
 
-  return { supported: supported, register: register, login: login, status: status, create: create, remove: remove, logout: logout, readPosts: readPosts, session: session };
+  return { supported: supported, register: register, login: login, pwLogin: pwLogin, setPassword: setPassword, status: status, create: create, remove: remove, logout: logout, readPosts: readPosts, session: session };
 })();

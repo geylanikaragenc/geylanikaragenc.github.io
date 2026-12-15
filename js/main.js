@@ -176,7 +176,7 @@
     yazi: SV('<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h4"/>')
   };
   const PAL = [['#56e0cb', '#2b7fff'], ['#ff6b5a', '#f5b638'], ['#a78bfa', '#ec4899'], ['#38bdf8', '#6366f1'], ['#22c55e', '#0ea5a4'], ['#f59e0b', '#ef4444'], ['#6366f1', '#22d3ee']];
-  const GTONE = { g1: PAL[0], g2: PAL[2], g3: PAL[1], g4: ['#38bdf8', '#22c55e'], g5: PAL[5], g6: PAL[6], g7: ['#ef4444', '#a855f7'] };
+  const GTONE = { g1: PAL[0], g2: PAL[2], g3: PAL[1], g4: ['#38bdf8', '#22c55e'], g5: PAL[5], g6: PAL[6], g7: ['#ef4444', '#a855f7'], g8: ['#f472b6', '#fb923c'], g9: ['#0ea5e9', '#14b8a6'], g10: ['#84cc16', '#10b981'] };
   const postTitle = p => {
     const line = String(p.text || '').split('\n').map(s => s.replace(/[#*_`>\[\]()!-]/g, '').trim()).find(Boolean) || '';
     return line.length > 24 ? line.slice(0, 23).trim() + '…' : line;
@@ -229,6 +229,21 @@
     screen.classList.add('unlocked');
   }
   setupLock(tbLock, tbScreen, () => focusQ($('.tb-fold', tbGrid)));
+  /* tableti yeniden kilitle: ana ekrandaki Kilitle düğmesi ya da kasanın üstündeki kilit tuşu */
+  function lockTablet() {
+    if (!tbScreen.classList.contains('unlocked')) { focusQ($('.lk-fp', tbLock)); return; }
+    const inside = tablet.contains(document.activeElement);
+    goHome();
+    tbScreen.classList.remove('unlocked');
+    tbLock.classList.remove('scan', 'ok', 'in'); void tbLock.offsetWidth;
+    tbLock.hidden = false; tbLock.classList.add('in');
+    $('.lk-hint', tbLock).textContent = t('lock.hint');
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (FOLDERS.indexOf(h.split('/')[0]) >= 0 || h.indexOf('yazi-') === 0) setHash('tablet');
+    if (inside) focusQ($('.lk-fp', tbLock));
+  }
+  $('#tb-lockbtn').addEventListener('click', lockTablet);
+  $('#tb-key').addEventListener('click', () => { const k = $('#tb-key'); k.classList.remove('press'); void k.offsetWidth; k.classList.add('press'); lockTablet(); });
   setupLock($('#cp-lock'), $('#cp-screen'), () => focusQ($('#cp-screen .cp-act')));
 
   function renderHome() {
@@ -371,9 +386,9 @@
   }
   window.addEventListener('resize', () => { clearTimeout(renderTicker.tm); renderTicker.tm = setTimeout(renderTicker, 250); });
 
-  /* ---------- sahibine özel terminal (#terminal): parmak iziyle giriş ---------- */
+  /* ---------- sahibine özel terminal (#terminal): parmak izi ya da şifreyle giriş ---------- */
   const term = $('#term');
-  let termBuilt = false, termOpen = false, termOpener = null, myPosts = [], greeted = false, registered = null;
+  let termBuilt = false, termOpen = false, termOpener = null, myPosts = [], greeted = false, registered = null, auth = { passkey: null, password: null };
   const errMsg = e => t('term.err.' + ((e && e.code) || 'http'));
   const FP_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg>';
 
@@ -389,9 +404,17 @@
     term.innerHTML = '<div class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>geylani@blog: ~</span>' +
       '<button class="mini" id="term-close" type="button">' + esc(t('term.close')) + '</button></div><div class="term-scroll">' +
       '<div class="term-log" id="term-log" aria-live="polite">' + oldLog + '</div>' +
-      '<div class="tform fp-login" id="login-form" hidden><p class="pl">$ login · ' + esc(t('term.fp.intro')) + '</p>' +
+      '<div class="tform fp-login" id="login-form" hidden><p class="pl">$ login · ' + esc(t('term.auth.intro')) + '</p>' +
       '<button class="fp-btn" id="fp-btn" type="button">' + FP_SVG + '<span id="fp-lbl">' + esc(t('term.fp.login')) + '</span></button>' +
-      '<p class="mut fp-note" id="fp-note"></p></div>' +
+      '<p class="mut fp-note" id="fp-note"></p>' +
+      '<p class="t-or" aria-hidden="true"><span>' + esc(t('term.pw.or')) + '</span></p>' +
+      '<form class="pw-form" id="pw-form" autocomplete="on"><input type="text" name="username" value="geylani" autocomplete="username" hidden>' +
+      '<label class="pl" for="pw-in" id="pw-lbl">$ ' + esc(t('term.pw.label')) + '</label>' +
+      '<input class="tin" id="pw-in" type="password" autocomplete="current-password" maxlength="200" spellcheck="false">' +
+      '<input class="tin" id="pw-in2" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" hidden aria-label="' + esc(t('term.pw.again')) + '" placeholder="' + esc(t('term.pw.again')) + '">' +
+      '<div class="trow"><button class="tbtn" id="pw-btn" type="submit">' + esc(t('term.pw.login')) + '</button>' +
+      '<button class="tbtn ghost" id="pw-show" type="button" aria-pressed="false">' + esc(t('term.pw.show')) + '</button></div>' +
+      '<p class="mut fp-note" id="pw-note"></p></form></div>' +
       '<form class="tform" id="compose-form" hidden><label class="pl" for="post-text">$ nano yeni-yazi.md</label>' +
       '<textarea class="tarea" id="post-text" placeholder="' + esc(t('term.placeholder')) + '"></textarea>' +
       '<div class="trow"><label class="tchk"><input type="checkbox" id="post-announce"><span>' + esc(t('term.announce')) + '</span></label>' +
@@ -399,13 +422,30 @@
       '<div class="trow"><button class="tbtn" id="share-btn" type="submit">' + esc(t('term.share')) + '</button>' +
       '<button class="tbtn ghost" id="note-btn" type="button">' + esc(t('term.note')) + '</button>' +
       '<button class="tbtn ghost" id="addkey-btn" type="button">' + esc(t('term.fp.add')) + '</button>' +
+      '<button class="tbtn ghost" id="setpw-btn" type="button" aria-expanded="false" aria-controls="setpw-form">' + esc(t('term.pw.set')) + '</button>' +
       '<button class="tbtn warn" id="logout-btn" type="button">' + esc(t('term.logout')) + '</button></div>' +
-      '<p class="t-h">$ ls ~/paylasimlar · ' + esc(t('term.recent')) + '</p><ul class="mine" id="my-posts"></ul></form></div></div>';
+      '<p class="t-h">$ ls ~/paylasimlar · ' + esc(t('term.recent')) + '</p><ul class="mine" id="my-posts"></ul></form>' +
+      '<form class="tform" id="setpw-form" hidden autocomplete="on"><input type="text" name="username" value="geylani" autocomplete="username" hidden>' +
+      '<label class="pl" for="np-in">$ passwd · ' + esc(t('term.pw.setIntro')) + '</label>' +
+      '<input class="tin" id="np-in" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" placeholder="' + esc(t('term.pw.new')) + '">' +
+      '<input class="tin" id="np-in2" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" placeholder="' + esc(t('term.pw.again')) + '" aria-label="' + esc(t('term.pw.again')) + '">' +
+      '<div class="trow"><button class="tbtn" type="submit">' + esc(t('term.pw.save')) + '</button><button class="tbtn warn" id="setpw-cancel" type="button">' + esc(t('term.pw.cancel')) + '</button></div></form>' +
+      '</div></div>';
     termBuilt = true;
 
     $('#term-close').addEventListener('click', () => closeTerm(false));
     term.addEventListener('keydown', e => trap(term, e));
     $('#fp-btn').addEventListener('click', doLogin);
+    $('#pw-form').addEventListener('submit', e => { e.preventDefault(); doPwLogin(); });
+    $('#pw-show').addEventListener('click', () => {
+      const on = $('#pw-show').getAttribute('aria-pressed') !== 'true';
+      $('#pw-show').setAttribute('aria-pressed', String(on));
+      $('#pw-show').textContent = t(on ? 'term.pw.hide' : 'term.pw.show');
+      ['#pw-in', '#pw-in2'].forEach(q => { $(q).type = on ? 'text' : 'password'; });
+    });
+    $('#setpw-btn').addEventListener('click', () => toggleSetPw());
+    $('#setpw-cancel').addEventListener('click', () => toggleSetPw(false));
+    $('#setpw-form').addEventListener('submit', e => { e.preventDefault(); doSetPw(); });
     $('#compose-form').addEventListener('submit', e => { e.preventDefault(); doPublish('post'); });
     $('#note-btn').addEventListener('click', () => doPublish('note'));
     $('#addkey-btn').addEventListener('click', addDevice);
@@ -415,22 +455,80 @@
     area.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doPublish('post'); } });
     $('#my-posts').addEventListener('click', onDelete);
   }
+  /* İki yol da açık: parmak izi çalışmazsa şifre, şifre unutulursa parmak izi. */
   function setFpLabel() {
     const lbl = $('#fp-lbl'), note = $('#fp-note'); if (!lbl) return;
-    lbl.textContent = t(registered === false ? 'term.fp.setup' : 'term.fp.login');
-    note.textContent = !PasskeyBlog.supported() ? t('term.err.unsupported') : registered === false ? t('term.fp.first') : '';
+    const setup = registered === false, fpOk = PasskeyBlog.supported();
+    lbl.textContent = t(setup ? 'term.fp.setup' : 'term.fp.login');
+    note.textContent = !fpOk ? t('term.err.unsupported') + ' ' + t('term.pw.useInstead')
+      : setup ? t('term.auth.first')
+      : auth.passkey === false ? t('term.fp.noneYet') : '';
+    $('#fp-btn').hidden = !fpOk || (!setup && auth.passkey === false);
+    const pwSetup = setup, pwNone = !setup && auth.password === false;
+    $('#pw-lbl').textContent = '$ ' + t(pwSetup ? 'term.pw.setLabel' : 'term.pw.label');
+    $('#pw-in').autocomplete = pwSetup ? 'new-password' : 'current-password';
+    $('#pw-in2').hidden = !pwSetup;
+    $('#pw-btn').textContent = t(pwSetup ? 'term.pw.setFirst' : 'term.pw.login');
+    $('#pw-in').disabled = pwNone; $('#pw-btn').disabled = pwNone;
+    $('#pw-note').textContent = pwSetup ? t('term.pw.rule') : pwNone ? t('term.pw.noneYet') : '';
   }
+  function applyStatus(s) { registered = !!s.registered; auth.passkey = !!s.passkey; auth.password = !!s.password; }
   function showLogin() {
-    $('#login-form').hidden = false; $('#compose-form').hidden = true; setFpLabel(); $('#fp-btn').focus();
-    PasskeyBlog.status().then(s => { registered = !!s.registered; setFpLabel(); }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
+    $('#login-form').hidden = false; $('#compose-form').hidden = true; $('#setpw-form').hidden = true; setFpLabel();
+    focusQ($('#fp-btn').hidden ? $('#pw-in') : $('#fp-btn'));
+    PasskeyBlog.status().then(s => { applyStatus(s); setFpLabel(); }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
   }
-  function showCompose() { $('#login-form').hidden = true; $('#compose-form').hidden = false; $('#post-text').focus(); renderMine(); }
+  function showCompose() { $('#login-form').hidden = true; $('#compose-form').hidden = false; $('#setpw-form').hidden = true; $('#pw-in').value = ''; $('#pw-in2').value = ''; $('#post-text').focus(); renderMine(); updateAuthBtns(); }
+  function updateAuthBtns() {
+    const b = $('#setpw-btn'); if (!b) return;
+    b.textContent = t(auth.password ? 'term.pw.change' : 'term.pw.set');
+    $('#addkey-btn').hidden = !PasskeyBlog.supported();
+  }
   function showPanel() {
     if (!PasskeyBlog.session.get()) { showLogin(); return; }
-    PasskeyBlog.status().then(s => { registered = !!s.registered; if (s.session) { showCompose(); refreshMine(); } else { PasskeyBlog.session.clear(); showLogin(); } })
+    PasskeyBlog.status().then(s => { applyStatus(s); if (s.session) { showCompose(); refreshMine(); } else { PasskeyBlog.session.clear(); showLogin(); } })
       .catch(e => { log('[HATA] ' + errMsg(e), 'err'); showLogin(); });
   }
-  function setBusy(b) { $$('#compose-form button, #login-form button', term).forEach(x => { x.disabled = b; }); }
+  function setBusy(b) {
+    $$('#compose-form button, #login-form button, #setpw-form button', term).forEach(x => { x.disabled = b; });
+    if (!b && $('#pw-in')) setFpLabel();
+  }
+  function pwCheck(a, b) {
+    if (a.length < 10) return 'weak';
+    if (b !== undefined && a !== b) return 'mismatch';
+    return '';
+  }
+  function doPwLogin() {
+    const pw = $('#pw-in').value, setup = registered === false;
+    if (setup) {
+      const bad = pwCheck(pw, $('#pw-in2').value);
+      if (bad) { log('[HATA] ' + t('term.err.' + bad), 'err'); $('#pw-in').classList.add('nope'); setTimeout(() => $('#pw-in').classList.remove('nope'), 300); return; }
+    } else if (!pw) { $('#pw-in').focus(); return; }
+    log(setup ? '$ passwd --first' : '$ login --password', 'dim');
+    setBusy(true);
+    (setup ? PasskeyBlog.setPassword(pw) : PasskeyBlog.pwLogin(pw)).then(() => {
+      if (setup) { registered = true; auth.password = true; }
+      $('#pw-in').value = ''; $('#pw-in2').value = '';
+      log('[ OK ] ' + t(setup ? 'term.pw.saved' : 'term.ok'), 'ok');
+      showCompose(); refreshMine();
+    }).catch(e => {
+      log('[HATA] ' + errMsg(e), 'err');
+      if (e && e.code === 'password') { $('#pw-in').select(); $('#pw-in').classList.add('nope'); setTimeout(() => $('#pw-in').classList.remove('nope'), 300); }
+    }).then(() => setBusy(false));
+  }
+  function toggleSetPw(force) {
+    const f = $('#setpw-form'), open = force === undefined ? f.hidden : force;
+    f.hidden = !open; $('#setpw-btn').setAttribute('aria-expanded', String(open));
+    if (open) { $('#np-in').value = ''; $('#np-in2').value = ''; $('#np-in').focus(); } else $('#setpw-btn').focus();
+  }
+  function doSetPw() {
+    const a = $('#np-in').value, bad = pwCheck(a, $('#np-in2').value);
+    if (bad) { log('[HATA] ' + t('term.err.' + bad), 'err'); return; }
+    log('$ passwd', 'dim'); setBusy(true);
+    PasskeyBlog.setPassword(a).then(() => {
+      auth.password = true; log('[ OK ] ' + t('term.pw.saved'), 'ok'); toggleSetPw(false); updateAuthBtns();
+    }).catch(e => { log('[HATA] ' + errMsg(e), 'err'); onAuthFail(e); }).then(() => setBusy(false));
+  }
 
   function openTerm() {
     if (!termBuilt) buildTerm();
@@ -450,7 +548,7 @@
     log(first ? '$ passkey --register' : '$ passkey --login', 'dim'); log(t('term.fp.wait'), 'dim');
     setBusy(true); $('#fp-btn').classList.add('scan');
     (first ? PasskeyBlog.register(navigator.platform || '') : PasskeyBlog.login()).then(() => {
-      registered = true;
+      registered = true; auth.passkey = true;
       log('[ OK ] ' + t(first ? 'term.fp.added' : 'term.ok'), 'ok');
       showCompose(); refreshMine();
     }).catch(e => { log('[HATA] ' + errMsg(e), 'err'); }).then(() => { setBusy(false); const b = $('#fp-btn'); if (b) b.classList.remove('scan'); });
@@ -458,7 +556,7 @@
   function addDevice() {
     log('$ passkey --add', 'dim'); log(t('term.fp.wait'), 'dim');
     setBusy(true);
-    PasskeyBlog.register(navigator.platform || '').then(() => log('[ OK ] ' + t('term.fp.added'), 'ok'))
+    PasskeyBlog.register(navigator.platform || '').then(() => { auth.passkey = true; log('[ OK ] ' + t('term.fp.added'), 'ok'); })
       .catch(e => { log('[HATA] ' + errMsg(e), 'err'); onAuthFail(e); }).then(() => setBusy(false));
   }
   function onAuthFail(e) { if (e && (e.code === 'auth' || e.code === 'locked')) { PasskeyBlog.session.clear(); showLogin(); } }
@@ -643,6 +741,81 @@
     bindCopy(slot);
     $('a', slot).focus();
   });
+
+  /* ---------- hakkımda: büyüteç, Linux masaüstü, kurulum animasyonu ---------- */
+  {
+    const sahne = $('#ab-sahne'), app = $('#ab-app'), out = $('#ab-out'), kapat = $('#ab-kapat');
+    let timers = [], running = false;
+    const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
+    const clear = () => { timers.forEach(clearTimeout); timers = []; running = false; };
+    const steps = () => [
+      ['cmd', 'whoami'], ['out', 'geylani karagenç'],
+      ['cmd', 'sudo apt install ' + (lang === 'tr' ? 'hakkimda' : 'about-me')], ['out', t('about.i1'), 'dim'], ['out', t('about.i2'), 'dim'], ['bar'], ['out', t('about.i3'), 'dim'],
+      ['cmd', 'cat hedef.txt'], ['out', t('about.goal')],
+      ['cmd', 'ls ~/simdi'], ['out', t('about.now')],
+      ['cmd', 'echo $ACIK'], ['out', t('about.open')],
+      ['out', '[ OK ] ' + t('about.i4'), 'ok']
+    ];
+    const line = (cls) => { const p = document.createElement('span'); p.className = 'ab-l' + (cls ? ' ' + cls : ''); out.appendChild(p); return p; };
+    const openReader = () => {
+      running = false; sahne.classList.add('oku');
+      const r = $('#ab-oku'); r.setAttribute('tabindex', '-1'); setTimeout(() => r.focus({ preventScroll: true }), reduced ? 0 : 450);
+    };
+    const renderAll = () => {
+      out.textContent = '';
+      steps().forEach(st => {
+        if (st[0] === 'cmd') line('cmd').innerHTML = '<b>$</b> ' + esc(st[1]);
+        else if (st[0] === 'out') line(st[2]).textContent = st[1];
+        else line('bar').textContent = '[####################] 100%';
+      });
+    };
+    const play = () => {
+      clear(); out.textContent = ''; running = true;
+      if (reduced) { renderAll(); openReader(); return; }
+      const list = steps(); let i = 0;
+      const next = () => {
+        if (!running) return;
+        if (i >= list.length) { later(openReader, 500); return; }
+        const st = list[i++];
+        if (st[0] === 'cmd') {
+          const el = line('cmd'); let c = 0;
+          const type = () => { if (!running) return; c = Math.min(st[1].length, c + 2); el.innerHTML = '<b>$</b> ' + esc(st[1].slice(0, c)) + '<span class="caret"></span>'; if (c < st[1].length) later(type, 28); else { el.innerHTML = '<b>$</b> ' + esc(st[1]); later(next, 160); } };
+          type();
+        } else if (st[0] === 'out') { line(st[1].indexOf('[ OK ]') === 0 ? 'ok' : st[2]).textContent = st[1]; later(next, 120); }
+        else {
+          const el = line('bar'); let pc = 0;
+          const fill = () => { if (!running) return; pc = Math.min(100, pc + 5 + Math.floor(Math.random() * 9)); const n = Math.round(pc / 5); el.textContent = '[' + '#'.repeat(n) + '-'.repeat(20 - n) + '] ' + pc + '%'; if (pc < 100) later(fill, 45); else later(next, 160); };
+          fill();
+        }
+        const term = $('#ab-term pre'); term.scrollTop = term.scrollHeight;
+      };
+      later(next, 650);
+    };
+    const setClock = () => { $('#ab-saat').textContent = new Date().toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); };
+    const open = () => {
+      if (sahne.classList.contains('acik')) return;
+      setClock(); sahne.classList.remove('oku'); sahne.classList.add('acik'); app.setAttribute('aria-expanded', 'true'); play();
+    };
+    const close = () => {
+      if (!sahne.classList.contains('acik')) return;
+      clear(); sahne.classList.remove('acik', 'oku'); app.setAttribute('aria-expanded', 'false'); app.focus({ preventScroll: true });
+    };
+    app.addEventListener('click', () => (sahne.classList.contains('acik') ? close() : open()));
+    kapat.addEventListener('click', close);
+    $('#ab-term').addEventListener('click', () => { if (running) { clear(); renderAll(); openReader(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sahne.classList.contains('acik') && sahne.contains(document.activeElement)) close(); });
+  }
+
+  /* ---------- KVKK aydınlatma metni ---------- */
+  {
+    const dlg = $('#kvkk-dlg'), btn = $('#kvkk-ac');
+    const show = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); $('#kvkk-kapat').focus(); };
+    const hide = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
+    btn.addEventListener('click', show);
+    $('#kvkk-kapat').addEventListener('click', hide);
+    dlg.addEventListener('click', e => { if (e.target === dlg) hide(); });
+    dlg.addEventListener('close', () => btn.focus({ preventScroll: true }));
+  }
 
   /* ---------- mobil menü ---------- */
   const bar = $('#bar'), menuBtn = $('#menu-btn');

@@ -1,22 +1,29 @@
-/* Tabletteki mini oyunlar. Kurallar games-core.js'te. */
+/* Tabletteki Oyunlar klasörü: 8 oyun ve 2 güvenlik uygulaması. Kurallar games-core.js'te.
+   Hepsi bu site için sıfırdan yazıldı; adlar, görünüm ve kod bize ait. */
 var Games = (function () {
   var api = null, root = null, active = null;
+  var C = GamesCore;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var t = function (k) { return api ? api.t(k) : k; };
+  var isEn = function () { return t('nav.lang') !== 'English'; };
+  var L = function (tr, en) { return isEn() ? en : tr; };
   var best = function (k, v) {
     try { if (v === undefined) return Number(localStorage.getItem('gk_best_' + k)) || 0; localStorage.setItem('gk_best_' + k, String(v)); } catch (e) { return 0; }
   };
+  var inField = function (e) { return e.target && e.target.closest && e.target.closest('input,textarea,select'); };
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
   var LIST = [
-    { id: 'hack', tone: 'g1', icon: SVG('<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>') },
-    { id: 'snake', tone: 'g2', icon: SVG('<path d="M4 17c0-3 3-3 3-6s-3-3-3-6"/><path d="M4 17h9a4 4 0 0 0 0-8h-2"/><circle cx="18" cy="6" r="2"/>') },
-    { id: 'fw', tone: 'g3', icon: SVG('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>') },
-    { id: 'phish', tone: 'g4', icon: SVG('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/><path d="M17 15l4 4"/>') },
-    { id: 'match', tone: 'g5', icon: SVG('<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/><path d="M7 8.5v2M17 13.5v2"/>') },
-    { id: 'pass', tone: 'g6', icon: SVG('<path d="M4 12h3M9 12h3M14 12h3"/><rect x="2.5" y="7" width="19" height="10" rx="3"/><path d="M19.5 12h.01"/>') },
-    { id: 'hunt', tone: 'g7', icon: SVG('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M11 8v3l2 2"/>') }
+    { id: 'g2048', tone: 'g1', icon: SVG('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M15 15h4v4h-4z"/>') },
+    { id: 'mines', tone: 'g3', icon: SVG('<circle cx="12" cy="13" r="6"/><path d="M12 4v3M5.6 6.6l2 2M18.4 6.6l-2 2M3 13h3M18 13h3"/><path d="M10 11h.01"/>') },
+    { id: 'sudoku', tone: 'g6', icon: SVG('<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>') },
+    { id: 'kelime', tone: 'g4', icon: SVG('<rect x="2.5" y="8" width="5" height="8" rx="1.2"/><rect x="9.5" y="8" width="5" height="8" rx="1.2"/><rect x="16.5" y="8" width="5" height="8" rx="1.2"/><path d="M4 12.5h2M11 12.5h2"/>') },
+    { id: 'blok', tone: 'g2', icon: SVG('<path d="M4 14h5v5H4zM9 14h5v5H9zM9 9h5v5H9zM14 4h5v5h-5z"/>') },
+    { id: 'yilan', tone: 'g5', icon: SVG('<path d="M4 17c0-3 3-3 3-6s-3-3-3-6"/><path d="M4 17h9a4 4 0 0 0 0-8h-2"/><circle cx="18" cy="6" r="2"/>') },
+    { id: 'xox', tone: 'g7', icon: SVG('<path d="M4 4l6 6M10 4l-6 6"/><circle cx="17" cy="17" r="3.5"/><path d="M14 4h6M4 17h6"/>') },
+    { id: 'hafiza', tone: 'g8', icon: SVG('<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/><path d="M7 8.5v2M17 13.5v2"/>') },
+    { id: 'oltalama', tone: 'g9', icon: SVG('<path d="M12 3v10a4 4 0 1 1-4-4"/><path d="M12 3h6"/><path d="M6 19l-2 2"/>') },
+    { id: 'sifre', tone: 'g10', icon: SVG('<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>') }
   ];
-  var isEn = function () { return t('nav.lang') !== 'English'; };
 
   function mount(el, a) { root = el; api = a; menu(); }
   function stop() { if (active && active.stop) active.stop(); active = null; }
@@ -27,7 +34,7 @@ var Games = (function () {
     root.innerHTML = '<div class="gm-list">' + LIST.map(function (g) {
       var b = best(g.id);
       return '<article class="gm-card ' + g.tone + '"><div class="gm-ic" aria-hidden="true">' + g.icon + '</div><div class="gm-info"><h3>' + esc(t('g.' + g.id + '.name')) + '</h3>' +
-        '<p>' + esc(t('g.' + g.id + '.desc')) + '</p><p class="gm-meta"><span class="gm-chip">' + esc(t('g.' + g.id + '.dur')) + '</span>' + (b ? '<span class="gm-chip best">★ ' + esc(t('games.best')) + ': ' + b + '</span>' : '') + '</p></div>' +
+        '<p>' + esc(t('g.' + g.id + '.desc')) + '</p><p class="gm-meta"><span class="gm-chip">' + esc(t('g.' + g.id + '.dur')) + '</span>' + (b && g.id !== 'sifre' && g.id !== 'oltalama' ? '<span class="gm-chip best">★ ' + esc(t('games.best')) + ': ' + b + '</span>' : '') + '</p></div>' +
         '<button class="gm-play" type="button" data-game="' + g.id + '" aria-label="' + esc(t('games.play')) + ': ' + esc(t('g.' + g.id + '.name')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(t('games.play')) + '</span></button></article>';
     }).join('') + '</div>';
   }
@@ -37,387 +44,636 @@ var Games = (function () {
       '<span class="gm-title">' + esc(t('g.' + id + '.name')) + '</span></div><div class="gm-term gm-' + id + '" id="gm-stage">' + inner + '</div>';
     return root.querySelector('#gm-stage');
   }
-  function endScreen(stage, id, score, msgKey, extra) {
+  function endScreen(stage, id, score, win, msg) {
+    var old = stage.querySelector('.gm-end'); if (old) old.remove();
     var prev = best(id), rec = score > prev;
     if (rec) best(id, score);
     var box = document.createElement('div');
     box.className = 'gm-end' + (rec && score > 0 ? ' rekor' : '');
-    box.innerHTML = '<p class="' + (msgKey.indexOf('win') >= 0 || msgKey === 'g.hack.granted' || msgKey === 'g.fw.over' || msgKey === 'g.hunt.win' ? 'ok' : 'err') + '">' + esc(t(msgKey)) + (extra ? ' ' + esc(extra) : '') + '</p>' +
+    box.innerHTML = '<p class="' + (win ? 'ok' : 'err') + '">' + esc(msg) + '</p>' +
       '<p>' + esc(t('g.score')) + ': <b>' + score + '</b>' + (rec && score > 0 ? ' <span class="ok">' + esc(t('games.newbest')) + '</span>' : ' · ' + esc(t('games.best')) + ': ' + Math.max(prev, score)) + '</p>' +
       '<div class="trow"><button class="tbtn" type="button" data-again="' + id + '">' + esc(t('games.again')) + '</button><button class="tbtn ghost" type="button" data-menu>' + esc(t('games.back')) + '</button></div>';
     stage.appendChild(box);
-    var again = box.querySelector('[data-again]'); if (again) again.focus();
+    var again = box.querySelector('[data-again]'); if (again) again.focus({ preventScroll: true });
   }
-
-  /* ---------- Şifre Kır ---------- */
-  function hack(level) {
-    if (!level) {
-      var st = frame('hack', '<p class="dim">' + esc(t('g.level.pick')) + '</p><div class="gm-levels">' + ['easy', 'normal', 'hard'].map(function (k) {
-        var L = GamesCore.HACK_LEVELS[k];
-        return '<button class="gm-level ' + k + '" type="button" data-lv="' + k + '"><b>' + esc(t('g.level.' + k)) + '</b><span>' + L.words + ' ' + esc(t('g.hack.words')) + ' · ' + L.tries + ' ' + esc(t('g.hack.triesn')) + ' · x' + L.mult + '</span></button>';
-      }).join('') + '</div>');
-      st.addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (b) { stop(); active = hack(b.getAttribute('data-lv')); } });
-      return { stop: function () {} };
-    }
-    var LV = GamesCore.HACK_LEVELS[level];
-    var JUNK = '!@#$%^&*()[]{}<>?/\\|;:=+-_~';
-    var round = GamesCore.hackRound(GamesCore.HACK_WORDS, LV.words);
-    var tries = LV.tries, hintUsed = false, done = false, removed = {};
-    var junk = function (n) { var s = ''; for (var i = 0; i < n; i++) s += JUNK[Math.floor(Math.random() * JUNK.length)]; return s; };
-    var lines = round.options.map(function (w, i) {
-      var addr = '0x' + (0xF4A0 + i * 12).toString(16).toUpperCase();
-      return '<p class="hk-line"><span class="dim">' + addr + '</span> <span class="hk-j">' + esc(junk(2 + Math.floor(Math.random() * 5))) + '</span>' +
-        '<button class="hk-word" type="button" data-w="' + w + '">' + w + '</button><span class="hk-j">' + esc(junk(2 + Math.floor(Math.random() * 5))) + '</span></p>';
-    }).join('');
-    var stage = frame('hack', '<p class="ok">GK-SEC TERMLINK v1.0</p><p class="dim">' + esc(t('g.hack.help')) + '</p>' +
-      '<p class="gm-hud"><span class="hk-tries gm-chip">' + esc(t('g.hack.tries')) + ' <span id="hk-tries" class="gm-dots"></span></span><span class="gm-chip">' + esc(t('g.level.' + level)) + ' · x' + LV.mult + '</span></p><div class="hk-dump">' + lines + '</div>' +
-      '<div class="trow"><button class="tbtn ghost" type="button" id="hk-hint">' + esc(t('g.hack.hint')) + '</button></div><div class="gm-log" id="hk-log" aria-live="polite"></div>');
-    var log = function (txt, cls) { var p = document.createElement('p'); if (cls) p.className = cls; p.textContent = txt; stage.querySelector('#hk-log').appendChild(p); };
-    var drawTries = function () { var el = stage.querySelector('#hk-tries'); el.innerHTML = ''; for (var i = 0; i < LV.tries; i++) { var d = document.createElement('i'); d.className = 'gm-dot' + (i < tries ? ' on' : '') + (tries <= 1 ? ' low' : ''); el.appendChild(d); } };
-    drawTries();
-    var finish = function (win) {
-      done = true;
-      stage.querySelectorAll('.hk-word,#hk-hint').forEach(function (b) { b.disabled = true; });
-      endScreen(stage, 'hack', win ? (tries * 25 + (hintUsed ? 0 : 25)) * LV.mult : 0, win ? 'g.hack.granted' : 'g.hack.locked', win ? '' : round.secret);
-    };
-    stage.addEventListener('click', function (e) {
-      var b = e.target.closest('.hk-word');
-      if (b && !done && !b.disabled) {
-        var w = b.getAttribute('data-w');
-        log('> ' + w);
-        if (w === round.secret) { log(t('g.hack.granted'), 'ok'); finish(true); return; }
-        tries -= 1; b.disabled = true; b.classList.add('miss'); drawTries();
-        log(t('g.hack.denied') + '. ' + t('g.hack.like') + ': ' + GamesCore.likeness(w, round.secret) + '/' + w.length, 'err');
-        if (tries <= 0) finish(false);
-        return;
-      }
-      if (e.target.closest('#hk-hint') && !hintUsed && !done) {
-        hintUsed = true; e.target.closest('#hk-hint').disabled = true;
-        var duds = Array.prototype.filter.call(stage.querySelectorAll('.hk-word:not([disabled])'), function (x) { return x.getAttribute('data-w') !== round.secret && !removed[x.getAttribute('data-w')]; });
-        if (duds.length) { var d = duds[Math.floor(Math.random() * duds.length)]; removed[d.getAttribute('data-w')] = 1; d.disabled = true; d.classList.add('dud'); log(t('g.hack.dud') + ': ' + d.getAttribute('data-w'), 'dim'); }
-      }
-    });
+  function levels(id, opts, run) {
+    var st = frame(id, '<p class="dim">' + esc(t('g.level.pick')) + '</p><div class="gm-levels">' + opts.map(function (o) {
+      return '<button class="gm-level ' + o.k + '" type="button" data-lv="' + o.k + '"><b>' + esc(o.name || t('g.level.' + o.k)) + '</b><span>' + esc(o.info) + '</span></button>';
+    }).join('') + '</div>');
+    st.addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (b) { stop(); active = run(b.getAttribute('data-lv')); } });
+    var f = st.querySelector('[data-lv]'); if (f) f.focus({ preventScroll: true });
     return { stop: function () {} };
   }
+  var hud = function (items) { return '<div class="gm-hud">' + items.map(function (x) { return '<span class="gm-chip">' + esc(x[0]) + ': <b id="' + x[1] + '">' + esc(x[2]) + '</b></span>'; }).join('') + '</div>'; };
+  var clock = function (secs) { var m = Math.floor(secs / 60), s = secs % 60; return m + ':' + (s < 10 ? '0' : '') + s; };
+  var ARROWS = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R', W: 'U', S: 'D', A: 'L', D: 'R' };
+  function swipe(el, cb) {
+    var sx = 0, sy = 0, on = false;
+    el.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; on = true; });
+    el.addEventListener('pointerup', function (e) {
+      if (!on) return; on = false;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+      cb(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+    });
+  }
 
-  /* ---------- Paket Yılanı ---------- */
-  function snake() {
-    var W = 22, H = 14, s = GamesCore.snakeNew(W, H), want = null, timer = 0, started = false;
-    var stage = frame('snake', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="sn-score">0</b></span><span class="gm-chip">' + esc(t('g.level')) + ': <b id="sn-level">1</b></span><span class="gm-chip">' + esc(t('games.best')) + ': ' + best('snake') + '</span></div>' +
-      '<div class="sn-board" id="sn-board" tabindex="0" role="img" aria-label="' + esc(t('g.snake.name')) + '" style="--w:' + W + '"></div><p class="dim" id="sn-msg">' + esc(t('g.snake.start')) + '</p>' +
-      '<div class="sn-pad" aria-label="Yön"><button class="mini" type="button" data-d="U" aria-label="Yukarı">▲</button><button class="mini" type="button" data-d="L" aria-label="Sol">◀</button>' +
-      '<button class="mini" type="button" data-d="D" aria-label="Aşağı">▼</button><button class="mini" type="button" data-d="R" aria-label="Sağ">▶</button></div>' +
-      '<p class="dim gm-help">' + esc(t('g.snake.help')) + '</p>');
-    var board = stage.querySelector('#sn-board');
+  /* ---------- 2048 ---------- */
+  function g2048() {
+    var b = C.g2New(), score = 0, over = false, won = false;
+    var stage = frame('g2048', hud([[t('g.score'), 'g2-score', 0], [t('games.best'), 'g2-best', best('g2048')]]) +
+      '<div class="g2-board" id="g2-board" tabindex="0" role="grid" aria-label="2048"></div><p class="dim" id="g2-msg" aria-live="polite"></p>' +
+      '<div class="trow"><button class="tbtn ghost" type="button" id="g2-new">' + esc(L('Yeniden başla', 'Restart')) + '</button></div>' +
+      '<p class="dim gm-help">' + esc(L('Ok tuşları, WASD ya da kaydırma. Aynı sayılar birleşip toplanır. 2048 karesine ulaşmayı dene.', 'Arrow keys, WASD or swipe. Equal numbers merge into their sum. Try to reach the 2048 tile.')) + '</p>');
+    var board = stage.querySelector('#g2-board');
+    var draw = function (fresh, merged) {
+      board.innerHTML = b.map(function (v, i) {
+        var cls = 'g2-c' + (v ? ' v' + Math.min(v, 4096) : '') + (fresh === i ? ' yeni' : '') + (merged && merged[i] ? ' birles' : '');
+        return '<i class="' + cls + '" role="gridcell">' + (v || '') + '</i>';
+      }).join('');
+      stage.querySelector('#g2-score').textContent = score;
+    };
+    var move = function (d) {
+      if (over) return;
+      var r = C.g2Move(b, d);
+      if (!r.moved) return;
+      var merged = {};
+      r.board.forEach(function (v, i) { if (v && v !== b[i] && b.indexOf(v) < 0) merged[i] = true; });
+      var before = r.board, after = C.g2Add(r.board), fresh = -1;
+      after.forEach(function (v, i) { if (v && !before[i]) fresh = i; });
+      b = after; score += r.gain; draw(fresh, merged);
+      if (!won && C.g2Max(b) >= 2048) { won = true; stage.querySelector('#g2-msg').textContent = L('2048 oldu! İstersen devam edebilirsin.', 'You made 2048! You can keep going.'); }
+      if (!C.g2CanMove(b)) { over = true; endScreen(stage, 'g2048', score, won, won ? L('Harika, 2048 karesine ulaştın!', 'Great, you reached 2048!') : L('Hamle kalmadı.', 'No moves left.')); }
+    };
+    swipe(board, move);
+    stage.querySelector('#g2-new').addEventListener('click', function () { stop(); active = g2048(); });
+    draw(-1);
+    board.focus({ preventScroll: true });
+    return { key: function (e) { var d = ARROWS[e.key]; if (d && !inField(e)) { e.preventDefault(); move(d); } } };
+  }
+
+  /* ---------- Mayın Tarlası ---------- */
+  function mines(level) {
+    if (!level) return levels('mines', ['easy', 'normal', 'hard'].map(function (k) { var M = C.MINE_LEVELS[k]; return { k: k, info: M.w + '×' + M.h + ' · ' + M.n + ' ' + L('mayın', 'mines') }; }), mines);
+    var M = C.MINE_LEVELS[level], s = C.mnNew(M.w, M.h, M.n), flagMode = false, secs = 0, timer = 0, cur = Math.floor(M.h / 2) * M.w + Math.floor(M.w / 2);
+    var stage = frame('mines', hud([[L('Mayın', 'Mines'), 'mn-left', M.n], [L('Süre', 'Time'), 'mn-time', '0:00'], [t('g.level'), 'mn-lv', t('g.level.' + level)]]) +
+      '<div class="mn-board" id="mn-board" role="grid" tabindex="0" style="--w:' + M.w + '"></div>' +
+      '<div class="trow"><button class="tbtn ghost" type="button" id="mn-mode" aria-pressed="false">⚑ ' + esc(L('Bayrak modu: kapalı', 'Flag mode: off')) + '</button></div>' +
+      '<p class="dim gm-help">' + esc(L('Bir kareye dokun ve aç. Sayı, çevresindeki mayın sayısıdır. Mayın olduğunu düşündüğün yere bayrak koy: sağ tık, uzun basma ya da bayrak modu. İlk dokunuş her zaman güvenli. Klavyede oklar, Enter açar, F bayrak koyar.', 'Tap a square to open it. A number counts the mines around it. Flag a square you think hides a mine: right click, long press or flag mode. The first tap is always safe. On a keyboard, arrows move, Enter opens, F flags.')) + '</p>');
+    var board = stage.querySelector('#mn-board');
     var draw = function () {
-      var grid = [];
-      for (var i = 0; i < W * H; i++) grid.push('');
-      if (s.food) grid[s.food.y * W + s.food.x] = 'f';
-      if (s.bonus) grid[s.bonus.y * W + s.bonus.x] = 'b';
-      s.snake.forEach(function (p, i) { if (p.y >= 0 && p.y < H && p.x >= 0 && p.x < W) grid[p.y * W + p.x] = i === 0 ? 'h h-' + s.dir : 'o'; });
-      board.innerHTML = grid.map(function (c) { return '<i' + (c ? ' class="' + c + '"' : '') + '></i>'; }).join('');
-      stage.querySelector('#sn-score').textContent = s.score;
-      var lv = GamesCore.snakeLevel(s.score), le = stage.querySelector('#sn-level');
-      if (String(lv) !== le.textContent) { le.textContent = lv; if (lv > 1) { board.classList.remove('seviye'); void board.offsetWidth; board.classList.add('seviye'); } }
+      var html = '';
+      for (var i = 0; i < M.w * M.h; i++) {
+        var cls = 'mn-c', txt = '';
+        if (s.open[i]) {
+          cls += ' acik';
+          if (s.mines && s.mines[i]) { cls += ' mayin' + (i === s.boom ? ' patla' : ''); txt = '✹'; }
+          else if (s.count[i]) { cls += ' n' + s.count[i]; txt = s.count[i]; }
+        } else if (s.over && s.mines && s.mines[i]) { cls += s.flag[i] ? ' bayrak dogru' : ' mayin goster'; txt = s.flag[i] ? '⚑' : '✹'; }
+        else if (s.flag[i]) { cls += ' bayrak' + (s.over ? ' yanlis' : ''); txt = '⚑'; }
+        if (i === cur) cls += ' imlec';
+        html += '<button type="button" class="' + cls + '" data-i="' + i + '" tabindex="-1" aria-label="' + (Math.floor(i / M.w) + 1) + ',' + (i % M.w + 1) + '">' + txt + '</button>';
+      }
+      board.innerHTML = html;
+      stage.querySelector('#mn-left').textContent = M.n - s.flag.filter(Boolean).length;
     };
-    var tick = function () {
-      s = GamesCore.snakeStep(s, want); want = null; draw();
-      if (s.over) { clearInterval(timer); timer = 0; stage.querySelector('#sn-msg').textContent = t('g.snake.over'); endScreen(stage, 'snake', s.score, 'g.snake.over'); return; }
-      var speed = Math.max(75, 140 - s.score * 3);
-      if (speed !== tick.speed) { tick.speed = speed; clearInterval(timer); timer = setInterval(tick, speed); }
+    var tickT = function () { secs++; stage.querySelector('#mn-time').textContent = clock(secs); };
+    var finish = function () {
+      clearInterval(timer); timer = 0; draw();
+      var base = { easy: 300, normal: 800, hard: 1800 }[level];
+      endScreen(stage, 'mines', s.won ? Math.max(50, base - secs * 2) : 0, s.won, s.won ? L('Tarlayı temizledin!', 'Field cleared!') : L('Bir mayına bastın.', 'You hit a mine.'));
     };
-    var paused = false;
+    var act = function (i, flag) {
+      if (s.over) return;
+      cur = i;
+      if (flag) C.mnFlag(s, i);
+      else if (s.open[i]) C.mnChord(s, i);
+      else C.mnReveal(s, i);
+      if (!timer && s.mines && !s.over) timer = setInterval(tickT, 1000);
+      draw();
+      if (s.over) finish();
+    };
+    var press = 0, pressed = -1, longDone = false;
+    board.addEventListener('pointerdown', function (e) {
+      var c = e.target.closest('[data-i]'); if (!c || e.button === 2) return;
+      pressed = +c.getAttribute('data-i'); longDone = false;
+      clearTimeout(press); press = setTimeout(function () { longDone = true; act(pressed, true); if (navigator.vibrate) navigator.vibrate(15); }, 420);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { board.addEventListener(ev, function () { clearTimeout(press); }); });
+    board.addEventListener('click', function (e) { var c = e.target.closest('[data-i]'); if (!c || longDone) { longDone = false; return; } act(+c.getAttribute('data-i'), flagMode); });
+    board.addEventListener('contextmenu', function (e) { var c = e.target.closest('[data-i]'); if (!c) return; e.preventDefault(); act(+c.getAttribute('data-i'), true); });
+    stage.querySelector('#mn-mode').addEventListener('click', function () {
+      flagMode = !flagMode; this.setAttribute('aria-pressed', String(flagMode)); this.classList.toggle('on', flagMode);
+      this.textContent = '⚑ ' + (flagMode ? L('Bayrak modu: açık', 'Flag mode: on') : L('Bayrak modu: kapalı', 'Flag mode: off'));
+    });
+    draw();
+    board.focus({ preventScroll: true });
+    return {
+      stop: function () { clearInterval(timer); clearTimeout(press); },
+      key: function (e) {
+        if (inField(e)) return;
+        var d = { ArrowUp: -M.w, ArrowDown: M.w, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (d) { e.preventDefault(); var n = cur + d; if (n >= 0 && n < M.w * M.h && !(d === 1 && n % M.w === 0) && !(d === -1 && cur % M.w === 0)) { cur = n; draw(); } return; }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(cur, false); }
+        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); act(cur, true); }
+      }
+    };
+  }
+
+  /* ---------- Sudoku ---------- */
+  function sudoku(level) {
+    if (!level) return levels('sudoku', ['easy', 'normal', 'hard'].map(function (k) { return { k: k, info: C.SUDOKU_LEVELS[k] + ' ' + L('ipucu rakam', 'given digits') }; }), sudoku);
+    var p = C.sdNew(C.SUDOKU_LEVELS[level]), g = p.puzzle.slice(), given = p.puzzle.map(Boolean), sel = given.indexOf(false), secs = 0, hints = 0, done = false;
+    var stage = frame('sudoku', hud([[L('Süre', 'Time'), 'sd-time', '0:00'], [t('g.level'), 'sd-lv', t('g.level.' + level)], [L('İpucu', 'Hints'), 'sd-hints', 0]]) +
+      '<div class="sd-board" id="sd-board" role="grid" tabindex="0"></div>' +
+      '<div class="sd-pad" id="sd-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="mini" type="button" data-n="' + n + '">' + n + '</button>'; }).join('') +
+      '<button class="mini" type="button" data-n="0" aria-label="' + esc(L('Sil', 'Erase')) + '">⌫</button></div>' +
+      '<div class="trow"><button class="tbtn ghost" type="button" id="sd-hint">' + esc(L('Bu kareyi göster', 'Reveal this square')) + '</button></div>' +
+      '<p class="dim gm-help">' + esc(L('Her satır, sütun ve 3×3 kutuda 1 ile 9 arası her rakam bir kez olmalı. Bir kare seç, rakama dokun. Çakışan rakamlar kırmızı görünür. Klavyede oklar ve rakam tuşları da çalışır.', 'Every row, column and 3×3 box needs each digit from 1 to 9 once. Pick a square, then a digit. Clashing digits turn red. Arrow and number keys work too.')) + '</p>');
+    var board = stage.querySelector('#sd-board');
+    var timer = setInterval(function () { secs++; stage.querySelector('#sd-time').textContent = clock(secs); }, 1000);
+    var draw = function () {
+      var bad = C.sdConflicts(g), sv = g[sel], sr = Math.floor(sel / 9), sc = sel % 9;
+      board.innerHTML = g.map(function (v, i) {
+        var r = Math.floor(i / 9), c = i % 9, same = sel >= 0 && (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3)));
+        var cls = 'sd-c' + (given[i] ? ' verili' : '') + (i === sel ? ' secili' : same ? ' hat' : '') + (v && v === sv && i !== sel ? ' ayni' : '') + (bad.indexOf(i) >= 0 && !given[i] ? ' hata' : '') +
+          (c % 3 === 2 && c < 8 ? ' sag' : '') + (r % 3 === 2 && r < 8 ? ' alt' : '');
+        return '<button type="button" class="' + cls + '" data-i="' + i + '" tabindex="-1" aria-label="' + (r + 1) + ',' + (c + 1) + (v ? ': ' + v : '') + '">' + (v || '') + '</button>';
+      }).join('');
+    };
+    var check = function () {
+      if (g.every(function (v, i) { return v === p.solution[i]; })) {
+        done = true; clearInterval(timer); draw();
+        board.classList.add('tamam');
+        var base = { easy: 600, normal: 1200, hard: 2000 }[level];
+        endScreen(stage, 'sudoku', Math.max(50, base - secs - hints * 120), true, L('Bulmacayı çözdün!', 'Puzzle solved!'));
+      }
+    };
+    var put = function (n) { if (done || sel < 0 || given[sel]) return; g[sel] = n; draw(); check(); };
+    board.addEventListener('click', function (e) { var c = e.target.closest('[data-i]'); if (c) { sel = +c.getAttribute('data-i'); draw(); } });
+    stage.querySelector('#sd-pad').addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b) put(+b.getAttribute('data-n')); });
+    stage.querySelector('#sd-hint').addEventListener('click', function () {
+      if (done || sel < 0 || given[sel]) return;
+      g[sel] = p.solution[sel]; given[sel] = true; hints++; stage.querySelector('#sd-hints').textContent = hints; draw(); check();
+    });
+    draw();
+    board.focus({ preventScroll: true });
+    return {
+      stop: function () { clearInterval(timer); },
+      key: function (e) {
+        if (inField(e) || done) return;
+        var d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (d) { e.preventDefault(); var n = sel + d; if (n >= 0 && n < 81 && !(d === 1 && n % 9 === 0) && !(d === -1 && sel % 9 === 0)) { sel = n; draw(); } return; }
+        if (/^[1-9]$/.test(e.key)) { e.preventDefault(); put(+e.key); }
+        else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { e.preventDefault(); put(0); }
+      }
+    };
+  }
+
+  /* ---------- Kelime Avı ---------- */
+  function kelime() {
+    var answer = C.kwPick(), rows = [], curW = [], done = false, keyState = {};
+    var KB = [['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'], ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'], ['ENTER', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'DEL']];
+    var stage = frame('kelime', '<div class="kw-grid" id="kw-grid" aria-live="polite"></div><p class="kw-msg" id="kw-msg" aria-live="assertive"></p>' +
+      '<div class="kw-kb" id="kw-kb">' + KB.map(function (row) {
+        return '<div class="kw-row">' + row.map(function (k) {
+          var lbl = k === 'ENTER' ? L('Gir', 'Enter') : k === 'DEL' ? '⌫' : k;
+          return '<button type="button" class="kw-k' + (k.length > 1 ? ' genis' : '') + '" data-k="' + k + '"' + (k === 'DEL' ? ' aria-label="' + esc(L('Sil', 'Delete')) + '"' : '') + '>' + esc(lbl) + '</button>';
+        }).join('') + '</div>';
+      }).join('') + '</div>' +
+      '<p class="dim gm-help">' + esc(L('5 harfli Türkçe kelimeyi 6 denemede bul. Turkuaz: harf doğru yerde. Sarı: harf kelimede var, başka yerde. Gri: harf kelimede yok.', 'Find the 5-letter Turkish word in 6 tries. Teal: right letter, right place. Amber: the word has it elsewhere. Grey: not in the word.')) + '</p>');
+    var grid = stage.querySelector('#kw-grid'), msg = stage.querySelector('#kw-msg');
+    var draw = function (reveal) {
+      var html = '';
+      for (var r = 0; r < 6; r++) {
+        var w = r < rows.length ? rows[r].w : r === rows.length ? curW : [], sc = r < rows.length ? rows[r].s : null;
+        html += '<div class="kw-line' + (r === rows.length && !done ? ' aktif' : '') + (reveal === r ? ' cevir' : '') + '">';
+        for (var c = 0; c < 5; c++) html += '<span class="kw-cell' + (sc ? ' ' + sc[c] : w[c] ? ' dolu' : '') + '" style="--d:' + c * 90 + 'ms">' + esc(w[c] || '') + '</span>';
+        html += '</div>';
+      }
+      grid.innerHTML = html;
+      stage.querySelectorAll('.kw-k').forEach(function (b) { var s = keyState[b.getAttribute('data-k')]; b.className = 'kw-k' + (b.getAttribute('data-k').length > 1 ? ' genis' : '') + (s ? ' ' + s : ''); });
+    };
+    var shake = function (text) {
+      msg.textContent = text;
+      var line = grid.querySelector('.kw-line.aktif'); if (line) { line.classList.remove('salla'); void line.offsetWidth; line.classList.add('salla'); }
+    };
+    var rank = { no: 1, near: 2, ok: 3 };
+    var press = function (k) {
+      if (done) return;
+      msg.textContent = '';
+      if (k === 'DEL') { curW.pop(); draw(); return; }
+      if (k === 'ENTER') {
+        if (curW.length < 5) { shake(L('Kelime 5 harf olmalı.', 'The word needs 5 letters.')); return; }
+        var w = curW.join(''), s = C.kwScore(w, answer);
+        rows.push({ w: curW.slice(), s: s });
+        curW.forEach(function (ch, i) { if (!keyState[ch] || rank[s[i]] > rank[keyState[ch]]) keyState[ch] = s[i]; });
+        curW = [];
+        var win = s.every(function (x) { return x === 'ok'; });
+        if (win || rows.length === 6) done = true;
+        draw(rows.length - 1);
+        if (done) setTimeout(function () {
+          endScreen(stage, 'kelime', win ? (7 - rows.length) * 20 : 0, win, win ? L('Buldun! Kelime: ', 'Got it! The word: ') + answer : L('Haklar bitti. Kelime: ', 'Out of tries. The word: ') + answer);
+        }, 650);
+        return;
+      }
+      if (curW.length < 5) { curW.push(k); draw(); }
+    };
+    stage.querySelector('#kw-kb').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) press(b.getAttribute('data-k')); });
+    draw();
+    return {
+      key: function (e) {
+        if (inField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Enter') { e.preventDefault(); press('ENTER'); return; }
+        if (e.key === 'Backspace') { e.preventDefault(); press('DEL'); return; }
+        if (e.key.length === 1) {
+          var u = C.TR_UP(e.key);
+          if (/^[A-ZÇĞİÖŞÜ]$/.test(u) && 'QWX'.indexOf(u) < 0) { e.preventDefault(); press(u); }
+        }
+      }
+    };
+  }
+
+  /* ---------- Blok Düşür ---------- */
+  function blok() {
+    var W = 11, H = 18, s = C.bkNew(W, H), timer = 0, paused = false, started = false;
+    var stage = frame('blok', hud([[t('g.score'), 'bk-score', 0], [L('Satır', 'Lines'), 'bk-lines', 0], [t('g.level'), 'bk-level', 1]]) +
+      '<div class="bk-wrap"><div class="bk-board" id="bk-board" tabindex="0" role="img" aria-label="' + esc(t('g.blok.name')) + '" style="--w:' + W + '"></div>' +
+      '<div class="bk-side"><p class="dim">' + esc(L('Sıradaki', 'Next')) + '</p><div class="bk-next" id="bk-next"></div><p class="dim" id="bk-msg">' + esc(L('Başlamak için bir tuşa bas.', 'Press any control to start.')) + '</p></div></div>' +
+      '<div class="bk-pad"><button class="mini" type="button" data-b="L" aria-label="' + esc(L('Sola', 'Left')) + '">◀</button><button class="mini" type="button" data-b="R" aria-label="' + esc(L('Sağa', 'Right')) + '">▶</button>' +
+      '<button class="mini" type="button" data-b="T" aria-label="' + esc(L('Döndür', 'Rotate')) + '">⟳</button><button class="mini" type="button" data-b="D" aria-label="' + esc(L('Aşağı', 'Down')) + '">▼</button><button class="mini" type="button" data-b="X" aria-label="' + esc(L('Bırak', 'Drop')) + '">⤓</button></div>' +
+      '<p class="dim gm-help">' + esc(L('Sol ve sağ ok yana kaydırır, yukarı ok döndürür, aşağı ok hızlandırır, Boşluk bırakır, P duraklatır. Dolu satırlar silinir; aynı anda ne kadar çok satır, o kadar çok puan.', 'Left and right move, up rotates, down speeds up, Space drops, P pauses. Full rows clear; more rows at once score more.')) + '</p>');
+    var board = stage.querySelector('#bk-board'), nextEl = stage.querySelector('#bk-next');
+    var draw = function () {
+      var cells = s.grid.slice(), ghost = C.bkGhost(s);
+      ghost.cells.forEach(function (c) { var y = ghost.y + c[1], x = ghost.x + c[0]; if (y >= 0 && !cells[y * W + x]) cells[y * W + x] = 'gh'; });
+      s.cur.cells.forEach(function (c) { var y = s.cur.y + c[1], x = s.cur.x + c[0]; if (y >= 0) cells[y * W + x] = s.cur.kind + ' akt'; });
+      board.innerHTML = cells.map(function (k) { return '<i' + (k ? ' class="p-' + k + '"' : '') + '></i>'; }).join('');
+      var nc = C.BLOCKS[s.next], nh = '';
+      for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) nh += '<i' + (nc.some(function (c) { return c[0] === x && c[1] === y; }) ? ' class="p-' + s.next + '"' : '') + '></i>';
+      nextEl.innerHTML = nh;
+      stage.querySelector('#bk-score').textContent = s.score;
+      stage.querySelector('#bk-lines').textContent = s.lines;
+      stage.querySelector('#bk-level').textContent = s.level;
+    };
+    var after = function () {
+      if (s.cleared) { board.classList.remove('sil'); void board.offsetWidth; board.classList.add('sil'); }
+      draw();
+      if (s.over) { clearTimeout(timer); timer = 0; endScreen(stage, 'blok', s.score, false, L('Bloklar tepeye ulaştı.', 'The blocks reached the top.')); }
+    };
+    var loop = function () { if (paused || s.over) return; C.bkStep(s); after(); if (!s.over) timer = setTimeout(loop, C.bkSpeed(s.level)); };
+    var begin = function () { if (!started) { started = true; stage.querySelector('#bk-msg').textContent = ''; timer = setTimeout(loop, C.bkSpeed(1)); } };
     var pause = function () {
       if (!started || s.over) return;
-      paused = !paused;
-      if (paused) { clearInterval(timer); timer = 0; stage.querySelector('#sn-msg').textContent = t('g.paused'); board.classList.add('durdu'); }
-      else { stage.querySelector('#sn-msg').textContent = ''; board.classList.remove('durdu'); timer = setInterval(tick, tick.speed); }
+      paused = !paused; board.classList.toggle('durdu', paused);
+      stage.querySelector('#bk-msg').textContent = paused ? L('Duraklatıldı. Devam için P.', 'Paused. P to resume.') : '';
+      if (!paused) timer = setTimeout(loop, C.bkSpeed(s.level)); else clearTimeout(timer);
+    };
+    var act = function (a) {
+      if (s.over || paused) return;
+      begin();
+      if (a === 'L') C.bkTry(s, -1, 0); else if (a === 'R') C.bkTry(s, 1, 0); else if (a === 'T') C.bkTry(s, 0, 0, true);
+      else if (a === 'D') { if (C.bkTry(s, 0, 1)) s.score += 1; else C.bkStep(s); }
+      else if (a === 'X') C.bkDrop(s);
+      after();
+    };
+    stage.querySelector('.bk-pad').addEventListener('click', function (e) { var b = e.target.closest('[data-b]'); if (b) act(b.getAttribute('data-b')); });
+    swipe(board, function (d) { act({ L: 'L', R: 'R', U: 'T', D: 'X' }[d]); });
+    board.addEventListener('click', function () { act('T'); });
+    draw();
+    board.focus({ preventScroll: true });
+    return {
+      stop: function () { clearTimeout(timer); timer = 0; s.over = true; },
+      key: function (e) {
+        if (inField(e)) return;
+        if (e.key === 'p' || e.key === 'P') { e.preventDefault(); pause(); return; }
+        var a = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'T', ArrowDown: 'D', ' ': 'X', a: 'L', d: 'R', w: 'T', s: 'D' }[e.key];
+        if (a) { e.preventDefault(); act(a); }
+      }
+    };
+  }
+
+  /* ---------- Yılan ---------- */
+  function yilan() {
+    var W = 18, H = 14, s = C.snakeNew(W, H), want = null, timer = 0, started = false, paused = false;
+    var stage = frame('yilan', hud([[t('g.score'), 'sn-score', 0], [t('g.level'), 'sn-level', 1], [t('games.best'), 'sn-best', best('yilan')]]) +
+      '<div class="sn-board" id="sn-board" tabindex="0" role="img" aria-label="' + esc(t('g.yilan.name')) + '" style="--w:' + W + '"></div><p class="dim" id="sn-msg">' + esc(L('Başlamak için bir yön seç.', 'Pick a direction to start.')) + '</p>' +
+      '<div class="sn-pad"><button class="mini" type="button" data-d="U" aria-label="' + esc(L('Yukarı', 'Up')) + '">▲</button><button class="mini" type="button" data-d="L" aria-label="' + esc(L('Sol', 'Left')) + '">◀</button>' +
+      '<button class="mini" type="button" data-d="D" aria-label="' + esc(L('Aşağı', 'Down')) + '">▼</button><button class="mini" type="button" data-d="R" aria-label="' + esc(L('Sağ', 'Right')) + '">▶</button></div>' +
+      '<p class="dim gm-help">' + esc(L('Ok tuşları, WASD, kaydırma ya da düğmeler. Beyaz yem 1, altın yem 3 puan. Her 5 puanda hız artar. Boşluk ya da P ile duraklat.', 'Arrow keys, WASD, swipe or the buttons. White food is 1 point, gold is 3. Speed rises every 5 points. Space or P pauses.')) + '</p>');
+    var board = stage.querySelector('#sn-board');
+    var draw = function () {
+      var grid = new Array(W * H).fill('');
+      if (s.food) grid[s.food.y * W + s.food.x] = 'f';
+      if (s.bonus) grid[s.bonus.y * W + s.bonus.x] = 'b';
+      s.snake.forEach(function (p, i) { if (p.y >= 0 && p.y < H && p.x >= 0 && p.x < W) grid[p.y * W + p.x] = i === 0 ? 'h' : 'o'; });
+      board.innerHTML = grid.map(function (c) { return '<i' + (c ? ' class="' + c + '"' : '') + '></i>'; }).join('');
+      stage.querySelector('#sn-score').textContent = s.score;
+      stage.querySelector('#sn-level').textContent = C.snakeLevel(s.score);
+    };
+    var tick = function () {
+      s = C.snakeStep(s, want); want = null; draw();
+      if (s.over) { clearInterval(timer); timer = 0; endScreen(stage, 'yilan', s.score, false, L('Yılan çarptı!', 'The snake crashed!')); return; }
+      var speed = Math.max(75, 150 - s.score * 3);
+      if (speed !== tick.speed) { tick.speed = speed; clearInterval(timer); timer = setInterval(tick, speed); }
+    };
+    var pause = function () {
+      if (!started || s.over) return;
+      paused = !paused; board.classList.toggle('durdu', paused);
+      stage.querySelector('#sn-msg').textContent = paused ? L('Duraklatıldı. Devam için Boşluk ya da P.', 'Paused. Space or P to resume.') : '';
+      if (paused) { clearInterval(timer); timer = 0; } else timer = setInterval(tick, tick.speed);
     };
     var go = function (d) {
       if (s.over || paused) return;
       want = d;
-      if (!started) { started = true; stage.querySelector('#sn-msg').textContent = ''; tick.speed = 140; timer = setInterval(tick, 140); }
+      if (!started) { started = true; stage.querySelector('#sn-msg').textContent = ''; tick.speed = 150; timer = setInterval(tick, 150); }
     };
-    var KEYS = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R', W: 'U', S: 'D', A: 'L', D: 'R' };
     stage.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) go(b.getAttribute('data-d')); });
-    var sx = 0, sy = 0;
-    board.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
-    board.addEventListener('pointerup', function (e) {
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-      go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
-    });
+    swipe(board, go);
     draw();
-    board.focus();
+    board.focus({ preventScroll: true });
     return {
       stop: function () { clearInterval(timer); timer = 0; },
-      key: function (e) { if ((e.key === ' ' || e.key === 'p' || e.key === 'P') && !e.target.closest('input,textarea')) { e.preventDefault(); pause(); return; } var d = KEYS[e.key]; if (d && !e.target.closest('input,textarea')) { e.preventDefault(); go(d); } }
+      key: function (e) { if (inField(e)) return; if (e.key === ' ' || e.key === 'p' || e.key === 'P') { e.preventDefault(); pause(); return; } var d = ARROWS[e.key]; if (d) { e.preventDefault(); go(d); } }
     };
   }
 
-  /* ---------- Güvenlik Duvarı: zararlı paketlere dokun, temizleri geçir ---------- */
-  function firewall() {
-    var LANES = 4, DURATION = 45, lives = 3, score = 0, streak = 0, nextPatch = 200, threats = [], raf = 0, last = 0, elapsed = 0, spawnIn = 0.4, over = false;
-    var stage = frame('fw', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="fw-score">0</b></span><span class="gm-chip">' + esc(t('g.fw.time')) + ': <b id="fw-time">' + DURATION + '</b></span>' +
-      '<span class="gm-chip">' + esc(t('g.fw.lives')) + ': <b id="fw-lives" class="gm-dots"></b></span><span class="gm-chip combo" id="fw-combo">x1</span></div>' +
-      '<div class="fw-legend"><span class="fw-k bad">' + esc(t('g.fw.bad')) + '</span><span class="fw-k good">' + esc(t('g.fw.good')) + '</span></div>' +
-      '<div class="fw-field" id="fw-field"><div class="fw-wall" aria-hidden="true"></div>' + Array.from({ length: LANES }, function () { return '<div class="fw-lane"></div>'; }).join('') + '</div>' +
-      '<p class="fw-msg" id="fw-msg" aria-live="polite"></p><p class="dim gm-help">' + esc(t('g.fw.help')) + '</p>');
-    var field = stage.querySelector('#fw-field'), lanes = field.querySelectorAll('.fw-lane'), msg = stage.querySelector('#fw-msg');
-    var flash = function (k, cls) { msg.textContent = t(k); msg.className = 'fw-msg ' + cls; };
-    var hud = function () {
-      stage.querySelector('#fw-score').textContent = score;
-      stage.querySelector('#fw-time').textContent = Math.max(0, Math.ceil(DURATION - elapsed));
-      var cb = stage.querySelector('#fw-combo'), cv = GamesCore.fwCombo(streak); cb.textContent = 'x' + cv; cb.classList.toggle('on', cv > 1);
-      var l = stage.querySelector('#fw-lives'); l.innerHTML = ''; for (var i = 0; i < 3; i++) { var d = document.createElement('i'); d.className = 'gm-dot' + (i < lives ? ' on' : '') + (lives <= 1 ? ' low' : ''); l.appendChild(d); }
+  /* ---------- XOX ---------- */
+  function xox(level) {
+    if (!level) return levels('xox', [{ k: 'easy', info: L('Bilgisayar arada hata yapar.', 'The computer slips up now and then.') }, { k: 'hard', info: L('Bilgisayar hiç hata yapmaz. Berabere bile başarı.', 'The computer never slips. A draw is a win.') }], xox);
+    var hard = level === 'hard', b = new Array(9).fill(''), you = 0, cpu = 0, draws = 0, youStart = true, busy = false, over = false;
+    var stage = frame('xox', hud([[L('Sen (X)', 'You (X)'), 'xo-you', 0], [L('Bilgisayar (O)', 'Computer (O)'), 'xo-cpu', 0], [L('Berabere', 'Draws'), 'xo-draw', 0]]) +
+      '<div class="xo-board" id="xo-board" role="grid"></div><p class="xo-msg" id="xo-msg" aria-live="polite"></p>' +
+      '<div class="trow"><button class="tbtn" type="button" id="xo-new" hidden>' + esc(L('Yeni tur', 'New round')) + '</button></div>' +
+      '<p class="dim gm-help">' + esc(L('Üç işaretini yan yana, alt alta ya da çapraz diz. Turlarda ilk hamle sırayla değişir. Klavyede 1 ile 9 arası tuşlar kareleri seçer.', 'Line up three marks across, down or diagonally. The first move alternates between rounds. Keys 1 to 9 pick squares.')) + '</p>');
+    var boardEl = stage.querySelector('#xo-board'), msg = stage.querySelector('#xo-msg'), nb = stage.querySelector('#xo-new');
+    var draw = function (line) {
+      boardEl.innerHTML = b.map(function (v, i) {
+        return '<button type="button" class="xo-c' + (v ? ' ' + v.toLowerCase() : '') + (line && line.indexOf(i) >= 0 ? ' kazandi' : '') + '" data-i="' + i + '"' + (v || over ? ' disabled' : '') + ' aria-label="' + (i + 1) + (v ? ': ' + v : '') + '">' + (v ? '<span>' + v + '</span>' : '') + '</button>';
+      }).join('');
     };
-    var shake = function () { field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); };
-    var remove = function (th, cls) {
-      threats = threats.filter(function (x) { return x !== th; });
-      th.el.disabled = true; th.el.classList.add(cls);
-      setTimeout(function () { th.el.remove(); }, 320);
+    var end = function () {
+      var w = C.xoWinner(b); if (!w) return false;
+      over = true;
+      if (w.who === 'X') { you++; msg.textContent = L('Kazandın!', 'You win!'); if (hard) best('xox', Math.max(best('xox'), you)); }
+      else if (w.who === 'O') { cpu++; msg.textContent = L('Bilgisayar kazandı.', 'The computer wins.'); }
+      else { draws++; msg.textContent = L('Berabere.', 'Draw.'); }
+      stage.querySelector('#xo-you').textContent = you; stage.querySelector('#xo-cpu').textContent = cpu; stage.querySelector('#xo-draw').textContent = draws;
+      draw(w.line); nb.hidden = false; nb.focus({ preventScroll: true });
+      return true;
     };
-    var tap = function (th) {
-      if (over || threats.indexOf(th) < 0) return;
-      if (GamesCore.fwTap(th) === 'block') {
-        streak += 1; score += GamesCore.fwScore(true, GamesCore.fwCombo(streak)); remove(th, 'hit'); flash('g.fw.blocked', 'ok');
-        if (score >= nextPatch) { nextPatch += 200; if (lives < 3) { lives += 1; field.classList.remove('yama'); void field.offsetWidth; field.classList.add('yama'); flash('g.fw.patched', 'ok'); } }
-      } else { lives -= 1; streak = 0; remove(th, 'fp'); shake(); flash('g.fw.fp', 'err'); }
-      hud();
-      if (lives <= 0) end('g.fw.down');
+    var cpuMove = function () {
+      busy = true; msg.textContent = L('Bilgisayar düşünüyor…', 'The computer is thinking…');
+      setTimeout(function () { if (!active || over) return; b[C.xoMove(b, 'O', hard)] = 'O'; busy = false; msg.textContent = L('Sıra sende.', 'Your turn.'); draw(); end(); }, 380);
     };
-    var end = function (k) {
-      if (over) return; over = true; cancelAnimationFrame(raf);
-      threats.forEach(function (th) { th.el.remove(); }); threats = [];
-      endScreen(stage, 'fw', score, k);
+    var play = function (i) { if (busy || over || b[i]) return; b[i] = 'X'; draw(); if (!end()) cpuMove(); };
+    var round = function () {
+      b = new Array(9).fill(''); over = false; busy = false; nb.hidden = true; draw();
+      if (youStart) msg.textContent = L('Sıra sende.', 'Your turn.'); else cpuMove();
+      youStart = !youStart;
     };
-    var loop = function (now) {
-      if (over) return;
-      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; elapsed += dt;
-      spawnIn -= dt;
-      if (spawnIn <= 0) {
-        var th = GamesCore.fwSpawn(threats, LANES);
-        th.v = 9 + elapsed * 0.25;
-        th.el = document.createElement('button'); th.el.type = 'button'; th.el.className = 'fw-t ' + (th.bad ? 'bad' : 'good'); th.el.textContent = th.word;
-        th.el.addEventListener('pointerdown', (function (x) { return function (e) { e.preventDefault(); tap(x); }; })(th));
-        th.el.addEventListener('keydown', (function (x) { return function (e) { if (e.key === 'Enter') { e.preventDefault(); tap(x); } }; })(th));
-        lanes[th.lane].appendChild(th.el);
-        threats.push(th);
-        spawnIn = Math.max(0.6, 1.4 - elapsed * 0.018);
-      }
-      threats.slice().forEach(function (th) {
-        th.x -= th.v * dt; th.el.style.left = th.x + '%';
-        if (th.x <= 0) {
-          if (GamesCore.fwReach(th) === 'breach') { lives -= 1; streak = 0; remove(th, 'breach'); shake(); flash('g.fw.breach', 'err'); }
-          else { score += 2; remove(th, 'pass'); }
-        }
-      });
-      hud();
-      if (lives <= 0) return end('g.fw.down');
-      if (elapsed >= DURATION) return end('g.fw.over');
-      raf = requestAnimationFrame(loop);
-    };
-    hud();
-    raf = requestAnimationFrame(loop);
-    return { stop: function () { cancelAnimationFrame(raf); over = true; } };
+    boardEl.addEventListener('click', function (e) { var c = e.target.closest('[data-i]'); if (c) play(+c.getAttribute('data-i')); });
+    nb.addEventListener('click', round);
+    round();
+    return { stop: function () { over = true; }, key: function (e) { if (!inField(e) && /^[1-9]$/.test(e.key)) { e.preventDefault(); play(+e.key - 1); } } };
   }
 
-  /* ---------- Saldırı ve Savunma: hafıza eşleştirme ---------- */
-  var PAIRS = {
-    tr: [['Oltalama', 'Farkındalık eğitimi'], ['DDoS', 'Trafik sınırlama'], ['SQL enjeksiyonu', 'Parametreli sorgu'], ['Kaba kuvvet', 'İki adımlı doğrulama'], ['Fidye yazılımı', 'Çevrimdışı yedek'], ['XSS', 'Çıktıyı kodlama'], ['Ortadaki adam', 'TLS şifreleme'], ['Keylogger', 'Antivirüs ve EDR']],
-    en: [['Phishing', 'Awareness training'], ['DDoS', 'Rate limiting'], ['SQL injection', 'Parameterized query'], ['Brute force', 'Two-factor auth'], ['Ransomware', 'Offline backup'], ['XSS', 'Output encoding'], ['Man in the middle', 'TLS encryption'], ['Keylogger', 'Antivirus and EDR']]
-  };
-  function match() {
-    var pairs = PAIRS[isEn() ? 'en' : 'tr'].slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6);
-    var cards = [];
-    pairs.forEach(function (p, i) { cards.push({ k: i, txt: p[0], side: 'atk' }); cards.push({ k: i, txt: p[1], side: 'def' }); });
-    cards.sort(function () { return Math.random() - 0.5; });
-    var open = [], found = 0, moves = 0, t0 = Date.now(), lock = false, timer = 0;
-    var stage = frame('match', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.match.moves')) + ': <b id="mt-moves">0</b></span><span class="gm-chip">' + esc(t('g.fw.time')) + ': <b id="mt-time">0</b></span><span class="gm-chip"><b id="mt-found">0</b>/' + pairs.length + '</span></div>' +
-      '<div class="mt-grid" id="mt-grid">' + cards.map(function (c, i) { return '<button class="mt-card" type="button" data-i="' + i + '" aria-label="' + esc(t('g.match.card')) + ' ' + (i + 1) + '"><span class="mt-back" aria-hidden="true">?</span><span class="mt-face ' + c.side + '">' + esc(c.txt) + '</span></button>'; }).join('') + '</div>' +
-      '<p class="dim gm-help">' + esc(t('g.match.help')) + '</p>');
-    var grid = stage.querySelector('#mt-grid');
-    timer = setInterval(function () { stage.querySelector('#mt-time').textContent = Math.floor((Date.now() - t0) / 1000); }, 500);
+  /* ---------- Hafıza Kartları ---------- */
+  function hafiza(level) {
+    if (!level) return levels('hafiza', [{ k: 'easy', info: L('6 çift, 12 kart', '6 pairs, 12 cards') }, { k: 'normal', info: L('8 çift, 16 kart', '8 pairs, 16 cards') }, { k: 'hard', info: L('10 çift, 20 kart', '10 pairs, 20 cards') }], hafiza);
+    var pairs = { easy: 6, normal: 8, hard: 10 }[level], deck = C.mmDeck(pairs), open = [], moves = 0, secs = 0, found = 0, timer = 0, lock = false;
+    var stage = frame('hafiza', hud([[L('Hamle', 'Moves'), 'mm-moves', 0], [L('Süre', 'Time'), 'mm-time', '0:00'], [L('Çift', 'Pairs'), 'mm-found', '0/' + pairs]]) +
+      '<div class="mm-grid c' + pairs + '" id="mm-grid">' + deck.map(function (c, i) {
+        return '<button class="mm-card" type="button" data-i="' + i + '" aria-label="' + esc(L('Kart', 'Card')) + ' ' + (i + 1) + '"><span class="mm-in"><span class="mm-back" aria-hidden="true"></span><span class="mm-face">' + c.face + '</span></span></button>';
+      }).join('') + '</div><p class="dim gm-help">' + esc(L('İki kart aç. Aynı resimler açık kalır. Az hamle ve kısa süre daha çok puan getirir.', 'Flip two cards. Matching pictures stay open. Fewer moves and less time score more.')) + '</p>');
+    var grid = stage.querySelector('#mm-grid');
     grid.addEventListener('click', function (e) {
-      var b = e.target.closest('.mt-card'); if (!b || lock || b.classList.contains('up')) return;
-      b.classList.add('up'); b.setAttribute('aria-label', cards[+b.getAttribute('data-i')].txt); open.push(b);
+      var el = e.target.closest('[data-i]'); if (!el || lock) return;
+      var c = deck[+el.getAttribute('data-i')]; if (c.open || c.done) return;
+      if (!timer) timer = setInterval(function () { secs++; stage.querySelector('#mm-time').textContent = clock(secs); }, 1000);
+      c.open = true; el.classList.add('acik'); el.setAttribute('aria-label', c.face); open.push({ c: c, el: el });
       if (open.length < 2) return;
-      moves += 1; stage.querySelector('#mt-moves').textContent = moves;
-      var A = cards[+open[0].getAttribute('data-i')], B = cards[+open[1].getAttribute('data-i')];
-      if (A.k === B.k && A.side !== B.side) {
-        open.forEach(function (x) { x.classList.add('ok'); x.disabled = true; }); open = []; found += 1;
-        stage.querySelector('#mt-found').textContent = found;
-        if (found === pairs.length) {
-          clearInterval(timer);
-          var secs = Math.floor((Date.now() - t0) / 1000), score = Math.max(10, 300 - (moves - pairs.length) * 15 - secs * 2);
-          endScreen(stage, 'match', score, 'g.match.win');
-        }
+      moves++; stage.querySelector('#mm-moves').textContent = moves;
+      var a = open[0], b2 = open[1]; open = [];
+      if (a.c.face === b2.c.face) {
+        a.c.done = b2.c.done = true; a.el.classList.add('tamam'); b2.el.classList.add('tamam'); a.el.disabled = b2.el.disabled = true;
+        found++; stage.querySelector('#mm-found').textContent = found + '/' + pairs;
+        if (found === pairs) { clearInterval(timer); timer = 0; endScreen(stage, 'hafiza', C.mmScore(pairs, moves, secs), true, L('Hepsini buldun!', 'All pairs found!')); }
       } else {
-        lock = true; open.forEach(function (x) { x.classList.add('no'); });
-        setTimeout(function () { open.forEach(function (x) { x.classList.remove('up', 'no'); x.setAttribute('aria-label', t('g.match.card')); }); open = []; lock = false; }, 800);
+        lock = true;
+        setTimeout(function () { a.c.open = b2.c.open = false; a.el.classList.remove('acik'); b2.el.classList.remove('acik'); lock = false; }, 800);
       }
     });
     return { stop: function () { clearInterval(timer); } };
   }
 
-  /* ---------- Şifre Gücü ---------- */
-  var PWS = [
-    { p: '123456', l: 0, tr: 'Dünyada en çok kullanılan şifre, saniyeler içinde kırılır.', en: 'The most used password in the world, cracked in seconds.' },
-    { p: 'galatasaray1905', l: 0, tr: 'Takım adı ve kuruluş yılı sözlük saldırısında ilk denenenlerdendir.', en: 'A team name plus its founding year is among the first guesses.' },
-    { p: 'P@ssw0rd', l: 0, tr: 'Harfi sembolle değiştirmek bilinen bir hiledir ve 8 karakter kısa.', en: 'Swapping letters for symbols is a known trick, and 8 characters is short.' },
-    { p: 'Ankara1923', l: 1, tr: 'İki karakter türü var ama şehir ve yıl tahmin edilebilir.', en: 'Two kinds of characters, but a city and a year are guessable.' },
-    { p: 'Mavi.Deniz-Kitap-Saat', l: 2, tr: 'Dört rastgele kelimeden oluşan uzun parola hem güçlü hem akılda kalır.', en: 'Four random words make a long passphrase that is strong and easy to remember.' },
-    { p: 'G7#kq!m2Vz9w', l: 2, tr: '12 karakter, dört türün hepsi ve rastgele: şifre yöneticisi tarzı.', en: '12 random characters using all four kinds: password manager style.' },
-    { p: 'Kedi2024', l: 0, tr: 'Kısa ve evcil hayvan adı ile yıl: kolay tahmin edilir.', en: 'Short, a pet name and a year: easy to guess.' },
-    { p: 'kahve.sabah.71', l: 1, tr: 'Fena değil ama kısa ve tek tür harf ağırlıklı; birkaç kelime daha ekle.', en: 'Not bad, but short; add a few more words.' },
-    { p: 'qwerty123', l: 0, tr: 'Klavye sırası ve ardışık sayılar zayıflığın tanımıdır.', en: 'Keyboard order and sequential numbers are the definition of weak.' },
-    { p: 'Gunes-Bulut-Yagmur-Kar-9', l: 2, tr: 'Uzunluk en önemli etkendir: 24 karakterlik parola çok güçlüdür.', en: 'Length matters most: a 24-character passphrase is very strong.' },
-    { p: 'Istanbul34!', l: 1, tr: 'Üç tür karakter var ama şehir ve plaka kodu tahmin edilebilir.', en: 'Three kinds of characters, but a city and its plate code are guessable.' },
-    { p: 'aaaaaaaa', l: 0, tr: 'Tek karakterin tekrarı anında kırılır.', en: 'A single repeated character falls instantly.' }
+  /* ---------- Oltalama Kartları: bilgi kartları, test değil ---------- */
+  var CATS = { mail: ['E-posta', 'Email'], sms: ['SMS', 'Text'], social: ['Sosyal medya', 'Social media'], phone: ['Telefon', 'Phone call'], web: ['Web sitesi', 'Website'] };
+  var CARDS = [
+    { c: 'mail', t: ['Benzer alan adı', 'Look-alike domain'], ex: ['Kimden: guvenlik@kuzeybank-destek.com', 'From: security@northbank-support.com'],
+      why: ['Kurumlar kendi alan adlarından yazar. Markanın adı adreste geçse bile asıl sahibi @ işaretinden sonraki son kısımdır.', 'Companies write from their own domain. Even if the brand name appears, the real owner is the last part after the @ sign.'],
+      chk: ['Adresi tam oku ve kurumun sitesinde yazan adresle karşılaştır. Emin değilsen kurumu bildiğin yoldan ara.', 'Read the whole address and compare it with the one on the company\'s site. If unsure, contact them the way you already know.'] },
+    { c: 'mail', t: ['Acele ve korku', 'Urgency and fear'], ex: ['Konu: Hesabınız 24 saat içinde kapatılacak!', 'Subject: Your account will be closed within 24 hours!'],
+      why: ['Saldırgan düşünmeden tıklamanı ister. Süre baskısı ve tehdit en sık kullanılan iki yöntemdir.', 'Attackers want you to click without thinking. Time pressure and threats are the two most common tricks.'],
+      chk: ['Bir dakika dur. Bağlantıya tıklamadan uygulamayı ya da siteyi kendin açıp hesabına oradan bak.', 'Pause for a minute. Without the link, open the app or site yourself and check your account there.'] },
+    { c: 'mail', t: ['Beklenmeyen ek', 'Unexpected attachment'], ex: ['Ek: Fatura_Aralik.pdf.exe', 'Attachment: Invoice_December.pdf.exe'],
+      why: ['Dosya adının sonundaki uzantı gerçek türünü gösterir. Belge gibi görünen bir program bilgisayarına zararlı yazılım kurabilir.', 'The last extension shows the real file type. A program dressed up as a document can install malware.'],
+      chk: ['Beklemediğin eki açma. Gönderene başka bir yoldan sor ve dosya uzantısının tamamına bak.', 'Don\'t open attachments you didn\'t expect. Ask the sender another way and read the full extension.'] },
+    { c: 'mail', t: ['Yönetici taklidi', 'Fake boss'], ex: ['Toplantıdayım, hemen 5 hediye kartı al, kodlarını bana yaz.', 'I\'m in a meeting, buy 5 gift cards now and send me the codes.'],
+      why: ['Tanıdık birinin adını kullanıp gizlilik ve acele ister. Hediye kartı kodları geri alınamaz.', 'It borrows a familiar name and asks for secrecy and speed. Gift card codes can\'t be taken back.'],
+      chk: ['Kişiyi bildiğin numarasından ara ya da yüz yüze sor. Para veya kod isteyen her mesajı ikinci bir yoldan doğrula.', 'Call the person on a number you know or ask face to face. Confirm any money or code request another way.'] },
+    { c: 'sms', t: ['Kargo ücreti tuzağı', 'Parcel fee trap'], ex: ['Kargonuz adres eksikliği nedeniyle bekliyor. 4,90 TL ödeyin: kargo-teslim.top/odeme', 'Your parcel is on hold for a missing address. Pay 0.99: parcel-deliver.top/pay'],
+      why: ['Küçük bir ücretle kart bilgini almaya çalışır. Garip uzantılı alan adları ve beklemediğin bir gönderi iki büyük işarettir.', 'A tiny fee is bait to get your card details. Odd domains and a parcel you weren\'t expecting are two big signs.'],
+      chk: ['Takip numarasını kargo firmasının resmi uygulamasında ya da sitesinde kendin sorgula.', 'Look up the tracking number yourself in the carrier\'s official app or site.'] },
+    { c: 'sms', t: ['Kod isteyen mesaj', 'Someone asks for your code'], ex: ['Yanlışlıkla sana bir kod gitti, bana söyler misin?', 'I sent a code to your number by mistake, can you tell me it?'],
+      why: ['Gelen doğrulama kodu hesabının anahtarıdır. Kodu söylediğin kişi hesabına girebilir.', 'A verification code is the key to your account. Whoever gets it can sign in as you.'],
+      chk: ['Kodu kimseye söyleme, kurum çalışanı olduğunu söyleyene bile. Mesajda kodun ne için olduğunu oku.', 'Never share a code, even with someone who says they work there. Read what the code is for.'] },
+    { c: 'sms', t: ['Kısaltılmış bağlantı', 'Shortened link'], ex: ['Puanların yanacak! Hemen kullan: kisa.link/x7Qa', 'Your points expire today! Use them: shrt.link/x7Qa'],
+      why: ['Kısa bağlantı gerçek adresi gizler. Tıklayana kadar nereye gittiğini göremezsin.', 'A short link hides the real address. You can\'t see where it goes until you tap it.'],
+      chk: ['Tıklamak yerine uygulamayı kendin aç. Kampanya gerçekse orada da görünür.', 'Open the app yourself instead. If the offer is real, it\'s there too.'] },
+    { c: 'social', t: ['Sahte çekiliş', 'Fake giveaway'], ex: ['Tebrikler, telefonu kazandın! Kargo için kart bilgini mesajla gönder.', 'Congrats, you won the phone! Send your card details for shipping.'],
+      why: ['Katılmadığın bir çekilişi kazanamazsın. Ödül için para ya da kart bilgisi istenmez.', 'You can\'t win a draw you never entered. Real prizes don\'t ask for money or card details.'],
+      chk: ['Hesabın mavi tik, takipçi ve yaşına bak. Markanın resmi sayfasında çekilişi ara.', 'Check the account\'s badge, followers and age. Look for the giveaway on the brand\'s official page.'] },
+    { c: 'social', t: ['Ele geçirilmiş arkadaş hesabı', 'Hijacked friend account'], ex: ['Acil bir durum var, 2.000 TL gönderebilir misin? Yarın geri veririm.', 'Something urgent came up, could you send me 100? I\'ll pay you back tomorrow.'],
+      why: ['Saldırgan tanıdığının hesabını kullanır, sen de güvenip hızlı davranırsın.', 'The attacker writes from your friend\'s account, so you trust it and act fast.'],
+      chk: ['Arkadaşını telefonla ara. Sadece ikinizin bildiği bir şeyi sor.', 'Call your friend. Ask something only the two of you know.'] },
+    { c: 'phone', t: ['Sahte yetkili araması', 'Fake official on the phone'], ex: ['Adınız bir soruşturmaya karıştı. Paranızı güvenli hesaba aktarmanız gerekiyor.', 'Your name came up in an investigation. You must move your money to a safe account.'],
+      why: ['Gerçek kurumlar telefonda para aktarmanı ya da kimseye söylememeni istemez.', 'Real authorities never ask you to move money by phone or to keep it secret.'],
+      chk: ['Telefonu kapat. Kurumu kendi bildiğin resmi numarasından sen ara.', 'Hang up. Call the institution yourself on its official number.'] },
+    { c: 'phone', t: ['Banka güvenlik araması', 'Bank security call'], ex: ['Kartınızdan şüpheli işlem var. Telefonunuza gelen kodu okur musunuz?', 'There\'s a suspicious charge on your card. Can you read me the code we just sent?'],
+      why: ['Banka seni arasa bile kod, şifre ya da kart numarası sormaz. Ekranda görünen numara da taklit edilebilir.', 'Even when a bank calls, it never asks for codes, passwords or card numbers. The caller ID can be faked.'],
+      chk: ['Kapat ve kartının arkasındaki numarayı sen ara.', 'Hang up and call the number on the back of your card.'] },
+    { c: 'web', t: ['Kilit simgesi yetmez', 'The padlock isn\'t enough'], ex: ['https://kuzeybank-giris.online', 'https://northbank-login.online'],
+      why: ['Kilit ve https yalnızca bağlantının şifreli olduğunu gösterir, sitenin gerçek olduğunu değil. Sahte siteler de kilit alabilir.', 'The padlock and https only mean the connection is encrypted, not that the site is real. Fake sites get padlocks too.'],
+      chk: ['Adres çubuğundaki alan adını oku. Önemli sitelere yer imi ya da kendi yazdığın adresle gir.', 'Read the domain in the address bar. Reach important sites from a bookmark or by typing the address.'] },
+    { c: 'web', t: ['Sahte giriş sayfası', 'Fake sign-in page'], ex: ['Oturum süreniz doldu. Devam etmek için şifrenizi yeniden girin.', 'Your session expired. Enter your password again to continue.'],
+      why: ['Bir bağlantıdan açılan giriş sayfası birebir kopya olabilir. Girdiğin şifre doğrudan saldırgana gider.', 'A sign-in page opened from a link can be a perfect copy. The password you type goes straight to the attacker.'],
+      chk: ['Şifre yöneticisi kullan: yanlış alan adında şifreyi kendiliğinden doldurmaz. İki adımlı doğrulamayı aç.', 'Use a password manager: it won\'t fill your password on the wrong domain. Turn on two-step verification.'] },
+    { c: 'web', t: ['Karekod tuzağı', 'QR code trap'], ex: ['Park ücretini ödemek için karekodu okutun.', 'Scan the QR code to pay for parking.'],
+      why: ['Gerçek karekodun üstüne sahte bir etiket yapıştırılabilir. Okuttuğunda sahte bir ödeme sayfası açılır.', 'A fake sticker can be placed over the real code. Scanning it opens a fake payment page.'],
+      chk: ['Okuttuktan sonra açılan adresi kontrol et. Etiket üst üste yapıştırılmış gibi duruyorsa kullanma.', 'Check the address that opens after scanning. Skip codes that look stuck on top of another.'] }
   ];
-  function pass() {
-    var items = PWS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 8), i = 0, score = 0, streak = 0, en = isEn();
-    var LV = ['g.pass.weak', 'g.pass.mid', 'g.pass.strong'];
-    var stage = frame('pass', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="pw-score">0</b></span><span class="gm-chip"><b id="pw-n">1</b>/' + items.length + '</span></div><div id="pw-card"></div><p class="dim gm-help">' + esc(t('g.pass.help')) + '</p>');
-    var card = stage.querySelector('#pw-card');
-    var show = function () {
-      stage.querySelector('#pw-n').textContent = i + 1;
-      card.innerHTML = '<div class="pw-box"><span class="pw-lbl">' + esc(t('g.pass.label')) + '</span><code class="pw-val">' + esc(items[i].p) + '</code><span class="pw-meter" id="pw-meter"><i></i><i></i><i></i></span></div>' +
-        '<div class="trow pw-ans">' + LV.map(function (k, n) { return '<button class="tbtn pw-b l' + n + '" type="button" data-pw="' + n + '">' + esc(t(k)) + '</button>'; }).join('') + '</div><p class="ph-why" id="pw-why" aria-live="polite"></p>';
+  function oltalama() {
+    var learned = {}, filter = 'all', idx = 0, flipped = false;
+    try { (localStorage.getItem('gk_best_oltalama_set') || '').split(',').forEach(function (k) { if (k) learned[k] = true; }); } catch (e) {}
+    var save = function () { var ks = Object.keys(learned); try { localStorage.setItem('gk_best_oltalama_set', ks.join(',')); } catch (e) {} best('oltalama', ks.length); };
+    var lang = isEn() ? 1 : 0;
+    var stage = frame('oltalama', '<div class="ol-filt" id="ol-filt" role="group" aria-label="' + esc(L('Kategori', 'Category')) + '"><button type="button" class="gm-chip on" data-f="all">' + esc(L('Tümü', 'All')) + '</button>' +
+      Object.keys(CATS).map(function (k) { return '<button type="button" class="gm-chip" data-f="' + k + '">' + esc(CATS[k][lang]) + '</button>'; }).join('') + '</div>' +
+      '<div class="ol-prog"><span id="ol-count"></span><span class="ol-bar"><i id="ol-bar"></i></span></div>' +
+      '<div class="ol-stage" id="ol-stage"></div>' +
+      '<div class="trow ol-nav"><button class="mini" type="button" id="ol-prev" aria-label="' + esc(L('Önceki kart', 'Previous card')) + '">◀</button><span class="dim" id="ol-pos"></span><button class="mini" type="button" id="ol-next" aria-label="' + esc(L('Sonraki kart', 'Next card')) + '">▶</button></div>' +
+      '<p class="dim gm-help">' + esc(L('Her kart bir oltalama işaretini anlatır. Karta dokun, arkasında neden şüpheli olduğunu ve nasıl kontrol edeceğini oku. Öğrendiğin kartları işaretle.', 'Each card explains one phishing sign. Tap the card to read why it\'s suspicious and how to check. Mark the ones you\'ve learned.')) + '</p>');
+    var list = function () { return CARDS.filter(function (c) { return filter === 'all' || c.c === filter; }); };
+    var keyOf = function (c) { return CARDS.indexOf(c); };
+    var draw = function () {
+      var L2 = list(); if (idx >= L2.length) idx = 0;
+      var c = L2[idx], k = keyOf(c), n = Object.keys(learned).length;
+      stage.querySelector('#ol-count').textContent = L('Öğrenilen: ', 'Learned: ') + n + '/' + CARDS.length;
+      stage.querySelector('#ol-bar').style.width = Math.round(n / CARDS.length * 100) + '%';
+      stage.querySelector('#ol-pos').textContent = (idx + 1) + ' / ' + L2.length;
+      stage.querySelector('#ol-stage').innerHTML =
+        '<button type="button" class="ol-card ' + c.c + (flipped ? ' cevrik' : '') + (learned[k] ? ' ogrenildi' : '') + '" id="ol-card" aria-pressed="' + flipped + '">' +
+        '<span class="ol-in"><span class="ol-front"><span class="ol-cat">' + esc(CATS[c.c][lang]) + '</span><b class="ol-t">' + esc(c.t[lang]) + '</b>' +
+        '<span class="ol-ex">' + esc(c.ex[lang]) + '</span><span class="ol-tap">' + esc(L('Nasıl anlarım? Dokun', 'How do I spot it? Tap')) + ' ↻</span></span>' +
+        '<span class="ol-back"><span class="ol-cat">' + esc(c.t[lang]) + '</span><span class="ol-h">' + esc(L('Neden şüpheli?', 'Why is it suspicious?')) + '</span><span>' + esc(c.why[lang]) + '</span>' +
+        '<span class="ol-h">' + esc(L('Nasıl kontrol edersin?', 'How do you check?')) + '</span><span>' + esc(c.chk[lang]) + '</span></span></span></button>' +
+        '<div class="trow"><button class="tbtn' + (learned[k] ? ' ghost' : '') + '" type="button" id="ol-learn">' + esc(learned[k] ? L('Öğrendim ✓', 'Learned ✓') : L('Öğrendim', 'Got it')) + '</button></div>';
     };
+    var move = function (d) { var n = list().length; idx = (idx + d + n) % n; flipped = false; draw(); };
     stage.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-pw]');
-      if (b) {
-        var it = items[i], ok = +b.getAttribute('data-pw') === it.l;
-        card.querySelectorAll('[data-pw]').forEach(function (x) { x.disabled = true; });
-        if (ok) { streak += 1; score += 10 * Math.min(3, streak); } else streak = 0;
-        var m = card.querySelector('#pw-meter'); m.className = 'pw-meter on l' + it.l;
-        var w = card.querySelector('#pw-why'); w.className = 'ph-why ' + (ok ? 'ok' : 'err');
-        w.textContent = (ok ? t('g.phish.right') : t('g.phish.wrong') + ' ' + t(LV[it.l]) + '.') + ' ' + (en ? it.en : it.tr);
-        stage.querySelector('#pw-score').textContent = score;
-        var nx = document.createElement('button'); nx.className = 'tbtn'; nx.type = 'button'; nx.setAttribute('data-next', ''); nx.textContent = i + 1 < items.length ? t('g.pass.next') : t('g.phish.finish');
-        card.appendChild(nx); nx.focus();
+      var f = e.target.closest('[data-f]');
+      if (f) { filter = f.getAttribute('data-f'); idx = 0; flipped = false; stage.querySelectorAll('[data-f]').forEach(function (b) { b.classList.toggle('on', b === f); }); draw(); return; }
+      if (e.target.closest('#ol-card')) { flipped = !flipped; var cd = stage.querySelector('#ol-card'); cd.classList.toggle('cevrik', flipped); cd.setAttribute('aria-pressed', String(flipped)); return; }
+      if (e.target.closest('#ol-learn')) {
+        var k = keyOf(list()[idx]);
+        if (learned[k]) delete learned[k]; else learned[k] = true;
+        save();
+        if (learned[k] && Object.keys(learned).length < CARDS.length) { move(1); return; }
+        draw();
+        if (Object.keys(learned).length === CARDS.length) { var m = document.createElement('p'); m.className = 'ok ol-done'; m.textContent = L('Bütün kartları öğrendin. Artık oltaya kolay kolay gelmezsin!', 'You\'ve learned every card. You\'re hard to hook now!'); stage.querySelector('#ol-stage').appendChild(m); }
         return;
       }
-      if (e.target.closest('[data-next]')) { i += 1; if (i < items.length) show(); else { card.innerHTML = ''; endScreen(stage, 'pass', score, score >= 120 ? 'g.pass.win' : 'g.phish.end'); } }
+      if (e.target.closest('#ol-prev')) move(-1);
+      else if (e.target.closest('#ol-next')) move(1);
     });
-    show();
-    return { stop: function () {} };
-  }
-
-  /* ---------- Saldırgan Avı: sunuculardaki izinsiz girişleri yakala ---------- */
-  function hunt() {
-    var N = 9, DURATION = 30, lives = 3, score = 0, streak = 0, elapsed = 0, last = 0, raf = 0, spawnIn = 0.5, over = false, pops = {};
-    var SRV = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><circle cx="8" cy="6.5" r="1"/><circle cx="8" cy="17.5" r="1"/></svg>';
-    var stage = frame('hunt', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="hn-score">0</b></span><span class="gm-chip">' + esc(t('g.fw.time')) + ': <b id="hn-time">' + DURATION + '</b></span><span class="gm-chip">' + esc(t('g.fw.lives')) + ': <b id="hn-lives" class="gm-dots"></b></span><span class="gm-chip combo" id="hn-combo">x1</span></div>' +
-      '<div class="hn-grid" id="hn-grid">' + Array.from({ length: N }, function (_, i) { return '<button class="hn-srv" type="button" data-s="' + i + '" aria-label="' + esc(t('g.hunt.server')) + ' ' + (i + 1) + '">' + SRV + '<span class="hn-pop" aria-hidden="true"></span><span class="hn-name">srv-0' + (i + 1) + '</span></button>'; }).join('') + '</div>' +
-      '<p class="fw-msg" id="hn-msg" aria-live="polite"></p><p class="dim gm-help">' + esc(t('g.hunt.help')) + '</p>');
-    var grid = stage.querySelector('#hn-grid'), btns = grid.querySelectorAll('.hn-srv'), msg = stage.querySelector('#hn-msg');
-    var hud = function () {
-      stage.querySelector('#hn-score').textContent = score;
-      stage.querySelector('#hn-time').textContent = Math.max(0, Math.ceil(DURATION - elapsed));
-      var cb = stage.querySelector('#hn-combo'), cv = GamesCore.fwCombo(streak); cb.textContent = 'x' + cv; cb.classList.toggle('on', cv > 1);
-      var l = stage.querySelector('#hn-lives'); l.innerHTML = ''; for (var i = 0; i < 3; i++) { var d = document.createElement('i'); d.className = 'gm-dot' + (i < lives ? ' on' : '') + (lives <= 1 ? ' low' : ''); l.appendChild(d); }
-    };
-    var clear = function (i) { delete pops[i]; btns[i].classList.remove('evil', 'admin', 'got', 'miss'); btns[i].querySelector('.hn-pop').textContent = ''; };
-    var flash = function (k, cls) { msg.textContent = t(k); msg.className = 'fw-msg ' + cls; };
-    var end = function (k) { if (over) return; over = true; cancelAnimationFrame(raf); Object.keys(pops).forEach(clear); endScreen(stage, 'hunt', score, k); };
-    grid.addEventListener('pointerdown', function (e) {
-      var b = e.target.closest('.hn-srv'); if (!b || over) return; e.preventDefault();
-      var i = +b.getAttribute('data-s'), p = pops[i]; if (!p || p.done) return;
-      p.done = true;
-      if (p.evil) { streak += 1; score += 10 * GamesCore.fwCombo(streak); b.classList.add('got'); flash('g.hunt.got', 'ok'); }
-      else { lives -= 1; streak = 0; b.classList.add('miss'); flash('g.hunt.admin', 'err'); }
-      p.ttl = Math.min(p.ttl, 0.3); hud();
-      if (lives <= 0) end('g.hunt.down');
-    });
-    var loop = function (now) {
-      if (over) return;
-      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; elapsed += dt; spawnIn -= dt;
-      if (spawnIn <= 0) {
-        var i = GamesCore.huntPick(N, pops);
-        if (i >= 0) {
-          var evil = Math.random() < 0.72;
-          pops[i] = { evil: evil, ttl: Math.max(0.75, 1.6 - elapsed * 0.03), done: false };
-          btns[i].classList.add(evil ? 'evil' : 'admin'); btns[i].querySelector('.hn-pop').textContent = evil ? t('g.hunt.intruder') : t('g.hunt.adminl');
-        }
-        spawnIn = Math.max(0.35, 0.9 - elapsed * 0.018);
+    swipe(stage.querySelector('#ol-stage'), function (d) { if (d === 'L') move(1); else if (d === 'R') move(-1); });
+    draw();
+    return {
+      key: function (e) {
+        if (inField(e)) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
       }
-      Object.keys(pops).forEach(function (k) {
-        var p = pops[k]; p.ttl -= dt;
-        if (p.ttl <= 0) { if (p.evil && !p.done) { lives -= 1; streak = 0; flash('g.hunt.escaped', 'err'); } clear(k); }
-      });
-      hud();
-      if (lives <= 0) return end('g.hunt.down');
-      if (elapsed >= DURATION) return end('g.hunt.win');
-      raf = requestAnimationFrame(loop);
     };
-    hud(); raf = requestAnimationFrame(loop);
-    return { stop: function () { over = true; cancelAnimationFrame(raf); } };
   }
 
-  /* ---------- Oltalama Avı ---------- */
-  var PHISH = {
-    tr: [
-      { f: 'destek@paypa1-guvenlik.com', s: 'Hesabınız askıya alındı! 24 saat içinde doğrulayın', b: 'Hesabınızı kurtarmak için hemen giriş yapın.', p: 1, w: 'Gönderen adresinde l yerine 1 var ve acele ettiriyor.' },
-      { f: 'bildirim@github.com', s: 'Yeni bir SSH anahtarı eklendi', b: 'Bu siz değilseniz hesap ayarlarınızdan anahtarı kaldırın.', p: 0, w: 'Resmî alan adı, bağlantı istemiyor, sizi ayarlara yönlendiriyor.' },
-      { f: 'kargo@ptt-teslimat-ucret.net', s: 'Paketiniz teslim edilemedi', b: 'Gümrük ücreti olan 12,90 TL\'yi ödemek için tıklayın.', p: 1, w: 'Resmî olmayan alan adı ve küçük bir ödeme isteği klasik bir tuzaktır.' },
-      { f: 'ik@sirketiniz.com.tr', s: 'Ocak bordronuz hazır', b: 'Bordronuzu her zamanki İK portalından görüntüleyebilirsiniz.', p: 0, w: 'Bağlantı vermiyor, bildiğiniz portala yönlendiriyor.' },
-      { f: 'it-destek@sirketiniz-it.com', s: 'Şifreniz bugün sona eriyor', b: 'Şifrenizi korumak için mevcut şifrenizi bu forma yazın.', p: 1, w: 'Hiçbir BT ekibi mevcut şifrenizi formla istemez.' },
-      { f: 'no-reply@accounts.google.com', s: 'Yeni cihazdan oturum açıldı', b: 'Bu sizseniz bir şey yapmanıza gerek yok.', p: 0, w: 'Gerçek alan adı, sizden bir şey istemiyor.' },
-      { f: 'ceo.ozel@gmail.com', s: 'Acil ve gizli: hediye kartı lazım', b: 'Toplantıdayım, 5 adet hediye kartı alıp kodlarını bana gönder.', p: 1, w: 'Kişisel adresten gelen acil para isteği: CEO dolandırıcılığı.' },
-      { f: 'fatura@turkcell.com.tr', s: 'Aralık faturanız', b: 'Faturanızı uygulamadan ya da resmî siteden görüntüleyebilirsiniz.', p: 0, w: 'Resmî alan adı, ödeme bağlantısı dayatmıyor.' },
-      { f: 'odul@cekilis-kazandiniz.xyz', s: 'Tebrikler! iPhone kazandınız', b: 'Ödülünüzü almak için kart bilgilerinizi girin.', p: 1, w: 'Katılmadığınız çekiliş ve kart bilgisi isteği.' },
-      { f: 'guvenlik@ziraatbank.com.tr.hesap-onay.com', s: 'Hesap doğrulama', b: 'Müşteri numaranızı ve şifrenizi girerek hesabınızı onaylayın.', p: 1, w: 'Gerçek alan adı sondaki hesap-onay.com; başı sadece süs.' }
-    ],
-    en: [
-      { f: 'support@paypa1-security.com', s: 'Your account is suspended! Verify within 24 hours', b: 'Sign in now to recover your account.', p: 1, w: 'The sender uses 1 instead of l and rushes you.' },
-      { f: 'notifications@github.com', s: 'A new SSH key was added', b: 'If this was not you, remove the key from your account settings.', p: 0, w: 'Official domain, no link to click, points you to your settings.' },
-      { f: 'parcel@post-delivery-fee.net', s: 'Your parcel could not be delivered', b: 'Click to pay the customs fee of 1.99 EUR.', p: 1, w: 'An unofficial domain asking for a small payment is a classic trap.' },
-      { f: 'hr@yourcompany.com', s: 'Your January payslip is ready', b: 'You can view it in the usual HR portal.', p: 0, w: 'No link; it sends you to a portal you already know.' },
-      { f: 'it-support@yourcompany-it.com', s: 'Your password expires today', b: 'Type your current password in this form to keep it.', p: 1, w: 'No IT team asks for your current password in a form.' },
-      { f: 'no-reply@accounts.google.com', s: 'New sign-in from a device', b: 'If this was you, you do not need to do anything.', p: 0, w: 'Real domain, and it asks nothing of you.' },
-      { f: 'ceo.private@gmail.com', s: 'Urgent and confidential: need gift cards', b: 'I am in a meeting, buy 5 gift cards and send me the codes.', p: 1, w: 'An urgent money request from a personal address: CEO fraud.' },
-      { f: 'billing@vodafone.com', s: 'Your December bill', b: 'You can view your bill in the app or on the official site.', p: 0, w: 'Official domain, no forced payment link.' },
-      { f: 'prize@you-won-now.xyz', s: 'Congratulations! You won an iPhone', b: 'Enter your card details to claim your prize.', p: 1, w: 'A draw you never entered, asking for card details.' },
-      { f: 'security@bank.com.account-verify.com', s: 'Account verification', b: 'Confirm your account by entering your customer number and password.', p: 1, w: 'The real domain is account-verify.com at the end; the start is decoration.' }
-    ]
+  /* ---------- Şifre Atölyesi: oluştur ve ölç ---------- */
+  function duration(sec) {
+    var en = isEn();
+    if (sec < 1) return en ? 'instantly' : 'anında';
+    var U = [[31536000 * 100, en ? 'centuries' : 'yüzyıl'], [31536000, en ? 'years' : 'yıl'], [2592000, en ? 'months' : 'ay'], [86400, en ? 'days' : 'gün'], [3600, en ? 'hours' : 'saat'], [60, en ? 'minutes' : 'dakika'], [1, en ? 'seconds' : 'saniye']];
+    if (sec > 31536000 * 1e9) return en ? 'longer than the age of the universe' : 'evrenin yaşından uzun';
+    for (var i = 0; i < U.length; i++) {
+      if (sec >= U[i][0]) {
+        var v = sec / U[i][0];
+        if (i === 0 && v >= 1000) { var y = sec / 31536000; return (y >= 1e6 ? (y >= 1e9 ? Math.round(y / 1e9) + (en ? ' billion' : ' milyar') : Math.round(y / 1e6) + (en ? ' million' : ' milyon')) : Math.round(y / 1e3) + (en ? ' thousand' : ' bin')) + (en ? ' years' : ' yıl'); }
+        if (i === 0) return Math.round(v) + (en ? ' centuries' : ' yüzyıl');
+        return Math.round(v) + ' ' + U[i][1];
+      }
+    }
+    return '';
+  }
+  var LVL = [['Çok zayıf', 'Very weak'], ['Zayıf', 'Weak'], ['Orta', 'Fair'], ['Güçlü', 'Strong'], ['Çok güçlü', 'Very strong']];
+  var WARN = {
+    common: ['Çok kullanılan bir şifre ya da parçası var.', 'It contains a very common password.'],
+    name: ['Bir isim içeriyor, kolay tahmin edilir.', 'It contains a name, which is easy to guess.'],
+    word: ['Sözlükte bulunan kelimeler var; kelime sayısını artır.', 'It uses dictionary words; add more words.'],
+    repeat: ['Aynı karakter üst üste tekrarlanıyor.', 'The same character repeats in a row.'],
+    sequence: ['abcd ya da 1234 gibi sıralı karakterler var.', 'It has runs like abcd or 1234.'],
+    keyboard: ['qwerty gibi klavye dizisi var.', 'It has a keyboard pattern like qwerty.'],
+    year: ['Bir yıl içeriyor; doğum yılı gibi bilgiler ilk denenenlerdendir.', 'It contains a year; birth years are among the first guesses.'],
+    short: ['Kısa. En az 12, tercihen 16 karakter kullan.', 'It\'s short. Use at least 12, ideally 16 characters.'],
+    variety: ['Büyük harf, rakam ya da sembol ekleyerek çeşitlendir.', 'Mix in capitals, digits or symbols.']
   };
-  function phish() {
-    var items = PHISH[isEn() ? 'en' : 'tr'].slice().sort(function () { return Math.random() - 0.5; }), i = 0, score = 0, streak = 0;
-    var stage = frame('phish', '<div class="gm-hud"><span class="gm-chip">' + esc(t('g.score')) + ': <b id="ph-score">0</b></span><span class="gm-chip"><b id="ph-n">1</b>/' + items.length + '</span></div><div id="ph-card"></div><p class="dim gm-help">' + esc(t('g.phish.help')) + '</p>');
-    var card = stage.querySelector('#ph-card');
-    var show = function () {
-      var m = items[i];
-      stage.querySelector('#ph-n').textContent = i + 1;
-      card.innerHTML = '<article class="ph-mail"><p class="ph-from">' + esc(t('g.phish.from')) + ': <b>' + esc(m.f) + '</b></p><h4>' + esc(m.s) + '</h4><p>' + esc(m.b) + '</p></article>' +
-        '<div class="trow ph-ans"><button class="tbtn" type="button" data-ph="0">' + esc(t('g.phish.safe')) + '</button><button class="tbtn ghost" type="button" data-ph="1">' + esc(t('g.phish.phish')) + '</button></div><p class="ph-why" id="ph-why" aria-live="polite"></p>';
+  function meter(a) {
+    var lang = isEn() ? 1 : 0;
+    if (!a.len) return '<p class="dim">' + esc(L('Bir şifre yaz, gücünü burada gör.', 'Type a password to see its strength here.')) + '</p>';
+    var rows = [[L('İnternetten giriş denemesi (saniyede 10)', 'Online guessing (10 per second)'), C.RATES.online],
+      [L('Yavaş saklanmış parola (saniyede 10 bin)', 'Slow-hashed password (10 thousand per second)'), C.RATES.slow],
+      [L('Hızlı saklanmış, güçlü donanımla (saniyede 10 milyar)', 'Fast hash on strong hardware (10 billion per second)'), C.RATES.fast]];
+    return '<div class="pw-meter l' + a.level + '"><div class="pw-bars">' + [0, 1, 2, 3, 4].map(function (i) { return '<i' + (i <= a.level ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+      '<p class="pw-level">' + esc(LVL[a.level][lang]) + ' <span class="dim">· ' + Math.round(a.bits) + ' bit · ' + a.len + ' ' + esc(L('karakter', 'characters')) + '</span></p>' +
+      '<p class="pw-h">' + esc(L('Tahmini kırılma süresi', 'Estimated time to crack')) + '</p><ul class="pw-times">' + rows.map(function (r) {
+        return '<li><span>' + esc(r[0]) + '</span><b>' + esc(duration(C.pwCrackSeconds(a.bits, r[1]))) + '</b></li>';
+      }).join('') + '</ul>' +
+      (a.warn.length ? '<ul class="pw-warn">' + a.warn.map(function (w) { return '<li>' + esc(WARN[w][lang]) + '</li>'; }).join('') + '</ul>' : '<p class="ok">' + esc(L('Bilinen bir kalıp bulamadım.', 'I found no known pattern.')) + '</p>') + '</div>';
+  }
+  function sifre() {
+    var o = { length: 16, lower: true, upper: true, digit: true, symbol: true, noLookalike: false, mode: 'chars', words: 6, sep: '-', num: true };
+    var chk = function (k, lbl) { return '<label class="pw-opt"><input type="checkbox" data-o="' + k + '"' + (o[k] ? ' checked' : '') + '> ' + esc(lbl) + '</label>'; };
+    var stage = frame('sifre', '<div class="pw-tabs" role="tablist"><button type="button" role="tab" class="gm-chip on" data-tab="gen" aria-selected="true">' + esc(L('Şifre oluştur', 'Generate')) + '</button>' +
+      '<button type="button" role="tab" class="gm-chip" data-tab="test" aria-selected="false">' + esc(L('Şifremi ölç', 'Check a password')) + '</button></div>' +
+      '<section class="pw-pane" id="pw-gen">' +
+      '<div class="pw-out"><input class="tin" id="pw-out" readonly spellcheck="false" autocomplete="off" aria-label="' + esc(L('Oluşturulan şifre', 'Generated password')) + '">' +
+      '<button class="tbtn" type="button" id="pw-copy">' + esc(L('Kopyala', 'Copy')) + '</button><button class="tbtn ghost" type="button" id="pw-again" aria-label="' + esc(L('Yeni şifre', 'New password')) + '">↻</button></div>' +
+      '<div class="pw-modes" role="radiogroup"><label class="pw-opt"><input type="radio" name="pw-mode" value="chars" checked> ' + esc(L('Karışık karakter', 'Random characters')) + '</label>' +
+      '<label class="pw-opt"><input type="radio" name="pw-mode" value="words"> ' + esc(L('Kelime dizisi (akılda kalır)', 'Word phrase (easy to remember)')) + '</label></div>' +
+      '<div id="pw-chars"><label class="pw-range">' + esc(L('Uzunluk', 'Length')) + ' <b id="pw-len">16</b><input type="range" min="8" max="64" value="16" id="pw-lenr"></label>' +
+      '<div class="pw-opts">' + chk('lower', L('Küçük harf', 'Lowercase')) + chk('upper', L('Büyük harf', 'Uppercase')) + chk('digit', L('Rakam', 'Digits')) + chk('symbol', L('Sembol', 'Symbols')) + chk('noLookalike', L('Karışan karakterleri çıkar (O 0 l 1)', 'Skip look-alikes (O 0 l 1)')) + '</div></div>' +
+      '<div id="pw-words" hidden><label class="pw-range">' + esc(L('Kelime sayısı', 'Words')) + ' <b id="pw-wn">6</b><input type="range" min="4" max="10" value="6" id="pw-wr"></label>' +
+      '<div class="pw-opts"><label class="pw-opt">' + esc(L('Ayraç', 'Separator')) + ' <select id="pw-sep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value=" ">' + esc(L('boşluk', 'space')) + '</option></select></label>' + chk('num', L('Sonuna sayı ekle', 'Add a number')) + '</div></div>' +
+      '<div id="pw-genmeter"></div><p class="dim pw-note">' + esc(L('Şifre bu cihazda, tarayıcının güvenli rastgele sayı üreticisiyle oluşturulur. Hiçbir yere gönderilmez ve kaydedilmez.', 'Passwords are made on this device with the browser\'s secure random generator. Nothing is sent or stored.')) + '</p></section>' +
+      '<section class="pw-pane" id="pw-test" hidden><div class="pw-out"><input class="tin" id="pw-in" type="password" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="' + esc(L('Bir şifre yaz', 'Type a password')) + '" aria-label="' + esc(L('Ölçülecek şifre', 'Password to check')) + '">' +
+      '<button class="tbtn ghost" type="button" id="pw-eye" aria-pressed="false">' + esc(L('Göster', 'Show')) + '</button></div><div id="pw-testmeter"></div>' +
+      '<p class="dim pw-note">' + esc(L('Yazdığın şifre bu cihazdan çıkmaz, hiçbir yere gönderilmez. Yine de gerçek şifren yerine ona benzer bir örnek denemeni öneririm. Süreler kaba bir tahmindir.', 'What you type never leaves this device. Still, try something similar instead of your real password. Times are rough estimates.')) + '</p></section>');
+    var out = stage.querySelector('#pw-out'), inp = stage.querySelector('#pw-in');
+    var gen = function () {
+      out.value = o.mode === 'words' ? C.pwPassphrase(o.words, o.sep, o.num) : C.pwGenerate(o);
+      stage.querySelector('#pw-genmeter').innerHTML = meter(C.pwAnalyze(out.value));
+      stage.querySelector('#pw-copy').textContent = L('Kopyala', 'Copy');
     };
+    stage.addEventListener('input', function (e) {
+      var el = e.target;
+      if (el.id === 'pw-lenr') { o.length = +el.value; stage.querySelector('#pw-len').textContent = el.value; gen(); }
+      else if (el.id === 'pw-wr') { o.words = +el.value; stage.querySelector('#pw-wn').textContent = el.value; gen(); }
+      else if (el.id === 'pw-in') stage.querySelector('#pw-testmeter').innerHTML = meter(C.pwAnalyze(el.value));
+    });
+    stage.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.hasAttribute('data-o')) {
+        o[el.getAttribute('data-o')] = el.checked;
+        if (!o.lower && !o.upper && !o.digit && !o.symbol) { o.lower = true; stage.querySelector('[data-o="lower"]').checked = true; }
+        gen();
+      } else if (el.name === 'pw-mode') { o.mode = el.value; stage.querySelector('#pw-chars').hidden = o.mode !== 'chars'; stage.querySelector('#pw-words').hidden = o.mode !== 'words'; gen(); }
+      else if (el.id === 'pw-sep') { o.sep = el.value; gen(); }
+    });
     stage.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-ph]');
-      if (b) {
-        var m = items[i], ok = +b.getAttribute('data-ph') === m.p;
-        card.querySelectorAll('[data-ph]').forEach(function (x) { x.disabled = true; });
-        if (ok) { streak += 1; score += 10 * Math.min(3, streak); } else streak = 0;
-        card.querySelector('.ph-mail').classList.add(ok ? 'dogru' : 'yanlis');
-        var w = card.querySelector('#ph-why'); w.className = 'ph-why ' + (ok ? 'ok' : 'err');
-        w.textContent = (ok ? t('g.phish.right') : t('g.phish.wrong')) + ' ' + m.w;
-        stage.querySelector('#ph-score').textContent = score;
-        var nx = document.createElement('button'); nx.className = 'tbtn'; nx.type = 'button'; nx.setAttribute('data-next', ''); nx.textContent = i + 1 < items.length ? t('g.phish.next') : t('g.phish.finish');
-        card.appendChild(nx); nx.focus();
+      var tab = e.target.closest('[data-tab]');
+      if (tab) {
+        var k = tab.getAttribute('data-tab');
+        stage.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b === tab); b.setAttribute('aria-selected', String(b === tab)); });
+        stage.querySelector('#pw-gen').hidden = k !== 'gen'; stage.querySelector('#pw-test').hidden = k !== 'test';
+        if (k === 'test') inp.focus({ preventScroll: true });
         return;
       }
-      if (e.target.closest('[data-next]')) {
-        i += 1;
-        if (i < items.length) show(); else { card.innerHTML = ''; endScreen(stage, 'phish', score, score >= 150 ? 'g.phish.win' : 'g.phish.end'); }
+      if (e.target.closest('#pw-again')) gen();
+      else if (e.target.closest('#pw-copy')) {
+        var b = stage.querySelector('#pw-copy'), ok = function () { b.textContent = L('Kopyalandı ✓', 'Copied ✓'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(ok, function () { out.select(); });
+        else { out.select(); try { document.execCommand('copy'); ok(); } catch (er) {} }
+      } else if (e.target.closest('#pw-eye')) {
+        var eye = stage.querySelector('#pw-eye'), show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password'; eye.textContent = show ? L('Gizle', 'Hide') : L('Göster', 'Show'); eye.setAttribute('aria-pressed', String(show));
       }
     });
-    show();
-    return { stop: function () {} };
+    gen();
+    stage.querySelector('#pw-testmeter').innerHTML = meter(C.pwAnalyze(''));
+    return { stop: function () { if (inp) inp.value = ''; if (out) out.value = ''; } };
   }
 
-  var GAMES = { hack: hack, snake: snake, fw: firewall, phish: phish, match: match, pass: pass, hunt: hunt };
-  function start(id) { stop(); active = GAMES[id](); }
+  var GAMES = { g2048: g2048, mines: mines, sudoku: sudoku, kelime: kelime, blok: blok, yilan: yilan, xox: xox, hafiza: hafiza, oltalama: oltalama, sifre: sifre };
+  function start(id) { stop(); active = (GAMES[id] || g2048)(); }
 
   document.addEventListener('click', function (e) {
     if (!root || !root.contains(e.target)) return;

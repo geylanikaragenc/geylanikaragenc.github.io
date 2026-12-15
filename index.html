@@ -22,7 +22,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061215'/%3E%3Cpath d='M9 10l7 12 7-12' stroke='%2356e0cb' stroke-width='2' fill='none'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='23' cy='10' r='3' fill='%2356e0cb'/%3E%3Ccircle cx='16' cy='22' r='3.4' fill='%23ff6b5a'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
-<link rel="stylesheet" href="css/style.css?v=pk1">
+<link rel="stylesheet" href="css/style.css?v=g10">
 <script src="js/early.js?v=5281fa6739"></script>
 </head>
 <body>
@@ -78,24 +78,56 @@
   <section id="hakkimda" class="band about">
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="about.title">Hakkımda</span></h2>
-      <div class="about-grid">
-        <div class="prose">
-          <p data-i18n="about.p1"></p>
-          <p data-i18n="about.p2"></p>
-          <p data-i18n="about.p3"></p>
+      <p class="sub ab-ipucu" data-i18n="about.hint">Büyütecin ortasındaki uygulamaya dokun.</p>
+      <div class="ab-sahne" id="ab-sahne">
+        <div class="ab-lens">
+          <svg class="ab-q" viewBox="-30 -30 460 460" aria-hidden="true">
+            <defs>
+              <linearGradient id="ab-halka" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d93ff"/><stop offset=".45" stop-color="#2a43ff"/><stop offset="1" stop-color="#0c1a8f"/></linearGradient>
+              <linearGradient id="ab-sap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a63ff"/><stop offset="1" stop-color="#0a157a"/></linearGradient>
+              <radialGradient id="ab-cam" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#9fb0ff" stop-opacity=".08"/><stop offset="1" stop-color="#1d36f0" stop-opacity=".16"/></radialGradient>
+              <path id="ab-yol" d="M188 18a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+            </defs>
+            <g class="ab-yorunge"><text><textPath href="#ab-yol" textLength="1060" lengthAdjust="spacing">GEYLANİ KARAGENÇ · GEYLANİ KARAGENÇ · GEYLANİ KARAGENÇ ·</textPath></text></g>
+            <line x1="282" y1="282" x2="344" y2="344" stroke="#000" stroke-opacity=".25" stroke-width="40" stroke-linecap="round" transform="translate(6 10)"/>
+            <line x1="278" y1="278" x2="340" y2="340" stroke="url(#ab-sap)" stroke-width="40" stroke-linecap="round"/>
+            <line x1="290" y1="284" x2="334" y2="328" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+            <rect x="266" y="273" width="40" height="28" rx="8" transform="rotate(45 286 287)" fill="#0c1a8f"/>
+            <circle cx="188" cy="188" r="118" fill="url(#ab-cam)"/>
+            <circle cx="188" cy="188" r="132" fill="none" stroke="url(#ab-halka)" stroke-width="30"/>
+            <circle cx="188" cy="188" r="147" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
+            <path d="M86 120A120 120 0 0 1 150 72" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/>
+            <path d="M108 108A96 96 0 0 1 134 88" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <button class="ab-app" id="ab-app" type="button" aria-expanded="false" aria-controls="ab-pencere">
+            <span class="ab-app-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span>
+            <span class="ab-app-ad" data-i18n="about.title">Hakkımda</span>
+          </button>
         </div>
-        <figure class="term">
-          <div class="term-bar"><i></i><i></i><i></i><span>geylani@iau: ~</span></div>
-<pre><span class="pr">$</span> whoami
-<span class="out">geylani karagenç</span>
-<span class="pr">$</span> cat hedef.txt
-<span class="out" data-i18n="about.goal">siber güvenlikte Türkiye ve dünya</span>
-<span class="pr">$</span> ls ~/simdi
-<span class="out" data-i18n="about.now">Wireshark, Nmap, Linux</span>
-<span class="pr">$</span> echo $ACIK
-<span class="out" data-i18n="about.open">staj, proje, iş birliği</span>
-<span class="pr">$</span> <span class="caret" aria-hidden="true"></span></pre>
-        </figure>
+        <section class="ab-pencere" id="ab-pencere" aria-labelledby="ab-baslik">
+          <div class="ab-panel" aria-hidden="true"><span data-i18n="about.activities">Etkinlikler</span><b id="ab-saat">09:41</b><span class="ab-sys"><i></i><i></i><i></i></span></div>
+          <div class="ab-masa">
+            <div class="ab-term" id="ab-term">
+              <div class="term-bar"><i></i><i></i><i></i><span>geylani@iau: ~</span></div>
+              <pre id="ab-out" aria-hidden="true"></pre>
+            </div>
+            <article class="ab-oku" id="ab-oku">
+              <div class="term-bar"><i></i><i></i><i></i><span id="ab-baslik">hakkimda.md</span></div>
+              <div class="prose">
+                <p data-i18n="about.p1"></p>
+                <p data-i18n="about.p2"></p>
+                <p data-i18n="about.p3"></p>
+              </div>
+              <dl class="ab-kunye">
+                <div><dt data-i18n="about.k.goal">Hedef</dt><dd data-i18n="about.goal">siber güvenlikte Türkiye ve dünya</dd></div>
+                <div><dt data-i18n="about.k.now">Şu an</dt><dd data-i18n="about.now">IDS/IPS, kriptografi, QuaTro</dd></div>
+                <div><dt data-i18n="about.k.open">Açık olduğum</dt><dd data-i18n="about.open">staj, proje, iş birliği</dd></div>
+              </dl>
+            </article>
+          </div>
+          <div class="ab-dock" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3 on"></i><i class="d4"></i></div>
+          <button class="ab-kapat" id="ab-kapat" type="button" data-i18n-label="about.close" aria-label="Kapat">×</button>
+        </section>
       </div>
     </div>
   </section>
@@ -105,6 +137,7 @@
       <p class="sub" data-i18n="tab.lead">Bir uygulamaya dokun ve aç.</p>
       <div class="tablet" id="tablet-dev">
         <span class="tb-cam" aria-hidden="true"></span>
+        <button class="tb-key" id="tb-key" type="button" data-i18n-label="lock.key" aria-label="Kilit tuşu"></button>
         <div class="tb-screen">
           <div class="tb-status" aria-hidden="true"><span id="tb-time"></span><span class="tb-sys"><svg viewBox="0 0 20 14"><path d="M1 5a13 13 0 0 1 18 0M4 8a8.5 8.5 0 0 1 12 0M7 11a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i class="tb-bat"><i></i></i></span></div>
           <div class="lock tb-lock" id="tb-lock">
@@ -113,6 +146,7 @@
             <p class="lk-hint" data-i18n="lock.hint">Kilidi açmak için parmak izine dokun</p>
           </div>
           <div class="tb-home" id="tb-home">
+            <button class="tb-lockbtn" id="tb-lockbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="lock.lock">Kilitle</span></button>
             <p class="tb-hello"><b>Geylani</b><span data-i18n="tab.hello">Hoş geldin. Bir klasör seç.</span></p>
             <nav class="tb-grid" id="tb-grid" aria-label="Tablet" data-i18n-label="tab.title"></nav>
           </div>
@@ -367,7 +401,7 @@
   <section id="oyunlar" class="tapp band" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="games.title">Oyunlar</span></h2>
-      <p class="sub" data-i18n="games.lead">Kısa siber güvenlik oyunları. Bir mola ver.</p>
+      <p class="sub" data-i18n="games.lead">Sekiz klasik bulmaca ve oyun, iki de güvenlik uygulaması. Bir mola ver.</p>
       <div class="gm-body" id="games-body" data-part="*"></div>
     </div>
   </section>
@@ -422,8 +456,8 @@
 <div id="term" class="term-dlg" role="dialog" aria-modal="true" aria-label="Blog terminali" hidden></div>
 
 <footer class="foot">
-  <span>© <span id="year">2026</span> Geylani Karagenç</span>
-  <span data-i18n="footer.made">İstanbul'da elle kodlandı</span>
+  <span>© <span id="year">2026</span> Geylani Karagenç. <span data-i18n="footer.rights">Tüm hakları saklıdır.</span></span>
+  <button class="foot-link" id="kvkk-ac" type="button" aria-haspopup="dialog" data-i18n="footer.kvkk">KVKK Aydınlatma Metni</button>
   <nav aria-label="Alt bağlantılar">
     <a href="https://github.com/geylanikaragenc" target="_blank" rel="noopener">GitHub</a>
     <a href="https://www.instagram.com/emre.maestro34/" target="_blank" rel="noopener">Instagram</a>
@@ -431,15 +465,28 @@
   </nav>
 </footer>
 
-<script src="js/i18n.js?v=pk1"></script>
+<dialog class="kvkk" id="kvkk-dlg" aria-labelledby="kvkk-baslik">
+  <div class="kvkk-ic">
+    <div class="kvkk-ust"><h2 id="kvkk-baslik" data-i18n="kvkk.title">KVKK Aydınlatma Metni</h2><button class="mini" id="kvkk-kapat" type="button" data-i18n="kvkk.close">Kapat</button></div>
+    <h3 data-i18n="kvkk.h1">Veri sorumlusu</h3><p data-i18n="kvkk.p1"></p>
+    <h3 data-i18n="kvkk.h2">Hangi bilgiler tutuluyor</h3><p data-i18n="kvkk.p2"></p>
+    <h3 data-i18n="kvkk.h3">Barındırma ve üçüncü taraflar</h3><p data-i18n="kvkk.p3"></p>
+    <h3 data-i18n="kvkk.h4">Bana yazdığında</h3><p data-i18n="kvkk.p4"></p>
+    <h3 data-i18n="kvkk.h5">Hakların</h3><p data-i18n="kvkk.p5"></p>
+    <h3 data-i18n="kvkk.h6">Telif ve yasal haklar</h3><p data-i18n="kvkk.p6"></p>
+    <p class="mut kvkk-tarih" data-i18n="kvkk.date">Son güncelleme: 15 Aralık 2026</p>
+  </div>
+</dialog>
+
+<script src="js/i18n.js?v=g10"></script>
 <script src="js/markdown.js?v=5281fa6739"></script>
 <script src="js/blogstore.js?v=5281fa6739"></script>
 <script src="js/skills.js?v=5281fa6739"></script>
 <script src="js/courses.js?v=5281fa6739"></script>
-<script src="js/passkey.js?v=pk1"></script>
-<script src="js/games-core.js?v=pk1"></script>
-<script src="js/games.js?v=pk1"></script>
+<script src="js/passkey.js?v=g10"></script>
+<script src="js/games-core.js?v=g10"></script>
+<script src="js/games.js?v=g10"></script>
 <script src="js/network.js?v=5281fa6739"></script>
-<script src="js/main.js?v=pk1"></script>
+<script src="js/main.js?v=g10"></script>
 </body>
 </html>
