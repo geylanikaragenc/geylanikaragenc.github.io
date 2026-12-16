@@ -1,0 +1,6 @@
+robots.txt bir güvenlik önlemi değildir: "buraya bakma" demek, herkese "burada bir şey var" demektir.
+robots.txt is not a security control: saying "don't look here" tells everyone where to look.
+
+GK{robots_her_seyi_soyler}
+
+Terminalde gönder / submit in the terminal: flag GK{...}

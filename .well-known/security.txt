@@ -1,0 +1,9 @@
+# geylanikaragenc.com için güvenlik iletişimi (RFC 9116)
+# Bir güvenlik açığı bulduysan lütfen önce bana yaz; düzeltmek için zaman tanı.
+# If you found a vulnerability, please write to me first and allow time for a fix.
+Contact: mailto:geylanikaragenc@stu.aydin.edu.tr
+Expires: 2027-12-16T00:00:00.000Z
+Preferred-Languages: tr, en
+Canonical: https://geylanikaragenc.com/.well-known/security.txt
+
+# Okuduğun için teşekkürler. Bayrak: GK{guvenlik_txt_okundu}

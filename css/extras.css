@@ -1,0 +1,36 @@
+/* Araçlar klasörü: terminal ve hızlı bakış */
+.sh-win{border:1px solid var(--line);border-radius:12px;background:#03090b;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sh-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--bg3);border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mut)}
+.sh-bar i{width:10px;height:10px;border-radius:50%;background:#ff6b5a}
+.sh-bar i:nth-child(2){background:#f5b638}.sh-bar i:nth-child(3){background:#22c55e}
+.sh-bar span{margin-left:8px}
+.sh-out{height:min(52vh,380px);overflow:auto;padding:12px 14px;cursor:text}
+.sh-line{margin:0 0 4px;white-space:pre-wrap;word-break:break-word;font:14px/1.55 var(--mono);color:var(--ink)}
+.sh-cmd{color:var(--aqua)}.sh-err{color:var(--coral)}.sh-ok{color:#86efac}.sh-dim{color:var(--mut)}
+.sh-form{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.sh-pr{flex:none;font:14px var(--mono);color:var(--aqua)}
+.sh-in{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:16px var(--mono);caret-color:var(--aqua)}
+.sh-in:focus{outline:none}
+.sh-form:focus-within{box-shadow:inset 0 0 0 2px rgba(86,224,203,.35)}
+.sh-keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sh-key{font-family:var(--mono)}
+.qk{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:clamp(16px,3vw,28px)}
+.qk-head h3{margin:0;font:700 clamp(24px,4vw,32px)/1.1 var(--disp);color:var(--ink)}
+.qk-head p{margin:6px 0 0;color:var(--mut)}
+.qk-st{display:flex;align-items:center;gap:8px;font:14px var(--mono)}
+.qk-lead{margin:16px 0 0;line-height:1.6}
+.qk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 32px;margin-top:8px}
+.qk h4{margin:20px 0 8px;font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--aqua)}
+.qk ul{margin:0;padding-left:18px;line-height:1.6}
+.qk-cat{margin:10px 0 4px;font-weight:600}
+.qk-mut{color:var(--mut);font-size:.92em}
+.qk-acts{margin:22px 0 0}
+@media print{
+  body.print-qk *{visibility:hidden}
+  body.print-qk #qk,body.print-qk #qk *{visibility:visible}
+  body.print-qk #qk{position:absolute;inset:0 auto auto 0;width:100%;border:0;background:#fff;color:#111;padding:0}
+  body.print-qk #qk a{color:#0f5f56}
+  body.print-qk .qk-head p,body.print-qk .qk-mut{color:#444}
+  body.print-qk .qk h4{color:#0f5f56}
+  body.print-qk .qk-acts,body.print-qk .qk .dot{display:none}
+}
