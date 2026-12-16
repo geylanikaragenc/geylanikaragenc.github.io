@@ -49,7 +49,7 @@
     { n: 'QuaTro Codlab', k: 'cl.tag', u: 'https://geylanikaragenc.com/codlab/' },
     { n: 'QuaTro Store', k: 'st.tag', u: 'https://geylanikaragenc.com/quatro-store-demo/' },
     { n: 'TablePay', k: 'tp.tag', u: '' },
-    { n: 'QuaTro Studios', k: '', u: 'https://geylanikaragenc.com/quatrostudio-web/' }
+    { n: 'QuaTro Studios', k: '', u: 'https://quatrostudios.com/' }
   ];
   const EMAIL = 'geylanikaragenc@stu.aydin.edu.tr';
   function skillLines(onlyUsed) {
