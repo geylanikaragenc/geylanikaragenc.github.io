@@ -34,3 +34,7 @@
   body.print-qk .qk h4{color:#0f5f56}
   body.print-qk .qk-acts,body.print-qk .qk .dot{display:none}
 }
+
+/* İletişim: LinkedIn ile dört düğme */
+.cp-acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cp-act.li svg{color:#60a5fa}
