@@ -38,3 +38,7 @@
 /* İletişim: LinkedIn ile dört düğme */
 .cp-acts{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cp-act.li svg{color:#60a5fa}
+
+/* Hakkımda: okuma penceresi açılınca kurulum terminali kapanır */
+.ab-sahne.oku .ab-term{opacity:0;visibility:hidden;filter:none;pointer-events:none;transform:translateY(18px) scale(.9);transition:transform .35s ease-in,opacity .3s,visibility 0s .35s}
+.ab-oku .prose{padding-bottom:20px}
