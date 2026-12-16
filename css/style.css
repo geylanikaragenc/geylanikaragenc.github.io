@@ -985,3 +985,17 @@ html.az{scroll-behavior:auto}
 .bp-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .bp-tag{min-height:32px;padding:0 10px;font-size:13px;color:var(--aqua)}
 .bl-tools[hidden]{display:none}
+
+/* blog girişi: açılış satırları, sonra yalnızca kilit ekranı (Aralık 2026) */
+.term-log[hidden]{display:none}
+.term-log p{animation:tlIn .3s ease both}
+.term-log .cmd{color:var(--ink)}
+.term-log.gone{opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s}
+.term-dlg.intro .tform,.term-dlg.intro .term-msg{visibility:hidden}
+@keyframes tlIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.term-msg{min-height:1.6em;margin:0;text-align:center;font-size:14px;color:var(--mut)}
+.term-msg.ok{color:var(--aqua)}.term-msg.err{color:var(--coral)}
+.fp-login .pw-form{display:grid;gap:10px;width:min(340px,100%)}
+.fp-login .pw-form .tin{text-align:center}
+.fp-login .pw-form .tbtn{width:100%}
+.az .term-log p{animation:none}

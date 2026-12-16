@@ -841,6 +841,8 @@ Object.assign(I18N.tr, {
   "blog.allTags": "Tümü",
   "blog.noMatch": "Bu aramaya uyan yazı yok. Başka bir kelime ya da etiket dene.",
   "blog.posts": "yazı bulundu",
+  "term.intro.conn": "Bağlanılıyor…",
+  "term.intro.ready": "Bağlantı güvenli. Kilit ekranı açılıyor.",
   "motion.off": "Hareketi azalt",
   "motion.on": "Hareket azaltıldı"
 });
@@ -851,6 +853,8 @@ Object.assign(I18N.en, {
   "blog.allTags": "All",
   "blog.noMatch": "No posts match. Try another word or tag.",
   "blog.posts": "posts found",
+  "term.intro.conn": "Connecting…",
+  "term.intro.ready": "Secure connection. Opening the lock screen.",
   "motion.off": "Reduce motion",
   "motion.on": "Motion reduced"
 });

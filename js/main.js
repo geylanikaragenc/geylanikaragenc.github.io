@@ -440,27 +440,42 @@
   const FP_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg>';
 
   function log(text, cls) {
-    const p = document.createElement('p');
-    if (cls) p.className = cls;
-    p.textContent = text;
-    $('#term-log').appendChild(p);
-    p.scrollIntoView({ block: 'nearest' });
+    if (cls !== 'ok' && cls !== 'err') return;
+    const m = $('#term-msg'); if (!m) return;
+    m.className = 'term-msg ' + cls;
+    m.textContent = text.replace(/^\[ ?(OK|HATA) ?\] /, '');
+  }
+  /* açılışta terminal satırları yazılır, sonra yalnızca kilit ekranı kalır */
+  function playIntro(done) {
+    const box = $('#term-log');
+    const lines = [['$ ssh geylani@blog', 'cmd'], [t('term.intro.conn'), 'dim'], ['[ OK ] ' + t('term.intro.ready'), 'ok']];
+    if (reduced) { box.hidden = true; done(); return; }
+    box.hidden = false; box.classList.remove('gone'); box.innerHTML = ''; term.classList.add('intro');
+    let i = 0;
+    const next = () => {
+      if (!termOpen) { box.hidden = true; term.classList.remove('intro'); done(); return; }
+      if (i < lines.length) {
+        const p = document.createElement('p'); p.className = lines[i][1]; p.textContent = lines[i][0];
+        box.appendChild(p); i++; setTimeout(next, i === lines.length ? 700 : 450); return;
+      }
+      box.classList.add('gone');
+      setTimeout(() => { box.hidden = true; term.classList.remove('intro'); done(); }, 350);
+    };
+    next();
   }
   function buildTerm() {
-    const oldLog = termBuilt ? '' : ($('#term-log') ? $('#term-log').innerHTML : '');
     term.innerHTML = '<div class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>geylani@blog: ~</span>' +
       '<button class="mini" id="term-close" type="button">' + esc(t('term.close')) + '</button></div><div class="term-scroll">' +
-      '<div class="term-log" id="term-log" aria-live="polite">' + oldLog + '</div>' +
-      '<div class="tform fp-login" id="login-form" hidden><p class="pl">$ login · ' + esc(t('term.auth.intro')) + '</p>' +
+      '<div class="term-log" id="term-log" aria-hidden="true"></div>' +
+      '<p class="term-msg" id="term-msg" role="status" aria-live="polite"></p>' +
+      '<div class="tform fp-login" id="login-form" hidden>' +
       '<button class="fp-btn" id="fp-btn" type="button">' + FP_SVG + '<span id="fp-lbl">' + esc(t('term.fp.login')) + '</span></button>' +
       '<p class="mut fp-note" id="fp-note"></p>' +
-      '<p class="t-or" aria-hidden="true"><span>' + esc(t('term.pw.or')) + '</span></p>' +
       '<form class="pw-form" id="pw-form" autocomplete="on"><input type="text" name="username" value="geylani" autocomplete="username" hidden>' +
-      '<label class="pl" for="pw-in" id="pw-lbl">$ ' + esc(t('term.pw.label')) + '</label>' +
-      '<input class="tin" id="pw-in" type="password" autocomplete="current-password" maxlength="200" spellcheck="false">' +
+      '<label class="sr" for="pw-in" id="pw-lbl">' + esc(t('term.pw.label')) + '</label>' +
+      '<input class="tin" id="pw-in" type="password" autocomplete="current-password" maxlength="200" spellcheck="false" placeholder="' + esc(t('term.pw.label')) + '">' +
       '<input class="tin" id="pw-in2" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" hidden aria-label="' + esc(t('term.pw.again')) + '" placeholder="' + esc(t('term.pw.again')) + '">' +
-      '<div class="trow"><button class="tbtn" id="pw-btn" type="submit">' + esc(t('term.pw.login')) + '</button>' +
-      '<button class="tbtn ghost" id="pw-show" type="button" aria-pressed="false">' + esc(t('term.pw.show')) + '</button></div>' +
+      '<button class="tbtn" id="pw-btn" type="submit">' + esc(t('term.pw.login')) + '</button>' +
       '<p class="mut fp-note" id="pw-note"></p></form></div>' +
       '<form class="tform" id="compose-form" hidden><label class="pl" for="post-text">$ nano yeni-yazi.md</label>' +
       '<textarea class="tarea" id="post-text" placeholder="' + esc(t('term.placeholder')) + '"></textarea>' +
@@ -484,12 +499,6 @@
     term.addEventListener('keydown', e => trap(term, e));
     $('#fp-btn').addEventListener('click', doLogin);
     $('#pw-form').addEventListener('submit', e => { e.preventDefault(); doPwLogin(); });
-    $('#pw-show').addEventListener('click', () => {
-      const on = $('#pw-show').getAttribute('aria-pressed') !== 'true';
-      $('#pw-show').setAttribute('aria-pressed', String(on));
-      $('#pw-show').textContent = t(on ? 'term.pw.hide' : 'term.pw.show');
-      ['#pw-in', '#pw-in2'].forEach(q => { $(q).type = on ? 'text' : 'password'; });
-    });
     $('#setpw-btn').addEventListener('click', () => toggleSetPw());
     $('#setpw-cancel').addEventListener('click', () => toggleSetPw(false));
     $('#setpw-form').addEventListener('submit', e => { e.preventDefault(); doSetPw(); });
@@ -512,7 +521,8 @@
       : auth.passkey === false ? t('term.fp.noneYet') : '';
     $('#fp-btn').hidden = !fpOk || (!setup && auth.passkey === false);
     const pwSetup = setup, pwNone = !setup && auth.password === false;
-    $('#pw-lbl').textContent = '$ ' + t(pwSetup ? 'term.pw.setLabel' : 'term.pw.label');
+    $('#pw-lbl').textContent = t(pwSetup ? 'term.pw.setLabel' : 'term.pw.label');
+    $('#pw-in').placeholder = t(pwSetup ? 'term.pw.setLabel' : 'term.pw.label');
     $('#pw-in').autocomplete = pwSetup ? 'new-password' : 'current-password';
     $('#pw-in2').hidden = !pwSetup;
     $('#pw-btn').textContent = t(pwSetup ? 'term.pw.setFirst' : 'term.pw.login');
@@ -522,6 +532,7 @@
   function applyStatus(s) { registered = !!s.registered; auth.passkey = !!s.passkey; auth.password = !!s.password; }
   function showLogin() {
     $('#login-form').hidden = false; $('#compose-form').hidden = true; $('#setpw-form').hidden = true; setFpLabel();
+    if ($('#term-msg').classList.contains('ok')) $('#term-msg').textContent = '';
     focusQ($('#fp-btn').hidden ? $('#pw-in') : $('#fp-btn'));
     PasskeyBlog.status().then(s => { applyStatus(s); setFpLabel(); }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
   }
@@ -580,8 +591,8 @@
   function openTerm() {
     if (!termBuilt) buildTerm();
     if (!termOpen) { termOpener = document.activeElement; term.hidden = false; termOpen = true; document.body.style.overflow = 'hidden'; }
-    if (!greeted) { greeted = true; log('$ ssh geylani@blog', 'dim'); }
-    showPanel();
+    if (!greeted) { greeted = true; playIntro(showPanel); }
+    else showPanel();
   }
   function closeTerm(fromRoute) {
     if (!termOpen) return;
