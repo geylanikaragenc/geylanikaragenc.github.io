@@ -58,3 +58,15 @@
 .dm-list b{font-weight:600}
 .dm-list span:not(.sr){color:var(--mut);font-size:14px;line-height:1.45}
 .proj.dm .app-cta{margin-top:20px}
+/* Demolar: üst çizgi ve boşluk */
+.proj.dm{border-top:0;padding-top:24px}
+/* Giriş künyesi: dördüncü sütun "Şu an" */
+@media (min-width:641px){.meta{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1040px}}
+/* Tablet kilit ekranı: duyurular bildirim olarak */
+.lk-notes{position:relative;list-style:none;margin:0;padding:0;width:min(420px,100%);display:flex;flex-direction:column;gap:8px;text-align:left}
+.lk-note{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;background:rgba(10,24,28,.55);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#e2f1ed;text-decoration:none;font-size:14px;line-height:1.35}
+a.lk-note:hover,a.lk-note:focus-visible{border-color:var(--aqua)}
+.lk-note b{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--aqua)}
+.lk-note span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (max-width:640px){.lk-notes li+li{display:none}.lk-note{padding:8px 12px;font-size:13px}}
+@media (max-height:700px){.lk-notes li:nth-child(n+3){display:none}}

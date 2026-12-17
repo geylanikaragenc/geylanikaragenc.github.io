@@ -438,6 +438,16 @@
     track.innerHTML = set + set.replace('class="tick-set"', 'class="tick-set" aria-hidden="true"');
     $$('.tick-set[aria-hidden] a', track).forEach(a => a.setAttribute('tabindex', '-1'));
     track.style.setProperty('--tick-dur', Math.max(24, (setW * reps) / 36) + 's');
+    /* aynı duyurular tabletin kilit ekranında bildirim olarak */
+    const notes = $('#tb-notes');
+    if (notes) {
+      const fb = POSTS.length ? null : ['#projeler/codlab', '#projeler/quatro', '#iletisim'];
+      notes.innerHTML = items.slice(0, 3).map((it, i) => {
+        const href = it.id ? '#yazi-' + it.id : (fb ? fb[i] : '');
+        const body = '<b>' + esc(t('tick.label')) + '</b><span>' + esc(it.text) + '</span>';
+        return '<li>' + (href ? '<a class="lk-note" href="' + esc(href) + '">' + body + '</a>' : '<div class="lk-note">' + body + '</div>') + '</li>';
+      }).join('');
+    }
   }
   window.addEventListener('resize', () => { clearTimeout(renderTicker.tm); renderTicker.tm = setTimeout(renderTicker, 250); });
 

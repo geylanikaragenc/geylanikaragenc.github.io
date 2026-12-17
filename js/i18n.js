@@ -976,3 +976,13 @@ Object.assign(I18N.en, {
   "dm.lg": "Logo concepts",
   "dm.lg.d": "Three logo directions and palettes for fictional brands"
 });
+Object.assign(I18N.tr, {
+  "hero.m.now": "Şu an",
+  "hero.m.nowv": "IDS/IPS ve kriptografi çalışıyorum",
+  "lock.notes": "Bildirimler"
+});
+Object.assign(I18N.en, {
+  "hero.m.now": "Now",
+  "hero.m.nowv": "Studying IDS/IPS and cryptography",
+  "lock.notes": "Notifications"
+});
