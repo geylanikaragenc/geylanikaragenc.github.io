@@ -44,3 +44,5 @@
 .ab-oku .prose{padding-bottom:20px}
 /* Proje kartlarında canlı bağlantı ve proje sayfası düğmeleri yan yana */
 .app-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* Sertifikalar: LinkedIn bağlantısı */
+.cert-li{margin:10px 0 0;font-size:14px}.cert-li a{color:var(--aqua)}
