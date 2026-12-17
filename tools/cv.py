@@ -36,7 +36,7 @@ D = {
              ('Programlama', 'Python, C, JavaScript, HTML, CSS'),
              ('Veritabanı', 'SQL, PostgreSQL (Supabase), Oracle ve SQL Server söz dizimi'),
              ('Araçlar', 'Git, GitHub Actions, GitHub Pages, PWA/TWA · KVKK ve Play veri güvenliği beyanı')],
-  'certs': [('Ağ Temelleri', 'BTK Akademi · Ekim 2025'), ('Siber Güvenliğe Giriş', 'BTK Akademi · Ekim 2025')],
+  'certs': [('Ağ Temelleri', 'BTK Akademi · Ekim 2025', 'BozfxD1j78'), ('Siber Güvenliğe Giriş', 'BTK Akademi · Ekim 2025', 'D2xhEJ4ov4')], 'verify': 'Doğrula',
   'langs': [('Türkçe', 'ana dil'), ('İngilizce', 'B2'), ('Lehçe', 'başlangıç')],
  },
  'en': {
@@ -62,7 +62,7 @@ D = {
              ('Programming', 'Python, C, JavaScript, HTML, CSS'),
              ('Databases', 'SQL, PostgreSQL (Supabase), Oracle and SQL Server syntax'),
              ('Tools', 'Git, GitHub Actions, GitHub Pages, PWA/TWA · KVKK and Play data safety declarations')],
-  'certs': [('Network Fundamentals', 'BTK Academy · October 2025'), ('Introduction to Cybersecurity', 'BTK Academy · October 2025')],
+  'certs': [('Network Fundamentals', 'BTK Academy · October 2025', 'BozfxD1j78'), ('Introduction to Cybersecurity', 'BTK Academy · October 2025', 'D2xhEJ4ov4')], 'verify': 'Verify',
   'langs': [('Turkish', 'native'), ('English', 'B2'), ('Polish', 'beginner')],
  }}
 
@@ -87,7 +87,7 @@ def page(l, for_pdf=False):
       + sec('proj', '<dl class="cv-dl2">' + ''.join('<dt>' + E(a) + '</dt><dd>' + E(b) + '</dd>' for a, b in d['proj']) + '</dl>')
       + sec('skills', '<dl class="cv-dl2">' + ''.join('<dt>' + E(a) + '</dt><dd>' + E(b) + '</dd>' for a, b in d['skills']) + '</dl>')
       + '<div class="cv-two">'
-      + sec('certs', '<ul class="cv-plain">' + ''.join('<li><b>' + E(a) + '</b> <span>' + E(b) + '</span></li>' for a, b in d['certs']) + '</ul>')
+      + sec('certs', '<ul class="cv-plain">' + ''.join('<li><b>' + E(a) + '</b> <span>' + E(b) + ' · <a href="https://www.btkakademi.gov.tr/portal/certificate/validate?certificateId=' + c + '">' + E(d['verify']) + ' (' + c + ')</a></span></li>' for a, b, c in d['certs']) + '</ul>')
       + sec('langs', '<ul class="cv-plain">' + ''.join('<li><b>' + E(a) + '</b> <span>' + E(b) + '</span></li>' for a, b in d['langs']) + '</ul>')
       + '</div>')
     return ('<!doctype html>\n<html lang="' + l + '">\n<head>\n<meta charset="utf-8">\n'

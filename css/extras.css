@@ -46,3 +46,7 @@
 .app-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 /* Sertifikalar: LinkedIn bağlantısı */
 .cert-li{margin:10px 0 0;font-size:14px}.cert-li a{color:var(--aqua)}
+/* Sertifikalar: doğrulama ve PDF bağlantıları */
+.list li .mut:nth-child(3){grid-column:1}
+.list li .cert-v{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:14px}
+.cert-v a{color:var(--aqua)}
