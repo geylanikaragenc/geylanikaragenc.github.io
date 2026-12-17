@@ -21,3 +21,9 @@ html[lang=tr] .gk-new span[lang=en],html[lang=en] .gk-new span[lang=tr],.gk-new 
 #tick-track{animation:none}
 #tick-track .tick-set[aria-hidden]{display:none!important}
 #tick-track [hidden]{display:none!important}
+
+@media(max-width:900px){
+  .bar.open .bar-row{z-index:1}
+  .bar.open .ticker{visibility:hidden}
+  .bar.open .links{max-height:calc(100dvh - 60px);overflow-y:auto}
+}
