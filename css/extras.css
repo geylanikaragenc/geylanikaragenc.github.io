@@ -50,3 +50,11 @@
 .list li .mut:nth-child(3){grid-column:1}
 .list li .cert-v{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:14px}
 .cert-v a{color:var(--aqua)}
+/* Projeler: Demolar uygulaması */
+.proj.dm{display:block}
+.dm-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.dm-list a{display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.dm-list a:hover,.dm-list a:focus-visible{border-color:var(--aqua);transform:translateY(-2px)}
+.dm-list b{font-weight:600}
+.dm-list span:not(.sr){color:var(--mut);font-size:14px;line-height:1.45}
+.proj.dm .app-cta{margin-top:20px}

@@ -77,7 +77,7 @@
   function boot(done) {
     const el = $('#boot');
     if (reduced || sstore('booted') || root.classList.contains('booted')) { el.hidden = true; done(); return; }
-    sstore('booted', '1');
+    sstore('booted', '1'); store('gk_seen', String(Date.now()));
     const out = $('#boot-lines');
     const lines = [t('boot.1'), t('boot.2'), t('boot.3'), '$ ./' + t('boot.4').replace(/\s+/g, '-')];
     const fmt = s => esc(s).replace('[ OK ]', '[ <span class="ok">OK</span> ]');
@@ -178,6 +178,7 @@
     hepsi: SV('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
     yazi: SV('<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h4"/>'),
     terminal: SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>'),
+    demolar: SV('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M10 12l-2 2 2 2M14 12l2 2-2 2"/>'),
     ozet: SV('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 15h7M8.5 18h5"/>')
   };
   const PAL = [['#56e0cb', '#2b7fff'], ['#ff6b5a', '#f5b638'], ['#a78bfa', '#ec4899'], ['#38bdf8', '#6366f1'], ['#22c55e', '#0ea5a4'], ['#f59e0b', '#ef4444'], ['#6366f1', '#22d3ee']];
@@ -194,7 +195,8 @@
       { id: 'codlab', name: 'QuaTro Codlab', ic: IC.codlab, c: ['#8b5cf6', '#ec4899'] },
       { id: 'store', name: 'QuaTro Store', ic: IC.store, c: ['#f59e0b', '#ef4444'] },
       { id: 'tablepay', name: 'TablePay', ic: IC.tablepay, c: ['#c8693f', '#7c2d12'] },
-      { id: 'rs', name: t('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] }];
+      { id: 'rs', name: t('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] },
+      { id: 'demolar', name: t('app.demos'), ic: IC.demolar, c: ['#64748b', '#0ea5e9'] }];
     if (f === 'egitim') return [
       { id: 'okul', name: t('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: t('app.courses'), ic: IC.dersler, c: PAL[0] },
       { id: 'sertifika', name: t('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: t('edu.langs'), ic: IC.diller, c: PAL[4] }];
