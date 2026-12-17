@@ -1,0 +1,35 @@
+/* CV sayfası: ekranda sade kart, baskıda ve PDF'te A4 */
+:root{--ink:#10201e;--mut:#51655f;--acc:#0f766e;--line:#d7e1de}
+*{box-sizing:border-box}
+html{background:#e9efed}
+body{margin:0;font:15px/1.55 'IBM Plex Sans',system-ui,sans-serif;color:var(--ink)}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.cv-bar{max-width:820px;margin:0 auto;padding:16px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.cv-bar span{display:flex;gap:16px;align-items:center}
+.cv-dl{background:var(--acc);color:#fff;padding:7px 14px;border-radius:999px;font-weight:600}
+.cv-dl:hover{text-decoration:none;background:#115e59}
+.cv{max-width:820px;margin:16px auto 40px;background:#fff;padding:44px 52px;border-radius:14px;box-shadow:0 20px 50px -30px rgba(0,0,0,.35)}
+.cv-head{border-bottom:2px solid var(--acc);padding-bottom:14px;margin-bottom:6px}
+h1{margin:0;font:700 34px/1.1 'Chakra Petch',sans-serif;letter-spacing:.01em}
+.cv-title{margin:4px 0 8px;color:var(--acc);font-weight:600}
+.cv-contact{margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--mut)}
+.cv-sec{margin-top:18px}
+h2{margin:0 0 8px;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{margin:0;font-size:15.5px;font-weight:600}
+p{margin:0}
+.cv-item+.cv-item{margin-top:12px}
+.cv-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.cv-date{flex:none;font-size:13px;color:var(--mut)}
+.cv-sub{color:var(--mut);font-size:14px}
+ul{margin:4px 0 0;padding-left:18px}li{margin:2px 0}
+.cv-dl2{margin:0;display:grid;grid-template-columns:170px 1fr;gap:6px 14px}
+.cv-dl2 dt{font-weight:600}.cv-dl2 dd{margin:0}
+.cv-two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.cv-plain{list-style:none;padding:0}.cv-plain span{color:var(--mut)}
+@media(max-width:640px){.cv{padding:26px 20px;border-radius:0;margin-top:10px}.cv-dl2,.cv-two{grid-template-columns:1fr}.cv-dl2 dd{margin-bottom:6px}.cv-row{flex-direction:column;gap:0}h1{font-size:28px}}
+@page{size:A4;margin:11mm 13mm}
+@media print{html,body{background:#fff}.cv-bar{display:none}.cv{box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}}
+body.pdf{font-size:9.3pt;line-height:1.42;background:#fff}
+body.pdf .cv{box-shadow:none;margin:0;padding:0;max-width:none;border-radius:0}
+body.pdf h1{font-size:24pt}body.pdf h3{font-size:10.5pt}body.pdf .cv-contact,body.pdf .cv-date,body.pdf .cv-sub{font-size:9pt}
+body.pdf h2{font-size:8.5pt}body.pdf .cv-sec{margin-top:9px}body.pdf li{margin:1px 0}body.pdf .cv-item+.cv-item{margin-top:7px}body.pdf .cv-dl2{grid-template-columns:120pt 1fr}

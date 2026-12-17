@@ -51,7 +51,8 @@
     { n: 'TablePay', k: 'tp.tag', u: '' },
     { n: 'QuaTro Studios', k: '', u: 'https://quatrostudios.com/' }
   ];
-  const EMAIL = 'geylanikaragenc@stu.aydin.edu.tr';
+  const EMAIL = 'geylani.karagenc34@gmail.com';
+  const SCHOOL = 'geylanikaragenc@stu.aydin.edu.tr';
   function skillLines(onlyUsed) {
     const S = window.SKILLS || [], l = L();
     return S.map(g => ({ cat: T('cat.' + g.cat), items: g.items.filter(i => !onlyUsed || i.s === 'used').map(i => i.n[l] || i.n.tr) }));
@@ -61,7 +62,7 @@
     if (id === 'about') return [T('hero.kicker'), '', T('hero.lead')].join('\n');
     if (id === 'skills') return skillLines(false).map(g => '# ' + g.cat + '\n' + g.items.map(x => '  - ' + x).join('\n')).join('\n');
     if (id === 'projects') return PROJECTS.map(p => '- ' + p.n + (p.k ? ' (' + T(p.k) + ')' : '') + (p.u ? '\n  ' + p.u : '')).join('\n');
-    if (id === 'contact') return [T('contact.lead'), '', 'E-posta / Email: ' + EMAIL, 'LinkedIn: https://www.linkedin.com/in/geylanikaragenc/', 'GitHub: https://github.com/geylanikaragenc', 'Instagram: @emre.maestro34'].join('\n');
+    if (id === 'contact') return [T('contact.lead'), '', 'E-posta / Email: ' + EMAIL, T('contact.school') + ': ' + SCHOOL, 'LinkedIn: https://www.linkedin.com/in/geylanikaragenc/', 'GitHub: https://github.com/geylanikaragenc', 'Instagram: @emre.maestro34'].join('\n');
     if (id === 'flagsinfo') return T('sh.flagsinfo');
     return '';
   }
@@ -209,7 +210,7 @@
       '<section><h4>' + esc(T('nav.skills')) + '</h4>' + sk.map(g => '<p class="qk-cat">' + esc(g.cat) + '</p><ul>' + li(g.items.map(esc)) + '</ul>').join('') + '</section>' +
       '<section><h4>' + esc(T('nav.projects')) + '</h4><ul>' + li(PROJECTS.map(p => (p.u ? '<a href="' + esc(p.u) + '" target="_blank" rel="noopener">' + esc(p.n) + '</a>' : '<b>' + esc(p.n) + '</b>') + (p.k ? ' <span class="qk-mut">' + esc(T(p.k)) + '</span>' : ''))) + '</ul>' +
       '<h4>' + esc(T('nav.education')) + '</h4><ul><li><b>' + esc(T('edu.school')) + '</b><br>' + esc(T('edu.degree')) + '<br><span class="qk-mut">' + esc(T('edu.date')) + '</span></li></ul>' +
-      '<h4>' + esc(T('nav.contact')) + '</h4><ul><li><a href="mailto:' + EMAIL + '">' + EMAIL + '</a></li><li><a href="https://www.linkedin.com/in/geylanikaragenc/" target="_blank" rel="noopener">linkedin.com/in/geylanikaragenc</a></li><li><a href="https://github.com/geylanikaragenc" target="_blank" rel="noopener">github.com/geylanikaragenc</a></li><li>geylanikaragenc.com</li></ul></section>' +
+      '<h4>' + esc(T('nav.contact')) + '</h4><ul><li><a href="mailto:' + EMAIL + '">' + EMAIL + '</a></li><li><a href="cv/">CV</a> · <a href="cv/en.html">CV (English)</a></li><li><span class="qk-mut">' + esc(T('contact.school')) + ':</span> <a href="mailto:' + SCHOOL + '">' + SCHOOL + '</a></li><li><a href="https://www.linkedin.com/in/geylanikaragenc/" target="_blank" rel="noopener">linkedin.com/in/geylanikaragenc</a></li><li><a href="https://github.com/geylanikaragenc" target="_blank" rel="noopener">github.com/geylanikaragenc</a></li><li>geylanikaragenc.com</li></ul></section>' +
       '</div>' +
       '<p class="qk-acts"><button class="chip qk-print" type="button">' + esc(T('q.print')) + '</button></p>' +
       '</article>';

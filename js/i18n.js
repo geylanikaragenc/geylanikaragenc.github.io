@@ -108,6 +108,7 @@ var I18N = {
     "contact.big": "Bağlantı kuralım.",
     "contact.lead": "Staj, proje, iş birliği ya da sadece bir merhaba. Yazman yeterli.",
     "contact.email": "E-posta",
+    "contact.school": "Okul e-postası",
     "contact.phone": "Telefon",
     "contact.phoneBtn": "Numarayı göster",
     "contact.copy": "Kopyala",
@@ -398,6 +399,7 @@ var I18N = {
     "contact.big": "Let's connect.",
     "contact.lead": "Internship, project, collaboration or just hello. Drop me a line.",
     "contact.email": "Email",
+    "contact.school": "School email",
     "contact.phone": "Phone",
     "contact.phoneBtn": "Show number",
     "contact.copy": "Copy",
@@ -808,7 +810,7 @@ Object.assign(I18N.tr, {
   "kvkk.p2": "Sitede üyelik, iletişim formu, reklam ya da takip çerezi yok ve senden kişisel bilgi istemiyorum. Tarayıcında yalnızca şu küçük ayarlar tutulur: seçtiğin dil, oyun rekorların, terminalde bulduğun bayraklar ve açılış animasyonunu gördüğün bilgisi. Blog yazma oturumu yalnızca site sahibinin cihazında tutulur. Bu ayarlar senin cihazında kalır, bana gönderilmez; tarayıcı verilerini silerek kaldırabilirsin.",
   "kvkk.p3": "Site GitHub Pages üzerinde barınır, blog yazıları Supabase üzerinden okunur. Bu hizmetler, bağlantının çalışması için IP adresi ve tarayıcı bilgisi gibi teknik kayıtları kendi gizlilik politikalarına göre işleyebilir ve sunucuları yurt dışında olabilir.",
   "kvkk.p4": "Bana e-posta ya da sosyal medyadan yazarsan adın, adresin ve mesajın yalnızca sana cevap vermek için kullanılır ve üçüncü kişilerle paylaşılmaz.",
-  "kvkk.p5": "KVKK'nın 11. maddesi uyarınca kişisel verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme ve işlemeye itiraz etme haklarına sahipsin. Bu haklar için geylanikaragenc@stu.aydin.edu.tr adresine yazabilirsin.",
+  "kvkk.p5": "KVKK'nın 11. maddesi uyarınca kişisel verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme ve işlemeye itiraz etme haklarına sahipsin. Bu haklar için geylani.karagenc34@gmail.com adresine yazabilirsin.",
   "kvkk.p6": "Bu sitedeki metinler, tasarım, kod, oyunlar ve görseller Geylani Karagenç'e aittir ve izinsiz kopyalanamaz, çoğaltılamaz ya da kullanılamaz. QuaTro Studios, Geylani Karagenç ile Yusuf Muammer Yıldız'ın ortak stüdyosudur. Sitedeki oyunlar bu site için sıfırdan yazılmıştır. Yazı tipleri kendi açık lisanslarıyla kullanılır.",
   "kvkk.date": "Son güncelleme: 15 Aralık 2026"
 });
@@ -830,7 +832,7 @@ Object.assign(I18N.en, {
   "kvkk.p2": "The site has no accounts, contact form, ads or tracking cookies, and I don't ask for your personal details. Your browser only keeps a few small settings: your language, your game records, the terminal flags you found and whether you have seen the intro. The blog writing session is kept only on the site owner's device. These settings stay on your device and are never sent to me; you can remove them by clearing your browser data.",
   "kvkk.p3": "The site is hosted on GitHub Pages, and blog posts are read from Supabase. To make the connection work, these services may process technical records such as your IP address and browser details under their own privacy policies, and their servers may be outside Türkiye.",
   "kvkk.p4": "If you write to me by email or social media, your name, address and message are used only to reply to you and are not shared with anyone else.",
-  "kvkk.p5": "Under Article 11 of the KVKK you have the right to learn whether your data is processed, to request information, to ask for correction or deletion, and to object. For any of these, write to geylanikaragenc@stu.aydin.edu.tr.",
+  "kvkk.p5": "Under Article 11 of the KVKK you have the right to learn whether your data is processed, to request information, to ask for correction or deletion, and to object. For any of these, write to geylani.karagenc34@gmail.com.",
   "kvkk.p6": "The texts, design, code, games and images on this site belong to Geylani Karagenç and may not be copied, reproduced or used without permission. QuaTro Studios is the joint studio of Geylani Karagenç and Yusuf Muammer Yıldız. The games on this site were written from scratch for it. Fonts are used under their own open licences.",
   "kvkk.date": "Last updated: 15 December 2026"
 });

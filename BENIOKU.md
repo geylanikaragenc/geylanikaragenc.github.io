@@ -16,6 +16,7 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `.well-known/security.txt` | Güvenlik açığı bildirme iletişimi (RFC 9116); `Expires` tarihi dolmadan yenile |
 | `gizli/` | Mini CTF bayraklarından biri (robots.txt'de bilerek gizlenmiş) |
 | `tools/rss.cjs`, `.github/workflows/rss.yml` | RSS beslemesini (`feed.xml`) saatte bir yeniler |
+| `tools/cv.py`, `cv/`, `css/cv.css` | CV sayfaları (TR/EN) ve PDF'leri. İçeriği `tools/cv.py` içinde değiştir, sonra `python3 tools/cv.py` çalıştır (PDF için weasyprint gerekir). Telefon ve askerlik bilgisi bilerek yok. |
 | `js/skills.js` | Yetenekler ve kanıtları |
 | `js/courses.js` | Bölüm dersleri (bu dönem / tamamlanan); yeni dönemde buradan güncellenir |
 | `js/markdown.js` | Yazıları biçimlendiren küçük çevirici |
