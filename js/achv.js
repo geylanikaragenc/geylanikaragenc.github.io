@@ -1,0 +1,138 @@
+/* Başarımlar: siteyi gezerken açılan küçük rozetler ve birkaç gizli sürpriz.
+   Her şey yalnızca bu tarayıcıda (localStorage) saklanır; sunucuya bir şey gitmez. */
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const L = () => (document.documentElement.lang === 'en' ? 'en' : 'tr');
+  const T = k => { const D = window.I18N || {}; return ((D[L()] || {})[k]) || ((D.tr || {})[k]) || k; };
+
+  /* sıra görünümdeki sıradır; gizliler açılana kadar ??? görünür */
+  const LIST = [
+    { id: 'explorer', ic: 'M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z' },
+    { id: 'first_flag', ic: 'M5 21V4M5 4h11l-2 4 2 4H5' },
+    { id: 'all_flags', ic: 'M4 21V4M4 4h8l-1.5 3L12 10H4M14 6h6l-1.5 3L20 12h-6' },
+    { id: 'daily', ic: 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4M9 14l2 2 4-4' },
+    { id: 'streak3', ic: 'M12 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 0-7z' },
+    { id: 'streak7', ic: 'M12 2c1.5 3.5 6 5 6 10a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 3 1.5 4 3 4 0-4-1.5-5 0-8z' },
+    { id: 'sharp', ic: 'M12 5C6 5 2.5 12 2.5 12S6 19 12 19s9.5-7 9.5-7S18 5 12 5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z' },
+    { id: 'gamer', ic: 'M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.5 1.6L15 14H9l-1.5 1.6A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13.5h.01' },
+    { id: 'bilingual', ic: 'M3 5h10M8 3v2M5 5c0 4 3 7 6 8M11 5c0 4-3 7-7 9M13 21l4-10 4 10M14.5 17h5' },
+    { id: 'cv', ic: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7' },
+    { id: 'night', hidden: true, ic: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' },
+    { id: 'sudo', hidden: true, ic: 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2' },
+    { id: 'rm', hidden: true, ic: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6' },
+    { id: 'konami', hidden: true, ic: 'M12 4v16M4 12h16M7 7l10 10M17 7L7 17' }
+  ];
+  const IDS = LIST.map(a => a.id);
+  const KEY = 'gk.achv';
+  function load() {
+    try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object') return { got: o.got && typeof o.got === 'object' ? o.got : {}, sets: o.sets && typeof o.sets === 'object' ? o.sets : {} }; } catch (e) { /* bozuk kayıt */ }
+    return { got: {}, sets: {} };
+  }
+  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* gizli sekme */ } }
+
+  /* ---------- bildirim ---------- */
+  let toastEl = null, toastTimer = 0;
+  const queue = [];
+  function toast(id) {
+    queue.push(id);
+    if (queue.length === 1) nextToast();
+  }
+  function nextToast() {
+    if (!queue.length) return;
+    if (!toastEl) {
+      toastEl = document.createElement('a');
+      toastEl.className = 'ach-toast'; toastEl.href = '#araclar/basarim';
+      toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
+      toastEl.hidden = true;
+      document.body.appendChild(toastEl);
+    }
+    const id = queue[0];
+    toastEl.innerHTML = '<span class="ach-tic">' + svg(LIST.find(a => a.id === id).ic) + '</span><span><small>' + esc(T('ac.unlocked')) + '</small><b>' + esc(T('ac.' + id)) + '</b></span>';
+    toastEl.hidden = false; toastEl.classList.remove('out');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.add('out');
+      setTimeout(() => { toastEl.hidden = true; queue.shift(); nextToast(); }, 300);
+    }, 3600);
+  }
+  const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+
+  /* ---------- açma ---------- */
+  function unlock(id, quiet) {
+    if (IDS.indexOf(id) < 0) return false;
+    const st = load();
+    if (st.got[id]) return false;
+    st.got[id] = Date.now(); save(st);
+    if (!quiet) toast(id);
+    const el = $('#ac-body');
+    if (el && !el.closest('[hidden]')) render(el);
+    return true;
+  }
+  function track(set, value, need, id) {
+    const st = load(), a = Array.isArray(st.sets[set]) ? st.sets[set] : [];
+    if (a.indexOf(value) < 0) { a.push(value); st.sets[set] = a; save(st); }
+    if (a.length >= need) unlock(id);
+  }
+
+  /* daha önce bulunan bayrakları ve bulmaca serisini sessizce say */
+  function sync() {
+    try {
+      const f = JSON.parse(localStorage.getItem('gk.flags') || '[]');
+      if (Array.isArray(f) && f.length) { unlock('first_flag', true); if (f.length >= 6) unlock('all_flags', true); }
+      const d = JSON.parse(localStorage.getItem('gk.daily') || '{}');
+      if (d && d.best >= 1) unlock('daily', true);
+      if (d && d.best >= 3) unlock('streak3', true);
+      if (d && d.best >= 7) unlock('streak7', true);
+    } catch (e) { /* bozuk kayıt */ }
+  }
+
+  /* ---------- sürprizler ---------- */
+  const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  let kpos = 0;
+  document.addEventListener('keydown', e => {
+    const k = String(e.key || '').toLowerCase();
+    kpos = k === KONAMI[kpos] ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
+    if (kpos === KONAMI.length) {
+      kpos = 0;
+      const root = document.documentElement;
+      const calm = root.classList.contains('az') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (!calm) { root.classList.add('ach-glitch'); setTimeout(() => root.classList.remove('ach-glitch'), 2400); }
+      try { console.log('%c↑↑↓↓←→←→BA', 'font:700 18px monospace;color:#f5b638'); } catch (err) { /* konsol yok */ }
+      unlock('konami');
+    }
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (a && /(^|\/)cv\//.test(a.getAttribute('href'))) unlock('cv');
+    if (e.target.closest && e.target.closest('#lang-btn')) unlock('bilingual');
+  });
+
+  /* ---------- görünüm ---------- */
+  function render(el) {
+    const st = load(), n = IDS.filter(id => st.got[id]).length;
+    const fmt = ms => { try { return new Date(ms).toLocaleDateString(L() === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
+    el.innerHTML =
+      '<p class="ac-prog"><b>' + n + ' / ' + LIST.length + '</b> ' + esc(T('ac.progress')) + '</p>' +
+      '<progress class="ac-bar" max="' + LIST.length + '" value="' + n + '"></progress>' +
+      '<ul class="ac-grid">' + LIST.map(a => {
+        const got = !!st.got[a.id], secret = a.hidden && !got;
+        return '<li class="ac-item' + (got ? ' got' : '') + '">' +
+          '<span class="ac-ic">' + svg(secret ? 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01' : a.ic) + '</span>' +
+          '<span class="ac-tx"><b>' + esc(secret ? '???' : T('ac.' + a.id)) + '</b><span>' + esc(secret ? T('ac.secret') : T('ac.' + a.id + '.d')) + '</span>' +
+          (got ? '<small>' + esc(fmt(st.got[a.id])) + '</small>' : '') + '</span>' +
+          '<span class="vh">' + esc(got ? T('ac.done') : T('ac.locked')) + '</span></li>';
+      }).join('') + '</ul>';
+  }
+
+  window.Achv = {
+    unlock, track,
+    show() { const el = $('#ac-body'); if (el) render(el); },
+    list: () => LIST.map(a => a.id),
+    _reset() { save({ got: {}, sets: {} }); }
+  };
+  sync();
+  const h = new Date().getHours();
+  if (h >= 0 && h < 5) setTimeout(() => unlock('night'), 4000);
+})();

@@ -37,11 +37,11 @@
   const D = {
     tr: {
       files: { 'hakkimda.txt': 'about', 'yetenekler.txt': 'skills', 'projeler.txt': 'projects', 'iletisim.txt': 'contact', 'bayraklar.txt': 'flagsinfo' },
-      places: { yetenekler: 'yetenekler', projeler: 'projeler', egitim: 'egitim', blog: 'blog', oyunlar: 'oyunlar', ozet: 'araclar/ozet', gunluk: 'araclar/gunluk', iletisim: 'iletisim', tablet: 'tablet' }
+      places: { yetenekler: 'yetenekler', projeler: 'projeler', egitim: 'egitim', blog: 'blog', oyunlar: 'oyunlar', ozet: 'araclar/ozet', gunluk: 'araclar/gunluk', basarimlar: 'araclar/basarim', iletisim: 'iletisim', tablet: 'tablet' }
     },
     en: {
       files: { 'about.txt': 'about', 'skills.txt': 'skills', 'projects.txt': 'projects', 'contact.txt': 'contact', 'flags.txt': 'flagsinfo' },
-      places: { skills: 'yetenekler', projects: 'projeler', education: 'egitim', blog: 'blog', games: 'oyunlar', summary: 'araclar/ozet', daily: 'araclar/gunluk', contact: 'iletisim', tablet: 'tablet' }
+      places: { skills: 'yetenekler', projects: 'projeler', education: 'egitim', blog: 'blog', games: 'oyunlar', summary: 'araclar/ozet', daily: 'araclar/gunluk', achievements: 'araclar/basarim', contact: 'iletisim', tablet: 'tablet' }
     }
   };
   const PROJECTS = [
@@ -150,6 +150,7 @@
           f.push(h); saveFound(f);
           print('[ OK ] ' + T('sh.flagOk') + ' ' + f.length + '/' + FLAGS.length, 'sh-ok');
           if (f.length === FLAGS.length) print(T('sh.flagAll'), 'sh-ok');
+          if (window.Achv) { Achv.unlock('first_flag'); if (f.length === FLAGS.length) Achv.unlock('all_flags'); }
         }).catch(() => print(T('sh.noCrypto'), 'sh-err'));
         break;
       }
@@ -158,8 +159,8 @@
         print(FLAGS.map((x, i) => (f.indexOf(x.h) >= 0 ? '[x] ' : '[ ] ') + (i + 1) + '. ' + x.hint[l]).join('\n') + '\n\n' + f.length + '/' + FLAGS.length);
         break;
       }
-      case 'sudo': print(T('sh.sudo'), 'sh-err'); break;
-      case 'rm': print(T('sh.rm'), 'sh-err'); break;
+      case 'sudo': print(T('sh.sudo'), 'sh-err'); if (window.Achv) Achv.unlock('sudo'); break;
+      case 'rm': print(T('sh.rm'), 'sh-err'); if (window.Achv) Achv.unlock('rm'); break;
       case 'exit': go('araclar'); break;
       default: {
         const near = CMDS.find(c => c[0] === cmd[0]);

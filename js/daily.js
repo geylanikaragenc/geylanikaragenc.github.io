@@ -115,6 +115,7 @@
         s.days[iso] = d; save(s);
         $('.dc-st', el).textContent = s.streak; $('.dc-best', el).textContent = s.best;
         done(); share.focus();
+        if (window.Achv) { Achv.unlock('daily'); if (s.streak >= 3) Achv.unlock('streak3'); if (s.streak >= 7) Achv.unlock('streak7'); if (d.tries === 1 && !d.hint) Achv.unlock('sharp'); }
       } else {
         s.days[iso] = d; save(s);
         msg.className = 'dc-msg dc-err';

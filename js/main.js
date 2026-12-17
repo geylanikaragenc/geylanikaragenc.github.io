@@ -180,6 +180,7 @@
     yazi: SV('<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h4"/>'),
     terminal: SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>'),
     demolar: SV('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M10 12l-2 2 2 2M14 12l2 2-2 2"/>'),
+    basarim: SV('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/>'),
     gunluk: SV('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M10.5 13.5a1.6 1.6 0 1 1 2.3 1.4c-.5.3-.8.7-.8 1.2M12 18.5h.01"/>'),
     ozet: SV('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 15h7M8.5 18h5"/>')
   };
@@ -205,7 +206,8 @@
     if (f === 'blog') return [{ id: 'giris', name: t('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }, { id: 'hepsi', name: t('app.all'), ic: IC.hepsi, c: PAL[2] }]
       .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, lang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
     if (f === 'araclar') return [{ id: 'ozet', name: t('app.quick'), ic: IC.ozet, c: ['#56e0cb', '#2b7fff'] }, { id: 'terminal', name: 'Terminal', ic: IC.terminal, c: ['#1e293b', '#0f766e'] },
-      { id: 'gunluk', name: t('app.daily'), ic: IC.gunluk, c: ['#f5b638', '#ec4899'] }];
+      { id: 'gunluk', name: t('app.daily'), ic: IC.gunluk, c: ['#f5b638', '#ec4899'] },
+      { id: 'basarim', name: t('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] }];
     if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: t('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
     return [];
   }
@@ -273,6 +275,7 @@
   function openFolder(f, scroll) {
     if (curApp) closeApp();
     curFolder = f; renderFolder();
+    if (window.Achv) Achv.track('folders', f, FOLDERS.length, 'explorer');
     tbHome.hidden = false; tbFolder.hidden = false; tbApp.hidden = true;
     tablet.classList.add('in-folder');
     focusQ($('.tf-app', tfGrid));
@@ -307,6 +310,8 @@
     if (f === 'egitim') placeTimeline();
     if (f === 'araclar' && window.Shell) Shell.show(id);
     if (f === 'araclar' && id === 'gunluk' && window.Daily) Daily.show();
+    if (f === 'araclar' && id === 'basarim' && window.Achv) Achv.show();
+    if (window.Achv) { Achv.track('folders', f, FOLDERS.length, 'explorer'); if (f === 'oyunlar') Achv.track('games', id, 3, 'gamer'); }
     if (f === 'blog' && target) focusTarget();
     focusQ($('#tb-back'));
     if (scroll) showTablet();
@@ -322,7 +327,7 @@
   }
   function tbRefresh() {
     renderHome();
-    if (curApp) { tbTitle.textContent = appName(curFolder, curApp); tbBackLbl.textContent = t(FNAME[curFolder]); if (curFolder === 'oyunlar') Games.start(curApp); if (curFolder === 'araclar' && window.Shell) Shell.show(curApp); if (curFolder === 'araclar' && curApp === 'gunluk' && window.Daily) Daily.show(); }
+    if (curApp) { tbTitle.textContent = appName(curFolder, curApp); tbBackLbl.textContent = t(FNAME[curFolder]); if (curFolder === 'oyunlar') Games.start(curApp); if (curFolder === 'araclar' && window.Shell) Shell.show(curApp); if (curFolder === 'araclar' && curApp === 'gunluk' && window.Daily) Daily.show(); if (curFolder === 'araclar' && curApp === 'basarim' && window.Achv) Achv.show(); }
     else if (curFolder) renderFolder();
   }
   $('#tb-back').addEventListener('click', goBack);

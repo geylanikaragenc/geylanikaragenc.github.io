@@ -14,6 +14,7 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `data/posts.json` | Eski yazılar için yedek kaynak |
 | `js/shell.js` | Araçlar klasörü: herkese açık terminal, mini CTF ve hızlı bakış |
 | `js/daily.js` | Araçlar > Günün bulmacası: tarihten üretilen günlük bulmaca (Sezar, Base64, hex, ikilik, Mors, soru); seri tarayıcıda saklanır. Kelime ve soru eklemek için `WORDS` ve `TRIVIA` listeleri |
+| `js/achv.js` | Araçlar > Başarımlar: 14 rozet (4 gizli), açılınca köşede bildirim; Konami kodu sürprizi. Kayıt yalnızca tarayıcıda (`gk.achv`). Yeni başarım için `LIST`e ekle, `ac.<id>` ve `ac.<id>.d` metinlerini iki dile yaz, `Achv.unlock(id)` çağır |
 | `.well-known/security.txt` | Güvenlik açığı bildirme iletişimi (RFC 9116); `Expires` tarihi dolmadan yenile |
 | `gizli/` | Mini CTF bayraklarından biri (robots.txt'de bilerek gizlenmiş) |
 | `tools/rss.cjs`, `.github/workflows/rss.yml` | RSS beslemesini (`feed.xml`) saatte bir yeniler |
