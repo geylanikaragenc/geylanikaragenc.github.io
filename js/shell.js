@@ -37,11 +37,11 @@
   const D = {
     tr: {
       files: { 'hakkimda.txt': 'about', 'yetenekler.txt': 'skills', 'projeler.txt': 'projects', 'iletisim.txt': 'contact', 'bayraklar.txt': 'flagsinfo' },
-      places: { yetenekler: 'yetenekler', projeler: 'projeler', egitim: 'egitim', blog: 'blog', oyunlar: 'oyunlar', ozet: 'araclar/ozet', iletisim: 'iletisim', tablet: 'tablet' }
+      places: { yetenekler: 'yetenekler', projeler: 'projeler', egitim: 'egitim', blog: 'blog', oyunlar: 'oyunlar', ozet: 'araclar/ozet', gunluk: 'araclar/gunluk', iletisim: 'iletisim', tablet: 'tablet' }
     },
     en: {
       files: { 'about.txt': 'about', 'skills.txt': 'skills', 'projects.txt': 'projects', 'contact.txt': 'contact', 'flags.txt': 'flagsinfo' },
-      places: { skills: 'yetenekler', projects: 'projeler', education: 'egitim', blog: 'blog', games: 'oyunlar', summary: 'araclar/ozet', contact: 'iletisim', tablet: 'tablet' }
+      places: { skills: 'yetenekler', projects: 'projeler', education: 'egitim', blog: 'blog', games: 'oyunlar', summary: 'araclar/ozet', daily: 'araclar/gunluk', contact: 'iletisim', tablet: 'tablet' }
     }
   };
   const PROJECTS = [
