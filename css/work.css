@@ -1,0 +1,23 @@
+html[lang=tr] .gk-new span[lang=en],html[lang=en] .gk-new span[lang=tr],.gk-new [hidden]{display:none!important}
+.gk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:28px 0}
+.gk-grid a{display:block;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:linear-gradient(132deg,var(--bg3),var(--bg2));padding:24px}
+.gk-grid a:hover,.gk-grid a:focus-visible{border-color:var(--aqua)}
+.gk-new small{color:var(--aqua);font:500 14px var(--mono)}
+.gk-grid h3{font:700 25px var(--disp);margin:16px 0 6px}
+.gk-grid p{margin:0;color:#b6d2cd;font-size:16px}
+.gk-links{display:flex;gap:12px 22px;flex-wrap:wrap;align-items:center;margin:22px 0}
+.gk-links a:not(.btn),.gk-new details a{color:var(--aqua);text-underline-offset:4px;overflow-wrap:anywhere}
+.gk-new details{border-top:1px solid var(--line);padding:14px 0}.gk-new summary{cursor:pointer;font:600 19px var(--sans);padding:8px 0}
+.gk-new input{color:var(--ink);background:var(--bg3);padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;max-width:100%;margin:8px 0}
+.gk-pro{max-width:1080px;padding:18px max(5vw,18px) 60px;margin:auto}
+.gk-pro h1{font:700 clamp(38px,7vw,78px)/1.1 var(--disp);letter-spacing:-.04em;margin:18px 0;text-transform:none;color:var(--ink)}
+.gk-pro h2{margin:48px 0 20px;font:700 clamp(24px,4vw,34px) var(--disp)}
+.gk-pro nav:first-child{justify-content:space-between;margin-bottom:52px}
+@media(max-width:540px){.gk-new.ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gk-new.ctas a{font-size:14px;padding:10px;justify-content:center;text-align:center;min-height:46px}.gk-new.ctas a:nth-child(3){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.tick-set[aria-hidden]{display:none!important}}
+.az .tick-set[aria-hidden]{display:none!important}
+/* One set of headlines, scrollable by mouse, keyboard and touch. */
+#tick-view{overflow-x:auto;scrollbar-width:thin}
+#tick-track{animation:none}
+#tick-track .tick-set[aria-hidden]{display:none!important}
+#tick-track [hidden]{display:none!important}
