@@ -20,6 +20,7 @@
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-alt]').forEach(el => { el.alt = t(el.getAttribute('data-i18n-alt')); });
     $$('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'))); });
+    $$('[data-href-en]').forEach(el => { if (!el.dataset.hrefTr) el.dataset.hrefTr = el.getAttribute('href'); el.setAttribute('href', lang === 'en' ? el.dataset.hrefEn : el.dataset.hrefTr); });
     root.lang = lang;
     $('#lang-btn').lang = lang === 'tr' ? 'en' : 'tr';
     const md = $('meta[name="description"]');

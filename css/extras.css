@@ -42,3 +42,5 @@
 /* Hakkımda: okuma penceresi açılınca kurulum terminali kapanır */
 .ab-sahne.oku .ab-term{opacity:0;visibility:hidden;filter:none;pointer-events:none;transform:translateY(18px) scale(.9);transition:transform .35s ease-in,opacity .3s,visibility 0s .35s}
 .ab-oku .prose{padding-bottom:20px}
+/* Proje kartlarında canlı bağlantı ve proje sayfası düğmeleri yan yana */
+.app-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}

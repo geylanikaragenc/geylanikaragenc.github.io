@@ -17,6 +17,7 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `gizli/` | Mini CTF bayraklarından biri (robots.txt'de bilerek gizlenmiş) |
 | `tools/rss.cjs`, `.github/workflows/rss.yml` | RSS beslemesini (`feed.xml`) saatte bir yeniler |
 | `tools/cv.py`, `cv/`, `css/cv.css` | CV sayfaları (TR/EN) ve PDF'leri. İçeriği `tools/cv.py` içinde değiştir, sonra `python3 tools/cv.py` çalıştır (PDF için weasyprint gerekir). Telefon ve askerlik bilgisi bilerek yok. |
+| `tools/projeler.js`, `projeler/`, `css/proje.css` | Her proje için TR/EN ayrıntı sayfası. Metinler `js/i18n.js`'ten okunur; metni orada değiştirip `node tools/projeler.js` çalıştır. Rol bilgisi yalnızca CV'deki bilgilerden. |
 | `js/skills.js` | Yetenekler ve kanıtları |
 | `js/courses.js` | Bölüm dersleri (bu dönem / tamamlanan); yeni dönemde buradan güncellenir |
 | `js/markdown.js` | Yazıları biçimlendiren küçük çevirici |
