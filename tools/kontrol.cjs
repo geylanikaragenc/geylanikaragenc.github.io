@@ -128,10 +128,20 @@ if (I18N) {
 }
 
 /* JavaScript dosyaları derleniyor mu */
-for (const f of fs.readdirSync(path.join(ROOT, 'js'))) {
-  if (!f.endsWith('.js')) continue;
-  try { new vm.Script(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), { filename: f }); }
-  catch (e) { errors.push('js/' + f + ': sözdizimi hatası: ' + e.message); }
+for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f).concat('sw.js')) {
+  try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
+  catch (e) { errors.push(f + ': sözdizimi hatası: ' + e.message); }
+}
+
+/* çevrimdışı katman bu deponun her üst klasörünü tanıyor mu (yoksa o sayfalar çevrimdışı açılmaz) */
+{
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const own = (sw.match(/var OWN = \[([^\]]*)\]/) || [, ''])[1];
+  for (const d of fs.readdirSync(ROOT)) {
+    if (SKIP_DIRS.has(d) || d.startsWith('.') || !fs.statSync(path.join(ROOT, d)).isDirectory()) continue;
+    if (!walk(path.join(ROOT, d), []).length) continue;
+    if (!own.includes("'" + d + "'")) errors.push("sw.js: OWN listesinde yok: " + d + '/');
+  }
 }
 
 (async () => {

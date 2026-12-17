@@ -17,6 +17,7 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `gizli/` | Mini CTF bayraklarından biri (robots.txt'de bilerek gizlenmiş) |
 | `tools/rss.cjs`, `.github/workflows/rss.yml` | RSS beslemesini (`feed.xml`) saatte bir yeniler |
 | `tools/kontrol.cjs`, `.github/workflows/kontrol.yml` | Her güncellemede kırık bağlantı, eksik çeviri, tekrar eden id, CSP ihlali ve JS sözdizimi hatalarını arar (`node tools/kontrol.cjs`) |
+| `sw.js` | Çevrimdışı destek: siteyi bir kez açan, bağlantı yokken de açabilir. Yalnızca `OWN` listesindeki klasörlere karışır (CodLab gibi başka depolar ve Supabase hep ağdan gelir); yeni bir üst klasör eklersen oraya da yaz, kontrol unutursan uyarır |
 | `tools/cv.py`, `cv/`, `css/cv.css` | CV sayfaları (TR/EN) ve PDF'leri. İçeriği `tools/cv.py` içinde değiştir, sonra `python3 tools/cv.py` çalıştır (PDF için weasyprint gerekir). Telefon ve askerlik bilgisi bilerek yok. |
 | `tools/projeler.js`, `projeler/`, `css/proje.css` | Her proje için TR/EN ayrıntı sayfası. Metinler `js/i18n.js`'ten okunur; metni orada değiştirip `node tools/projeler.js` çalıştır. Rol bilgisi yalnızca CV'deki bilgilerden. |
 | `sertifika/` | BTK Akademi sertifika PDF'leri (Geylani'nin kendi gönderdiği). Doğrulama bağlantıları index.html ve `tools/cv.py` içinde. |
