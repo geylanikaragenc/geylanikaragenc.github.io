@@ -1176,3 +1176,19 @@ Object.assign(I18N.en, {
   "sh.themeOk": "Theme",
   "sh.themeNo": "Theme setting could not load."
 });
+Object.assign(I18N.tr, {
+  "tq.label": "Tablette ara",
+  "tq.ph": "Uygulama, oyun, ders, yetenek ara",
+  "tq.results": "Arama sonuçları",
+  "tq.folder": "Klasör",
+  "tq.none": "Sonuç yok. Başka bir sözcük dene.",
+  "tq.count": "{n} sonuç"
+});
+Object.assign(I18N.en, {
+  "tq.label": "Search the tablet",
+  "tq.ph": "Search apps, games, courses, skills",
+  "tq.results": "Search results",
+  "tq.folder": "Folder",
+  "tq.none": "No results. Try another word.",
+  "tq.count": "{n} results"
+});

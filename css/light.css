@@ -80,3 +80,7 @@ html.light{color-scheme:light;--bg:#f3f7f6;--bg2:#e7eeec;--bg3:#d9e4e1;--ink:#10
 .light .tb-view #oyunlar{min-height:100%;background:#061418;color:var(--ink)}
 .light .tb-view #oyunlar .sh>span:not(.path){background:linear-gradient(180deg,#f4fffc 35%,#94c7bd);-webkit-background-clip:text;background-clip:text}
 .light .term{box-shadow:0 30px 70px -34px rgba(16,37,42,.55)}
+.light .tq-in{background:rgba(255,255,255,.85);border-color:rgba(16,37,42,.18)}
+.light .tq-in:focus{box-shadow:0 0 0 3px rgba(11,116,102,.18)}
+.light .tq-hit{background:rgba(255,255,255,.7)}
+.light .tq-hit:hover,.light .tq-hit:focus-visible{background:rgba(11,116,102,.1);border-color:rgba(11,116,102,.4)}
