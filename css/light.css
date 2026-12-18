@@ -42,6 +42,8 @@ html.light{color-scheme:light;--bg:#f3f7f6;--bg2:#e7eeec;--bg3:#d9e4e1;--ink:#10
 .light .gk-grid a{background:linear-gradient(132deg,#fff,var(--bg2))}
 .light .kvkk{background:#f8fbfa;border-color:rgba(11,116,102,.3);box-shadow:0 40px 100px -30px rgba(16,37,42,.45)}
 .light .kvkk::backdrop{background:rgba(16,37,42,.4)}
+.light .kvkk p{color:#2e4743}
+.light .proj.app.violet .proj-sub{color:#6d4fd8}
 
 /* tablet: cihaz kasası koyu kalır, ekran açık */
 .light .tablet{box-shadow:0 0 0 1px rgba(16,37,42,.25),inset 0 1px 0 rgba(255,255,255,.08),0 50px 100px -45px rgba(16,37,42,.6)}
