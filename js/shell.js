@@ -37,11 +37,11 @@
   const D = {
     tr: {
       files: { 'hakkimda.txt': 'about', 'yetenekler.txt': 'skills', 'projeler.txt': 'projects', 'iletisim.txt': 'contact', 'bayraklar.txt': 'flagsinfo' },
-      places: { yetenekler: 'yetenekler', projeler: 'projeler', egitim: 'egitim', blog: 'blog', oyunlar: 'oyunlar', ozet: 'araclar/ozet', gunluk: 'araclar/gunluk', basarimlar: 'araclar/basarim', iletisim: 'iletisim', tablet: 'tablet' }
+      places: { yetenekler: 'yetenekler', projeler: 'projeler', egitim: 'egitim', blog: 'blog', oyunlar: 'oyunlar', ozet: 'araclar/ozet', gunluk: 'araclar/gunluk', basarimlar: 'araclar/basarim', ayarlar: 'araclar/ayarlar', iletisim: 'iletisim', tablet: 'tablet' }
     },
     en: {
       files: { 'about.txt': 'about', 'skills.txt': 'skills', 'projects.txt': 'projects', 'contact.txt': 'contact', 'flags.txt': 'flagsinfo' },
-      places: { skills: 'yetenekler', projects: 'projeler', education: 'egitim', blog: 'blog', games: 'oyunlar', summary: 'araclar/ozet', daily: 'araclar/gunluk', achievements: 'araclar/basarim', contact: 'iletisim', tablet: 'tablet' }
+      places: { skills: 'yetenekler', projects: 'projeler', education: 'egitim', blog: 'blog', games: 'oyunlar', summary: 'araclar/ozet', daily: 'araclar/gunluk', achievements: 'araclar/basarim', settings: 'araclar/ayarlar', contact: 'iletisim', tablet: 'tablet' }
     }
   };
   const PROJECTS = [
@@ -78,7 +78,7 @@
     out.scrollTop = out.scrollHeight;
   }
   function go(hash) { location.hash = hash; }
-  const CMDS = ['help', 'yardim', 'whoami', 'ls', 'cat', 'open', 'ac', 'skills', 'projects', 'contact', 'lang', 'clear', 'date', 'echo', 'history', 'base64', 'rot13', 'nmap', 'nc', 'flag', 'bayrak', 'flags', 'bayraklar', 'sudo', 'exit'];
+  const CMDS = ['help', 'yardim', 'whoami', 'ls', 'cat', 'open', 'ac', 'skills', 'projects', 'contact', 'lang', 'theme', 'tema', 'clear', 'date', 'echo', 'history', 'base64', 'rot13', 'nmap', 'nc', 'flag', 'bayrak', 'flags', 'bayraklar', 'sudo', 'exit'];
 
   function run(line) {
     const raw = line.trim();
@@ -120,6 +120,13 @@
         if (want !== 'tr' && want !== 'en') { print('lang tr | lang en', 'sh-err'); break; }
         if (want !== l) { const b = $('#lang-btn'); if (b) b.click(); }
         print(want === 'tr' ? 'Dil: Türkçe' : 'Language: English');
+        break;
+      }
+      case 'theme': case 'tema': {
+        const m = { dark: 'dark', koyu: 'dark', light: 'light', acik: 'light', 'açık': 'light', auto: 'auto', otomatik: 'auto' }[arg.toLowerCase()];
+        if (!window.Settings) print(T('sh.themeNo'), 'sh-err');
+        else if (!m) print(T('sh.themeUse') + ' (' + T('sh.themeNow') + ': ' + Settings.mode() + ')');
+        else { Settings.setMode(m); print(T('sh.themeOk') + ': ' + m); }
         break;
       }
       case 'clear': out.innerHTML = ''; break;

@@ -112,3 +112,20 @@ a.lk-note:hover,a.lk-note:focus-visible{border-color:var(--aqua)}
 @keyframes achGlitch{0%{filter:hue-rotate(0)}25%{filter:hue-rotate(120deg) saturate(1.6)}50%{filter:hue-rotate(240deg) invert(.08)}75%{filter:hue-rotate(300deg)}100%{filter:none}}
 .az .ach-toast{animation:none}
 @media (prefers-reduced-motion:reduce){.ach-toast{animation:none}}
+/* Ayarlar */
+.st-group{max-width:640px;margin:0 0 14px;padding:16px clamp(14px,3vw,22px) 18px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.st-h{padding:0 6px;margin-left:-6px;font:600 17px var(--disp);color:var(--ink)}
+.st-lead,.st-note,.st-msg{margin:4px 0 12px;font-size:14px;line-height:1.5;color:var(--mut)}
+.st-note,.st-msg{margin:10px 0 0}.st-msg:empty{display:none}
+.st-seg{display:flex;flex-wrap:wrap;gap:8px}
+.st-opt{position:relative;display:inline-flex}
+.st-opt input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.st-opt span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);color:var(--ink);font:500 15px var(--sans)}
+.st-opt input:checked+span{border-color:var(--aqua);background:color-mix(in srgb,var(--aqua) 16%,transparent);color:var(--aqua);font-weight:600}
+.st-opt input:focus-visible+span{outline:2px solid var(--aqua);outline-offset:2px}
+.st-opt input:disabled+span{opacity:.55}
+.st-opt input:disabled{cursor:not-allowed}
+.st-clear{height:44px;cursor:pointer}
+.st-clear:disabled{opacity:.5;cursor:not-allowed}
+.st-clear.st-armed{border-color:var(--coral);color:var(--coral)}
+.light .st-group{background:#fff}

@@ -9,6 +9,10 @@ function initNetwork(canvas, opts) {
   var AQUA = css.getPropertyValue('--aqua').trim() || '#56e0cb';
   var CORAL = css.getPropertyValue('--coral').trim() || '#ff6b5a';
   var MUT = css.getPropertyValue('--mut').trim() || '#93b2ac';
+  window.addEventListener('gk-theme', function () {
+    var c = getComputedStyle(document.documentElement);
+    AQUA = c.getPropertyValue('--aqua').trim() || AQUA; CORAL = c.getPropertyValue('--coral').trim() || CORAL; MUT = c.getPropertyValue('--mut').trim() || MUT;
+  });
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0, LINK = 140, nodes = [], packets = [], rings = [];
   var ptr = { x: -9999, y: -9999, on: false };
