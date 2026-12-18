@@ -25,6 +25,18 @@
     if (was !== on) { try { window.dispatchEvent(new CustomEvent('gk-theme', { detail: { light: on } })); } catch (e) {} }
   }
 
+  /* tablet duvar kâğıdı: aurora varsayılan, öbürleri <html data-wall="..."> ile */
+  var WALLS = ['aurora', 'gece', 'gunbatimi', 'orman', 'sade'];
+  function wall() { var w = get('gk_wall'); return WALLS.indexOf(w) > 0 ? w : 'aurora'; }
+  function applyWall() { var w = wall(); if (w === 'aurora') root.removeAttribute('data-wall'); else root.setAttribute('data-wall', w); }
+  function setWall(w) {
+    if (WALLS.indexOf(w) < 0) return false;
+    if (w === 'aurora') del('gk_wall'); else set('gk_wall', w);
+    applyWall();
+    render();
+    return true;
+  }
+
   function setMode(m) {
     if (m === 'dark') del(KEY); else set(KEY, m);
     apply();
@@ -70,7 +82,9 @@
       inp.type = 'radio'; inp.name = name; inp.value = o.v; inp.checked = o.v === cur;
       inp.addEventListener('change', function () { if (inp.checked) onPick(o.v); });
       lab.appendChild(inp);
-      lab.appendChild(el('span', '', o.l));
+      var sp = el('span', '', o.l);
+      if (o.sw) { var sw = el('i', 'st-sw st-sw-' + o.v); sw.setAttribute('aria-hidden', 'true'); sp.insertBefore(sw, sp.firstChild); }
+      lab.appendChild(sp);
       row.appendChild(lab);
     });
     return row;
@@ -88,6 +102,10 @@
     ], mode(), setMode));
     if (mode() === 'auto') g1.appendChild(el('p', 'st-note', t(isLight('auto') ? 'st.autoNowLight' : 'st.autoNowDark')));
     body.appendChild(g1);
+
+    var gw = group(t('st.wall'), t('st.wallLead'));
+    gw.appendChild(choices('st-wall', WALLS.map(function (w) { return { v: w, l: t('st.wall.' + w), sw: true }; }), wall(), setWall));
+    body.appendChild(gw);
 
     var g2 = group(t('st.motion'), t('st.motionLead'));
     var osRed = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -148,11 +166,15 @@
   }
 
   apply();
+  applyWall();
   window.Settings = {
     init: function (o) { if (o && o.t) t = o.t; },
     show: function () { render(); },
     mode: mode,
     setMode: setMode,
+    wall: wall,
+    setWall: setWall,
+    walls: WALLS,
     _apply: apply
   };
 })();

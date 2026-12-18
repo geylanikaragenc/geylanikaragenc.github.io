@@ -84,3 +84,9 @@ html.light{color-scheme:light;--bg:#f3f7f6;--bg2:#e7eeec;--bg3:#d9e4e1;--ink:#10
 .light .tq-in:focus{box-shadow:0 0 0 3px rgba(11,116,102,.18)}
 .light .tq-hit{background:rgba(255,255,255,.7)}
 .light .tq-hit:hover,.light .tq-hit:focus-visible{background:rgba(11,116,102,.1);border-color:rgba(11,116,102,.4)}
+html.light[data-wall=gece] .tb-screen{background:radial-gradient(70% 60% at 20% 12%,rgba(99,102,241,.24),transparent 60%),radial-gradient(60% 60% at 88% 88%,rgba(236,72,153,.15),transparent 60%),#eef0fb}
+html.light[data-wall=gunbatimi] .tb-screen{background:radial-gradient(70% 60% at 18% 10%,rgba(255,107,90,.24),transparent 60%),radial-gradient(60% 60% at 88% 90%,rgba(245,182,56,.24),transparent 60%),#fbf1ec}
+html.light[data-wall=orman] .tb-screen{background:radial-gradient(70% 60% at 15% 12%,rgba(34,197,94,.2),transparent 60%),radial-gradient(60% 60% at 90% 90%,rgba(14,165,164,.18),transparent 60%),#eef7f1}
+html.light[data-wall=sade] .tb-screen{background:#f2f5f4}
+.light .st-sw{box-shadow:inset 0 0 0 1px rgba(16,37,42,.18)}
+.light .st-sw-sade{background:#dfe7e5}

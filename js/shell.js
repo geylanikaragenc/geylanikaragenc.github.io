@@ -78,7 +78,7 @@
     out.scrollTop = out.scrollHeight;
   }
   function go(hash) { location.hash = hash; }
-  const CMDS = ['help', 'yardim', 'whoami', 'ls', 'cat', 'open', 'ac', 'skills', 'projects', 'contact', 'lang', 'theme', 'tema', 'clear', 'date', 'echo', 'history', 'base64', 'rot13', 'nmap', 'nc', 'flag', 'bayrak', 'flags', 'bayraklar', 'sudo', 'exit'];
+  const CMDS = ['help', 'yardim', 'whoami', 'ls', 'cat', 'open', 'ac', 'skills', 'projects', 'contact', 'lang', 'theme', 'tema', 'wallpaper', 'duvar', 'clear', 'date', 'echo', 'history', 'base64', 'rot13', 'nmap', 'nc', 'flag', 'bayrak', 'flags', 'bayraklar', 'sudo', 'exit'];
 
   function run(line) {
     const raw = line.trim();
@@ -127,6 +127,13 @@
         if (!window.Settings) print(T('sh.themeNo'), 'sh-err');
         else if (!m) print(T('sh.themeUse') + ' (' + T('sh.themeNow') + ': ' + Settings.mode() + ')');
         else { Settings.setMode(m); print(T('sh.themeOk') + ': ' + m); }
+        break;
+      }
+      case 'wallpaper': case 'duvar': {
+        const w = { aurora: 'aurora', gece: 'gece', night: 'gece', gunbatimi: 'gunbatimi', 'günbatımı': 'gunbatimi', sunset: 'gunbatimi', orman: 'orman', forest: 'orman', sade: 'sade', plain: 'sade' }[arg.toLowerCase()];
+        if (!window.Settings || !Settings.setWall) print(T('sh.themeNo'), 'sh-err');
+        else if (!w) print(T('sh.wallUse') + ' (' + T('sh.themeNow') + ': ' + Settings.wall() + ')');
+        else { Settings.setWall(w); print(T('sh.wallOk') + ': ' + w); }
         break;
       }
       case 'clear': out.innerHTML = ''; break;
