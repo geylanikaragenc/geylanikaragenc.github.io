@@ -113,6 +113,96 @@ async function exercise(browser, base, viewport) {
   console.log('PASS: visitor flows at '+viewport.width+' px');
   await ctx.close();
 }
+async function about(browser, base, viewport) {
+  const ctx=await browser.newContext({viewport, reducedMotion:'no-preference', serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*', route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  const page=await ctx.newPage();
+  await page.addInitScript(()=>sessionStorage.setItem('booted','1'));
+  await page.goto(base+'/#hakkimda');
+  const app=page.locator('#ab-app'), lens=page.locator('.ab-lens'), desk=page.locator('#ab-pencere');
+  const measurements=()=>page.evaluate(()=>{
+    const b=s=>document.querySelector(s).getBoundingClientRect();
+    const lens=b('.ab-lens'),icon=b('.ab-app-ic'),label=b('.ab-app-ad');
+    const orbit=document.querySelector('#ab-yol'),mid=orbit.getPointAtLength(orbit.getTotalLength()/2);
+    const style=getComputedStyle(document.querySelector('.ab-app-ad'));
+    return {lens:lens.width,icon:icon.width,label:parseFloat(style.fontSize),line:style.textDecorationLine,shadow:style.boxShadow,
+      orbit:Math.hypot(mid.x-188,mid.y-188),inside:icon.left>=lens.left&&icon.right<=lens.right&&label.left>=lens.left&&label.right<=lens.right&&label.bottom<=lens.bottom};
+  });
+  const closed=await measurements();
+  assert.ok(closed.inside);
+  assert.ok(Math.abs(closed.orbit-126)<1);
+  assert.equal(closed.line,'none');
+  assert.equal(closed.shadow,'none');
+  if(process.env.QA_SCREENSHOTS&&viewport.width===390) await lens.screenshot({path:'/tmp/gk-lens-closed.png',animations:'disabled'});
+  await page.locator('.ab-govde').evaluate(e=>e.addEventListener('animationstart', event=>{e.dataset.qaAnimation=event.animationName;}, {once:true}));
+  await app.click();
+  await page.waitForFunction(()=>document.querySelector('.ab-govde').dataset.qaAnimation==='ab-mercek-don');
+  await same(app,'aria-expanded','true');
+  await page.locator('#ab-pencere').waitFor({state:'visible'});
+  await lens.evaluate(async e=>{await Promise.allSettled(e.getAnimations().map(a=>a.finished));});
+  const opened=await measurements();
+  assert.ok(opened.inside&&opened.lens<closed.lens);
+  assert.ok(Math.abs(opened.icon/opened.lens-closed.icon/closed.lens)<.02);
+  if(viewport.width<=760) assert.ok(Math.abs(opened.label/opened.lens-closed.label/closed.lens)<.004);
+  const background=()=>desk.locator('.ab-oku').evaluate(e=>getComputedStyle(e).backgroundColor);
+  const palettes=new Set();
+  for(const id of ['light','dark','contrast','neon']){
+    const button=desk.locator('[data-ab-theme="'+id+'"]');
+    await button.click();
+    await same(desk,'data-theme',id);
+    await same(button,'aria-pressed','true');
+    assert.equal(await desk.locator('[data-ab-theme][aria-pressed=true]').count(),1);
+    palettes.add(await background());
+  }
+  assert.equal(palettes.size,4);
+  const profile=desk.getByRole('button',{name:'Profil',exact:true});
+  const term=desk.getByRole('button',{name:'Terminal',exact:true});
+  await profile.click();
+  await same(profile,'aria-pressed','true');
+  await desk.getByRole('heading',{name:'Geylani Karagenç'}).waitFor();
+  await term.click();
+  await same(term,'aria-pressed','true');
+  await desk.getByText('geylani karagenç',{exact:true}).waitFor();
+  await profile.click();
+  await checkWidth(page);
+  if(process.env.QA_SCREENSHOTS&&viewport.width===390) await desk.screenshot({path:'/tmp/gk-lens-open.png',animations:'disabled'});
+  await desk.getByRole('button',{name:'Kapat',exact:true}).click();
+  await same(app,'aria-expanded','false');
+  await page.reload();
+  await same(desk,'data-theme','neon');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await app.click();
+  assert.equal(await page.locator('.ab-govde').evaluate(e=>getComputedStyle(e).animationName),'none');
+  console.log('PASS: lens geometry, motion and all four desktop modes at '+viewport.width+' px');
+  await ctx.close();
+}
+async function notices(browser,base) {
+  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  const page=await ctx.newPage();
+  await page.goto(base+'/#tablet');
+  const lock=page.locator('#tb-lock'), summary=page.locator('#tb-notes'), screen=page.locator('#tablet-dev .tb-screen');
+  await summary.getByText('3 duyuru var. Görmek için tabletin kilidini aç.',{exact:true}).waitFor();
+  assert.equal(await lock.locator('a, [role=link]').count(),0);
+  await summary.click();
+  assert.match(page.url(),/#tablet$/);
+  assert.equal(await screen.evaluate(e=>e.classList.contains('unlocked')),false);
+  await lock.getByRole('button',{name:'Parmak iziyle kilidi aç'}).click();
+  await lock.waitFor({state:'hidden'});
+  await page.locator('#tb-announcements summary').click();
+  const list=page.locator('#tb-note-list');
+  assert.equal(await list.locator('li').count(),3);
+  await list.locator('a').first().click();
+  await page.waitForURL('**/#projeler/codlab');
+  await page.goBack();
+  await page.waitForURL('**/#tablet');
+  await page.locator('#tb-lockbtn').click();
+  await lock.waitFor({state:'visible'});
+  await summary.click();
+  assert.equal(await screen.evaluate(e=>e.classList.contains('unlocked')),false);
+  console.log('PASS: tablet notice is noninteractive while locked and opens after fingerprint');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   const page=await ctx.newPage();
@@ -153,6 +243,8 @@ async function offline(browser,base) {
     const base='http://127.0.0.1:'+server.address().port;
     await exercise(browser,base,{width:1366,height:900});
     await exercise(browser,base,{width:390,height:844});
+    for(const width of [320,390,1366]) await about(browser,base,{width,height:900});
+    await notices(browser,base);
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -272,6 +272,7 @@
     if (inside) focusQ($('.lk-fp', tbLock));
   }
   $('#tb-lockbtn').addEventListener('click', lockTablet);
+  $('#tb-note-list').addEventListener('click', e => { if (e.target.closest('a')) $('#tb-announcements').open = false; });
   $('#tb-key').addEventListener('click', () => { const k = $('#tb-key'); k.classList.remove('press'); void k.offsetWidth; k.classList.add('press'); lockTablet(); });
   setupLock($('#cp-lock'), $('#cp-screen'), () => focusQ($('#cp-screen .cp-act')));
 
@@ -334,6 +335,7 @@
     if (scroll) showTablet();
   }
   function goHome() {
+    $('#tb-announcements').open = false;
     if (curApp) closeApp();
     curFolder = null; target = null;
     tbFolder.hidden = true; tbHome.hidden = false; tablet.classList.remove('in-folder', 'in-app');
@@ -586,16 +588,18 @@
     track.innerHTML = set + set.replace('class="tick-set"', 'class="tick-set" aria-hidden="true"');
     $$('.tick-set[aria-hidden] a', track).forEach(a => a.setAttribute('tabindex', '-1'));
     track.style.setProperty('--tick-dur', Math.max(24, (setW * reps) / 36) + 's');
-    /* aynı duyurular tabletin kilit ekranında bildirim olarak */
-    const notes = $('#tb-notes');
-    if (notes) {
-      const fb = POSTS.length ? null : ['#projeler/codlab', '#projeler/quatro', '#iletisim'];
-      notes.innerHTML = items.slice(0, 3).map((it, i) => {
-        const href = it.id ? '#yazi-' + it.id : (fb ? fb[i] : '');
-        const body = '<b>' + esc(t('tick.label')) + '</b><span>' + esc(it.text) + '</span>';
-        return '<li>' + (href ? '<a class="lk-note" href="' + esc(href) + '">' + body + '</a>' : '<div class="lk-note">' + body + '</div>') + '</li>';
-      }).join('');
-    }
+    /* Kilitliyken yalnızca sayı. Başlıklar tabletin ana ekranında, kilit açılınca görünür. */
+    const summary = $('#tb-notes'), list = $('#tb-note-list');
+    const n = new Intl.NumberFormat(loc()).format(items.length);
+    const msg = t(items.length === 1 ? 'lock.notesOne' : 'lock.notesMany').replace('{n}', n);
+    if (summary.textContent !== msg) summary.textContent = msg;
+    $('#tb-note-count').textContent = n;
+    const fallback = POSTS.length ? null : ['#projeler/codlab', '#projeler/quatro', '#iletisim'];
+    const links = items.map((it, i) => {
+      const href = it.id ? '#yazi-' + it.id : (fallback ? fallback[i] : '');
+      return '<li>' + (href ? '<a href="' + esc(href) + '">' + esc(it.text) + '</a>' : '<span>' + esc(it.text) + '</span>') + '</li>';
+    }).join('');
+    if (list.dataset.markup !== links) { list.innerHTML = links; list.dataset.markup = links; }
   }
   window.addEventListener('resize', () => { clearTimeout(renderTicker.tm); renderTicker.tm = setTimeout(renderTicker, 250); });
 
@@ -1006,6 +1010,22 @@
   /* ---------- hakkımda: büyüteç, Linux masaüstü, kurulum animasyonu ---------- */
   {
     const sahne = $('#ab-sahne'), app = $('#ab-app'), out = $('#ab-out'), kapat = $('#ab-kapat');
+    const desk = $('#ab-pencere'), reader = $('#ab-oku');
+    const themeButtons = $$('[data-ab-theme]', desk), viewButtons = $$('[data-ab-view]', desk);
+    const setTheme = (id, remember) => {
+      if (!themeButtons.some(b => b.dataset.abTheme === id)) id = 'dark';
+      desk.dataset.theme = id;
+      themeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.abTheme === id)));
+      if (remember) store('gk_about_theme', id);
+    };
+    setTheme(store('gk_about_theme'), false);
+    themeButtons.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.abTheme, true)));
+    const setView = (read) => {
+      sahne.classList.toggle('oku', read);
+      reader.inert = !read;
+      viewButtons.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.abView === 'reader') === read)));
+    };
+    setView(false);
     let timers = [], running = false;
     const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
     const clear = () => { timers.forEach(clearTimeout); timers = []; running = false; };
@@ -1019,8 +1039,9 @@
     ];
     const line = (cls) => { const p = document.createElement('span'); p.className = 'ab-l' + (cls ? ' ' + cls : ''); out.appendChild(p); return p; };
     const openReader = () => {
-      running = false; sahne.classList.add('oku');
-      const r = $('#ab-oku'); r.setAttribute('tabindex', '-1'); setTimeout(() => r.focus({ preventScroll: true }), reduced ? 0 : 450);
+      running = false; setView(true);
+      reader.setAttribute('tabindex', '-1');
+      later(() => { if (sahne.classList.contains('acik') && sahne.classList.contains('oku') && !desk.contains(document.activeElement)) reader.focus({ preventScroll: true }); }, reduced ? 0 : 450);
     };
     const renderAll = () => {
       out.textContent = '';
@@ -1055,14 +1076,19 @@
     const setClock = () => { $('#ab-saat').textContent = new Date().toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); };
     const open = () => {
       if (sahne.classList.contains('acik')) return;
-      setClock(); sahne.classList.remove('oku'); sahne.classList.add('acik'); app.setAttribute('aria-expanded', 'true'); play();
+      setClock(); setView(false); sahne.classList.add('acik'); app.setAttribute('aria-expanded', 'true'); play();
     };
     const close = () => {
       if (!sahne.classList.contains('acik')) return;
-      clear(); sahne.classList.remove('acik', 'oku'); app.setAttribute('aria-expanded', 'false'); app.focus({ preventScroll: true });
+      clear(); sahne.classList.remove('acik'); setView(false); app.setAttribute('aria-expanded', 'false'); app.focus({ preventScroll: true });
     };
     app.addEventListener('click', () => (sahne.classList.contains('acik') ? close() : open()));
     kapat.addEventListener('click', close);
+    viewButtons.forEach(b => b.addEventListener('click', () => {
+      clear();
+      renderAll();
+      setView(b.dataset.abView === 'reader');
+    }));
     $('#ab-term').addEventListener('click', () => { if (running) { clear(); renderAll(); openReader(); } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sahne.classList.contains('acik') && sahne.contains(document.activeElement)) close(); });
   }

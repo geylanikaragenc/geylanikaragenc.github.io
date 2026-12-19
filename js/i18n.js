@@ -32,10 +32,9 @@ var I18N = {
     "hero.m.modev": "Ofis, hibrit veya uzaktan",
     "hero.hint": "Ağ canlı: imleci gezdir, bir yere tıkla.",
     "about.title": "Hakkımda",
-    "about.p1": "İstanbul Aydın Üniversitesi Siber Güvenlik bölümünde 2. sınıf öğrencisiyim. Ağ güvenliği, Linux, temel saldırı ve savunma mekanizmaları, Wireshark ile trafik analizi ve Nmap taramaları üzerine kendimi geliştiriyorum.",
-    "about.p2": "Bir yandan da yazılım geliştiriyorum. Ekip arkadaşım Yusuf Muammer Yıldız ile QuaTro Studios'u kurduk: siber güvenliği oyunla anlatan QuaTro Cyber Simulator'ı ve kod yazmayı oyunla öğreten QuaTro Codlab'ı geliştiriyoruz. Bir sistemi korumayı öğrenmenin en iyi yolunun onu gerçekten inşa etmekten geçtiğine inanıyorum.",
-    "about.p3": "Hedefim siber güvenlikte hem Türkiye'de hem de dünyada fark yaratan işler yapmak. Şu an IDS/IPS sistemleri ve kriptografi üzerine çalışıyor, bir yandan da QuaTro Studios'taki projelerimizi büyütüyorum.",
-    "about.p4": "Öğrenmeye hevesli, disiplinli ve sorun çözmeye odaklıyım. Staj, proje ve iş birliği fırsatlarına açığım; bir fikrin varsa yazman yeterli.",
+    "about.p1": "İstanbul Aydın Üniversitesi’nde ikinci sınıf siber güvenlik öğrencisiyim. Linux ve ağ güvenliğiyle ilgileniyor, Wireshark ile ağ trafiğini inceliyorum.",
+    "about.p2": "Yusuf Muammer Yıldız’la QuaTro Studios’u kurduk. Cyber Simulator’da siber güvenliği, CodLab’de ise kod yazmayı oyunla öğreten projeler geliştiriyoruz.",
+    "about.p3": "Şu sıralar IDS/IPS ve kriptografi üzerine çalışıyorum. Staj, proje ve iş birliği fırsatlarına açığım.",
     "about.goal": "siber güvenlikte Türkiye ve dünya",
     "about.now": "IDS/IPS, kriptografi, QuaTro",
     "about.open": "staj, proje, iş birliği",
@@ -336,10 +335,9 @@ var I18N = {
     "hero.m.modev": "On-site, hybrid or remote",
     "hero.hint": "The network is live: move your cursor, click anywhere.",
     "about.title": "About",
-    "about.p1": "I'm a second-year Cybersecurity student at Istanbul Aydın University. I'm building my skills in network security, Linux, core attack and defense techniques, traffic analysis with Wireshark and scanning with Nmap.",
-    "about.p2": "I also build software. With my teammate Yusuf Muammer Yıldız I founded QuaTro Studios: we make QuaTro Cyber Simulator, a game that teaches cybersecurity, and QuaTro Codlab, an app that teaches coding through play. I believe the best way to learn to protect a system is to actually build one.",
-    "about.p3": "My goal is to do work in cybersecurity that makes a difference, both in Türkiye and around the world. Right now I'm studying IDS/IPS systems and cryptography, and growing our projects at QuaTro Studios.",
-    "about.p4": "Eager to learn, disciplined and focused on solving problems. I'm open to internships, projects and collaborations, so if you have an idea, just write to me.",
+    "about.p1": "I’m a second-year cybersecurity student at Istanbul Aydın University. I work with Linux and study network security, including traffic analysis with Wireshark.",
+    "about.p2": "I co-founded QuaTro Studios with Yusuf Muammer Yıldız. We’re building Cyber Simulator to teach cybersecurity and CodLab to teach coding through games.",
+    "about.p3": "I’m currently studying IDS/IPS and cryptography. I’m open to internships, projects, and collaborations.",
     "about.goal": "cybersecurity in Türkiye and worldwide",
     "about.now": "IDS/IPS, cryptography, QuaTro",
     "about.open": "internships, projects, collaborations",
@@ -820,6 +818,14 @@ Object.assign(I18N.en, {
 /* Hakkımda sahnesi, alt bilgi ve KVKK */
 Object.assign(I18N.tr, {
   "about.hint": "Büyütecin ortasındaki uygulamaya dokun.",
+  "about.views": "Pencere görünümü",
+  "about.reader": "Profil",
+  "about.terminal": "Terminal",
+  "about.themes": "Görünüm modu",
+  "about.light": "Aydınlık",
+  "about.dark": "Karanlık",
+  "about.contrast": "Renk körü",
+  "about.neon": "Neon",
   "about.activities": "Etkinlikler",
   "about.close": "Kapat",
   "about.k.goal": "Hedef", "about.k.now": "Şu an", "about.k.open": "Açık olduğum",
@@ -842,6 +848,14 @@ Object.assign(I18N.tr, {
 });
 Object.assign(I18N.en, {
   "about.hint": "Tap the app in the middle of the magnifier.",
+  "about.views": "Window view",
+  "about.reader": "Profile",
+  "about.terminal": "Terminal",
+  "about.themes": "Appearance mode",
+  "about.light": "Light",
+  "about.dark": "Dark",
+  "about.contrast": "Color vision",
+  "about.neon": "Neon",
   "about.activities": "Activities",
   "about.close": "Close",
   "about.k.goal": "Goal", "about.k.now": "Right now", "about.k.open": "Open to",
@@ -997,12 +1011,16 @@ Object.assign(I18N.en, {
 Object.assign(I18N.tr, {
   "hero.m.now": "Şu an",
   "hero.m.nowv": "IDS/IPS ve kriptografi çalışıyorum",
-  "lock.notes": "Bildirimler"
+  "lock.notes": "Bildirimler",
+  "lock.notesOne": "{n} duyuru var. Görmek için tabletin kilidini aç.",
+  "lock.notesMany": "{n} duyuru var. Görmek için tabletin kilidini aç."
 });
 Object.assign(I18N.en, {
   "hero.m.now": "Now",
   "hero.m.nowv": "Studying IDS/IPS and cryptography",
-  "lock.notes": "Notifications"
+  "lock.notes": "Notifications",
+  "lock.notesOne": "There is {n} announcement. Unlock the tablet to see it.",
+  "lock.notesMany": "There are {n} announcements. Unlock the tablet to see them."
 });
 Object.assign(I18N.tr, {
   "app.daily": "Günün bulmacası",

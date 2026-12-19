@@ -34,8 +34,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
-<link rel="stylesheet" href="css/style.css?v=g13">
-<link rel="stylesheet" href="css/extras.css?v=g27">
+<link rel="stylesheet" href="css/style.css?v=g14">
+<link rel="stylesheet" href="css/extras.css?v=g28">
 <link rel="stylesheet" href="css/light.css?v=5">
 <script src="js/early.js?v=g14"></script>
 <link rel="stylesheet" href="css/work.css?v=3">
@@ -105,26 +105,41 @@
               <linearGradient id="ab-halka" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d93ff"/><stop offset=".45" stop-color="#2a43ff"/><stop offset="1" stop-color="#0c1a8f"/></linearGradient>
               <linearGradient id="ab-sap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a63ff"/><stop offset="1" stop-color="#0a157a"/></linearGradient>
               <radialGradient id="ab-cam" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#9fb0ff" stop-opacity=".08"/><stop offset="1" stop-color="#1d36f0" stop-opacity=".16"/></radialGradient>
-              <path id="ab-yol" d="M188 18a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+              <path id="ab-yol" d="M188 62a126 126 0 1 1 0 252a126 126 0 1 1 0-252"/>
+              <clipPath id="ab-sap-klip"><path clip-rule="evenodd" d="M-30 -30H430V430H-30Z M188 71a117 117 0 1 1 0 234a117 117 0 1 1 0-234Z"/></clipPath>
+              <clipPath id="ab-yazi-klip"><path clip-rule="evenodd" d="M188 41a147 147 0 1 1 0 294a147 147 0 1 1 0-294Z M188 71a117 117 0 1 1 0 234a117 117 0 1 1 0-234Z"/></clipPath>
             </defs>
-            <g class="ab-yorunge"><text><textPath href="#ab-yol" textLength="1060" lengthAdjust="spacing">GEYLANİ KARAGENÇ · GEYLANİ KARAGENÇ · GEYLANİ KARAGENÇ ·</textPath></text></g>
-            <line x1="282" y1="282" x2="344" y2="344" stroke="#000" stroke-opacity=".25" stroke-width="40" stroke-linecap="round" transform="translate(6 10)"/>
-            <line x1="278" y1="278" x2="340" y2="340" stroke="url(#ab-sap)" stroke-width="40" stroke-linecap="round"/>
-            <line x1="290" y1="284" x2="334" y2="328" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
-            <rect x="266" y="273" width="40" height="28" rx="8" transform="rotate(45 286 287)" fill="#0c1a8f"/>
-            <circle cx="188" cy="188" r="118" fill="url(#ab-cam)"/>
-            <circle cx="188" cy="188" r="132" fill="none" stroke="url(#ab-halka)" stroke-width="30"/>
-            <circle cx="188" cy="188" r="147" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
-            <path d="M86 120A120 120 0 0 1 150 72" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/>
-            <path d="M108 108A96 96 0 0 1 134 88" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+            <g class="ab-govde">
+              <g class="ab-sap-grup" clip-path="url(#ab-sap-klip)">
+                <line x1="291" y1="291" x2="344" y2="344" stroke="#000" stroke-opacity=".25" stroke-width="40" stroke-linecap="round" transform="translate(6 10)"/>
+                <line x1="287" y1="287" x2="340" y2="340" stroke="url(#ab-sap)" stroke-width="40" stroke-linecap="round"/>
+                <line x1="301" y1="296" x2="333" y2="328" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+              </g>
+              <circle cx="188" cy="188" r="118" fill="url(#ab-cam)"/>
+              <circle cx="188" cy="188" r="132" fill="none" stroke="url(#ab-halka)" stroke-width="30"/>
+              <circle cx="188" cy="188" r="147" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
+              <path d="M86 120A120 120 0 0 1 150 72" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/>
+              <path d="M108 108A96 96 0 0 1 134 88" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <g clip-path="url(#ab-yazi-klip)">
+              <g class="ab-yorunge"><text><textPath href="#ab-yol" textLength="784" lengthAdjust="spacing">GEYLANİ KARAGENÇ · GEYLANİ KARAGENÇ · GEYLANİ KARAGENÇ ·</textPath></text></g>
+            </g>
           </svg>
           <button class="ab-app" id="ab-app" type="button" aria-expanded="false" aria-controls="ab-pencere">
             <span class="ab-app-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span>
             <span class="ab-app-ad" data-i18n="about.title">Hakkımda</span>
           </button>
         </div>
-        <section class="ab-pencere" id="ab-pencere" aria-labelledby="ab-baslik">
-          <div class="ab-panel" aria-hidden="true"><span data-i18n="about.activities">Etkinlikler</span><b id="ab-saat">09:41</b><span class="ab-sys"><i></i><i></i><i></i></span></div>
+        <section class="ab-pencere" id="ab-pencere" data-theme="dark" aria-labelledby="ab-baslik">
+          <header class="ab-panel">
+            <b class="ab-system">QuaTro OS</b>
+            <div class="ab-views" role="group" aria-label="Pencere görünümü" data-i18n-label="about.views">
+              <button type="button" data-ab-view="reader" aria-pressed="false" data-i18n="about.reader">Profil</button>
+              <button type="button" data-ab-view="terminal" aria-pressed="true" data-i18n="about.terminal">Terminal</button>
+            </div>
+            <time id="ab-saat">09:41</time>
+            <button class="ab-kapat" id="ab-kapat" type="button" data-i18n-label="about.close" aria-label="Kapat">×</button>
+          </header>
           <div class="ab-masa">
             <div class="ab-term" id="ab-term">
               <div class="term-bar"><i></i><i></i><i></i><span>geylani@iau: ~</span></div>
@@ -133,15 +148,19 @@
             <article class="ab-oku" id="ab-oku">
               <div class="term-bar"><i></i><i></i><i></i><span id="ab-baslik">hakkimda.md</span></div>
               <div class="prose">
+                <h3>Geylani Karagenç</h3>
                 <p data-i18n="about.p1"></p>
                 <p data-i18n="about.p2"></p>
                 <p data-i18n="about.p3"></p>
-                <p data-i18n="about.p4"></p>
               </div>
             </article>
           </div>
-          <div class="ab-dock" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3 on"></i><i class="d4"></i></div>
-          <button class="ab-kapat" id="ab-kapat" type="button" data-i18n-label="about.close" aria-label="Kapat">×</button>
+          <div class="ab-dock" role="group" aria-label="Görünüm modu" data-i18n-label="about.themes">
+            <button class="d1" type="button" data-ab-theme="light" aria-pressed="false"><span aria-hidden="true">☀</span><small data-i18n="about.light">Aydınlık</small></button>
+            <button class="d2" type="button" data-ab-theme="dark" aria-pressed="true"><span aria-hidden="true">☾</span><small data-i18n="about.dark">Karanlık</small></button>
+            <button class="d3" type="button" data-ab-theme="contrast" aria-pressed="false"><span aria-hidden="true">◐</span><small data-i18n="about.contrast">Renk körü</small></button>
+            <button class="d4" type="button" data-ab-theme="neon" aria-pressed="false"><span aria-hidden="true">✦</span><small data-i18n="about.neon">Neon</small></button>
+          </div>
         </section>
       </div>
     </div>
@@ -157,7 +176,9 @@
           <div class="tb-status" aria-hidden="true"><span id="tb-time"></span><span class="tb-sys"><svg viewBox="0 0 20 14"><path d="M1 5a13 13 0 0 1 18 0M4 8a8.5 8.5 0 0 1 12 0M7 11a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i class="tb-bat"><i></i></i></span></div>
           <div class="lock tb-lock" id="tb-lock">
             <div class="lk-top"><b class="lk-clock"></b><span class="lk-date"></span></div>
-            <ul class="lk-notes" id="tb-notes" aria-label="Bildirimler" data-i18n-label="lock.notes"></ul>
+            <div class="lk-notes">
+              <div class="lk-note" role="status"><b data-i18n="lock.notes">Bildirimler</b><span id="tb-notes"></span></div>
+            </div>
             <button class="lk-fp" type="button" data-i18n-label="lock.label" aria-label="Parmak iziyle kilidi aç"><svg class="fp" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg><span class="lk-scan" aria-hidden="true"></span></button>
             <p class="lk-hint" data-i18n="lock.hint">Kilidi açmak için parmak izine dokun</p>
           </div>
@@ -171,6 +192,10 @@
               <p class="sr" id="tq-stat" aria-live="polite"></p>
             </div>
             <ul class="tq-res" id="tq-res" aria-label="Arama sonuçları" data-i18n-label="tq.results" hidden></ul>
+            <details class="tb-announcements" id="tb-announcements">
+              <summary><span data-i18n="tick.label">Duyurular</span><span class="tb-note-count" id="tb-note-count"></span></summary>
+              <ul id="tb-note-list" aria-label="Duyurular" data-i18n-label="tick.label"></ul>
+            </details>
             <nav class="tb-grid" id="tb-grid" aria-label="Tablet" data-i18n-label="tab.title"></nav>
           </div>
           <div class="tb-folder" id="tb-folder" hidden>
@@ -541,7 +566,7 @@
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=g30"></script>
+<script src="js/i18n.js?v=g31"></script>
 <script src="js/markdown.js?v=6"></script>
 <script src="js/blogstore.js?v=g11"></script>
 <script src="js/skills.js?v=5281fa6739"></script>
@@ -554,7 +579,7 @@
 <script src="js/settings.js?v=2"></script>
 <script src="js/shell.js?v=g20"></script>
 <script src="js/daily.js?v=2"></script>
-<script src="js/main.js?v=g23"></script>
+<script src="js/main.js?v=g24"></script>
 <script src="js/work.js?v=3"></script>
 </body>
 </html>
