@@ -1,11 +1,13 @@
 export const rosterId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const postId = /^[A-Za-z0-9_-]{1,100}$/;
-export function siteConfig({VITE_COMMUNITY_ON, VITE_COMMUNITY_URL, VITE_COMMUNITY_PUBLISHABLE_KEY}) {
+export function siteConfig({VITE_COMMUNITY_ON, VITE_COMMUNITY_URL, VITE_COMMUNITY_PUBLISHABLE_KEY, DEV}) {
   if (VITE_COMMUNITY_ON !== 'true' || !/^sb_publishable_[\w-]+$/.test(VITE_COMMUNITY_PUBLISHABLE_KEY || '')) return null;
   try {
     const url = new URL(VITE_COMMUNITY_URL);
-    return url.protocol === 'https:' && /^[a-z0-9-]+\.supabase\.co$/i.test(url.host) && url.pathname === '/' &&
-      !url.username && !url.password && !url.hash && !url.search ? { url:url.origin, key:VITE_COMMUNITY_PUBLISHABLE_KEY } : null;
+    const hosted = url.protocol === 'https:' && /^[a-z0-9-]+\.supabase\.co$/i.test(url.host);
+    const dev = DEV === true && url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname) && url.port === '54321';
+    return (hosted || dev) && url.pathname === '/' && !url.username && !url.password && !url.hash && !url.search
+      ? { url:url.origin, key:VITE_COMMUNITY_PUBLISHABLE_KEY } : null;
   } catch { return null; }
 }
 export function authAPI(auth) {

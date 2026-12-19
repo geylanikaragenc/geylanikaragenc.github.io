@@ -23,3 +23,5 @@ Parmak izi portföy animasyonudur, biyometri toplamaz ve hesap kimliğini doğru
 ## Doğrulama sonucu
 
 4 API sözleşme testi, üretim derlemesi ve Chromium 320 px akış testi başarılı. Kapalı derlemede giriş formu çıkmadığı da Chromium ile doğrulandı. Gerçek bir e-posta, hesap, veritabanı veya canlı yayına dokunulmadı.
+
+Yerel Mailpit doğrulama işlemi için kardeş backend klasöründe Supabase CLI ile yerel altyapıyı başlat. Bu uygulamanın .env.local dosyasında VITE_COMMUNITY_ON=true ve VITE_COMMUNITY_URL=http://127.0.0.1:54321 kullan; VITE_COMMUNITY_PUBLISHABLE_KEY değerine supabase status çıktısındaki yerel publishable anahtarı yaz. Loopback yalnızca Vite geliştirme modunda kabul edilir. Barındırılan üyelik ayrı Supabase projesini ve doğrulanmış göndereni gerektirir.

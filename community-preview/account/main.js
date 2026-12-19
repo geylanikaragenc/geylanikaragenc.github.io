@@ -73,6 +73,7 @@ function authenticate(mode='signin') {
     goGuest());
   if(mode==='signup') {
     panel('Hesap oluştur', help('Adın, soyadın ve e-postan topluluğa gösterilmez. İstersen daha sonra ayrı bir görünen ad seçebilirsin.'),
+      h('a',{href:'./aydinlatma.html'},'Veri kullanımını kayıt olmadan önce incele'),
       form([field('Ad',{name:'first_name',autocomplete:'given-name',required:true,maxlength:60}),
         field('Soyad',{name:'last_name',autocomplete:'family-name',required:true,maxlength:60}),emailField(),passwordField(true)],
         'E-postama kod gönder',async v=>{
