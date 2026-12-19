@@ -26,8 +26,24 @@ var Games = (function () {
   ];
 
   function mount(el, a) { root = el; api = a; menu(); }
-  function stop() { if (active && active.stop) active.stop(); active = null; }
-  function key(e) { if (active && active.key) active.key(e); }
+  var result = null;
+  function resultOpen() { return Boolean(result && result.open); }
+  function clearResult() {
+    if (!result) return;
+    var old = result; result = null;
+    if (old.open) old.close();
+    old.remove();
+    if (root) { var trigger = root.querySelector('[data-result]'); if (trigger) trigger.hidden = true; }
+  }
+  function stop() { clearResult(); if (active && active.stop) active.stop(); active = null; }
+  function key(e) {
+    if (resultOpen() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || inField(e)) return;
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button,a,summary')) return;
+    if (active && active.key) active.key(e);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (active && active.visibility) active.visibility(document.hidden);
+  });
 
   function menu() {
     stop();
@@ -39,22 +55,56 @@ var Games = (function () {
     }).join('') + '</div>';
   }
 
-  function frame(id, inner) {
+  function frame(id, inner, level) {
+    clearResult();
     root.innerHTML = '<div class="gm-top"><button class="mini" type="button" data-menu>' + esc(t('games.back')) + '</button>' +
-      '<span class="gm-title">' + esc(t('g.' + id + '.name')) + '</span></div><div class="gm-term gm-' + id + '" id="gm-stage">' + inner + '</div>';
-    return root.querySelector('#gm-stage');
+      '<span class="gm-title">' + esc(t('g.' + id + '.name')) + '</span><button class="mini gm-result-link" type="button" data-result hidden>' +
+      esc(L('Sonucu göster', 'Show result')) + '</button></div><div class="gm-term gm-' + id + '" id="gm-stage">' + inner + '</div>';
+    var stage = root.querySelector('#gm-stage');
+    var item = LIST.find(function (g) { return g.id === id; });
+    stage.dataset.tone = item ? item.tone : 'g1';
+    stage.dataset.level = level || '';
+    stage.dataset.initialBest = best(id);
+    return stage;
   }
-  function endScreen(stage, id, score, win, msg) {
-    var old = stage.querySelector('.gm-end'); if (old) old.remove();
-    var prev = best(id), rec = score > prev;
-    if (rec) best(id, score);
-    var box = document.createElement('div');
-    box.className = 'gm-end' + (rec && score > 0 ? ' rekor' : '');
-    box.innerHTML = '<p class="' + (win ? 'ok' : 'err') + '">' + esc(msg) + '</p>' +
-      '<p>' + esc(t('g.score')) + ': <b>' + score + '</b>' + (rec && score > 0 ? ' <span class="ok">' + esc(t('games.newbest')) + '</span>' : ' · ' + esc(t('games.best')) + ': ' + Math.max(prev, score)) + '</p>' +
-      '<div class="trow"><button class="tbtn" type="button" data-again="' + id + '">' + esc(t('games.again')) + '</button><button class="tbtn ghost" type="button" data-menu>' + esc(t('games.back')) + '</button></div>';
-    stage.appendChild(box);
-    var again = box.querySelector('[data-again]'); if (again) again.focus({ preventScroll: true });
+  function endScreen(stage, id, score, win, msg, opts) {
+    if (!stage.isConnected || !root.contains(stage) || root.querySelector('#gm-stage') !== stage) return;
+    clearResult();
+    opts = opts || {};
+    var prev = Number(stage.dataset.initialBest) || 0, rec = opts.record !== false && score > prev;
+    if (opts.record !== false && score > best(id)) best(id, score);
+    var outcome = opts.draw ? 'draw' : win ? 'win' : 'loss';
+    var title = opts.title || (opts.draw ? L('Berabere', 'Draw') : win ? L('Tebrikler!', 'Well done!') : L('Oyun bitti', 'Game over'));
+    var rows = opts.stats || [[t('g.score'), score], [t('games.best'), Math.max(best(id), score)]];
+    var dialog = document.createElement('dialog');
+    dialog.className = 'gm-result ' + outcome;
+    dialog.setAttribute('aria-labelledby', 'gm-result-title');
+    dialog.setAttribute('aria-describedby', 'gm-result-message');
+    dialog.innerHTML = '<div class="gm-result-inner"><button type="button" class="gm-result-x" aria-label="' + esc(L('Sonucu kapat', 'Close result')) +
+      '">×</button><p class="gm-result-kicker">' + esc(t('g.' + id + '.name')) + '</p>' +
+      '<h3 id="gm-result-title">' + esc(title) + '</h3><p id="gm-result-message">' + esc(msg) + '</p>' +
+      (rows.length ? '<dl class="gm-result-stats">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (rec ? '<p class="gm-result-record">★ ' + esc(t('games.newbest')) + '</p>' : '') +
+      '<div class="gm-result-actions">' + (opts.retry === false ? '' : '<button class="tbtn" type="button" data-result-retry>' + esc(opts.action || t('games.again')) + '</button>') +
+      '<button class="tbtn ghost" type="button" data-menu>' + esc(t('games.back')) + '</button></div></div>';
+    root.appendChild(dialog); result = dialog;
+    var trigger = root.querySelector('[data-result]'); trigger.hidden = false;
+    dialog.addEventListener('close', function () { if (result === dialog && trigger.isConnected) trigger.focus({preventScroll:true}); });
+    dialog.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.stopPropagation(); });
+    dialog.querySelector('.gm-result-x').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    var retry = dialog.querySelector('[data-result-retry]');
+    if (retry) retry.addEventListener('click', function () {
+      if (typeof opts.retry === 'function') { clearResult(); opts.retry(); }
+      else start(id, stage.dataset.level);
+    });
+    dialog.showModal();
+    (retry || dialog.querySelector('[data-menu]')).focus({preventScroll:true});
+  }
+  function syncBest(stage, id, selector, score) {
+    if (score > best(id)) best(id, score);
+    var el = stage.querySelector(selector);
+    if (el) el.textContent = best(id);
   }
   function levels(id, opts, run) {
     var st = frame(id, '<p class="dim">' + esc(t('g.level.pick')) + '</p><div class="gm-levels">' + opts.map(function (o) {
@@ -66,24 +116,63 @@ var Games = (function () {
   }
   var hud = function (items) { return '<div class="gm-hud">' + items.map(function (x) { return '<span class="gm-chip">' + esc(x[0]) + ': <b id="' + x[1] + '">' + esc(x[2]) + '</b></span>'; }).join('') + '</div>'; };
   var clock = function (secs) { var m = Math.floor(secs / 60), s = secs % 60; return m + ':' + (s < 10 ? '0' : '') + s; };
+  function roundClock(node) {
+    var elapsed = 0, since = null, timer = 0, started = false;
+    var read = function () { return Math.floor((elapsed + (since === null ? 0 : performance.now() - since)) / 1000); };
+    var paint = function () { node.textContent = clock(read()); };
+    function hide() {
+      if (since !== null) elapsed += performance.now() - since;
+      since = null; clearInterval(timer); timer = 0; paint();
+    }
+    function show() {
+      if (!started || since !== null || document.hidden) return;
+      since = performance.now(); timer = setInterval(paint, 200);
+    }
+    return { start:function () { if (started) return; started = true; show(); },
+      stop:function () { started = false; hide(); return read(); },
+      visibility:function (hidden) { if (hidden) hide(); else show(); } };
+  }
+  function pauseButton() {
+    return '<button class="mini gm-pause" type="button" data-round-pause aria-pressed="false" disabled>' + esc(L('Duraklat', 'Pause')) + '</button>';
+  }
+  function markPause(stage, paused, enable) {
+    var b = stage.querySelector('[data-round-pause]');
+    b.disabled = !enable;
+    b.setAttribute('aria-pressed', String(paused));
+    b.textContent = paused ? L('Devam et','Resume') : L('Duraklat','Pause');
+  }
   var ARROWS = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R', W: 'U', S: 'D', A: 'L', D: 'R' };
   function swipe(el, cb) {
-    var sx = 0, sy = 0, on = false;
-    el.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; on = true; });
+    var sx = 0, sy = 0, pointer = null, gesture = false;
+    el.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || e.button !== 0 || e.target.closest('button:not(.ol-card)')) return;
+      sx = e.clientX; sy = e.clientY; pointer = e.pointerId; gesture = false;
+      if (el.setPointerCapture && !e.target.closest('button')) el.setPointerCapture(pointer);
+    });
+    el.addEventListener('pointercancel', function () { pointer = null; });
     el.addEventListener('pointerup', function (e) {
-      if (!on) return; on = false;
+      if (pointer !== e.pointerId) return; pointer = null;
       var dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+      gesture = true;
       cb(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
     });
+    el.addEventListener('click', function (e) {
+      if (gesture && e.detail !== 0) { gesture = false; e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
   }
-
+  function arrows(attr, kind) {
+    return '<div class="gm-pad '+kind+'" role="group" aria-label="' + esc(L('Yön kontrolü', 'Direction controls')) + '">' +
+      [['U','↑','Yukarı','Up'],['L','←','Sol','Left'],['D','↓','Aşağı','Down'],['R','→','Sağ','Right']].map(function(a) {
+        return '<button class="mini" type="button" '+attr+'="'+a[0]+'" aria-label="'+esc(L(a[2],a[3]))+'">'+a[1]+'</button>';
+      }).join('') + '</div>';
+  }
   /* ---------- 2048 ---------- */
   function g2048() {
     var b = C.g2New(), score = 0, over = false, won = false;
     var stage = frame('g2048', hud([[t('g.score'), 'g2-score', 0], [t('games.best'), 'g2-best', best('g2048')]]) +
       '<div class="g2-board" id="g2-board" tabindex="0" role="grid" aria-label="2048"></div><p class="dim" id="g2-msg" aria-live="polite"></p>' +
-      '<div class="trow"><button class="tbtn ghost" type="button" id="g2-new">' + esc(L('Yeniden başla', 'Restart')) + '</button></div>' +
+      arrows('data-g2-dir', 'g2-pad') + '<div class="trow"><button class="tbtn ghost" type="button" id="g2-new">' + esc(L('Yeniden başla', 'Restart')) + '</button></div>' +
       '<p class="dim gm-help">' + esc(L('Ok tuşları, WASD ya da kaydırma. Aynı sayılar birleşip toplanır. 2048 karesine ulaşmayı dene.', 'Arrow keys, WASD or swipe. Equal numbers merge into their sum. Try to reach the 2048 tile.')) + '</p>');
     var board = stage.querySelector('#g2-board');
     var draw = function (fresh, merged) {
@@ -91,7 +180,7 @@ var Games = (function () {
         var cls = 'g2-c' + (v ? ' v' + Math.min(v, 4096) : '') + (fresh === i ? ' yeni' : '') + (merged && merged[i] ? ' birles' : '');
         return '<i class="' + cls + '" role="gridcell">' + (v || '') + '</i>';
       }).join('');
-      stage.querySelector('#g2-score').textContent = score;
+      stage.querySelector('#g2-score').textContent = score; syncBest(stage, 'g2048', '#g2-best', score);
     };
     var move = function (d) {
       if (over) return;
@@ -106,6 +195,7 @@ var Games = (function () {
       if (!C.g2CanMove(b)) { over = true; endScreen(stage, 'g2048', score, won, won ? L('Harika, 2048 karesine ulaştın!', 'Great, you reached 2048!') : L('Hamle kalmadı.', 'No moves left.')); }
     };
     swipe(board, move);
+    stage.addEventListener('click', function(e) { var b = e.target.closest('[data-g2-dir]'); if (b) move(b.dataset.g2Dir); });
     stage.querySelector('#g2-new').addEventListener('click', function () { stop(); active = g2048(); });
     draw(-1);
     board.focus({ preventScroll: true });
@@ -115,11 +205,12 @@ var Games = (function () {
   /* ---------- Mayın Tarlası ---------- */
   function mines(level) {
     if (!level) return levels('mines', ['easy', 'normal', 'hard'].map(function (k) { var M = C.MINE_LEVELS[k]; return { k: k, info: M.w + '×' + M.h + ' · ' + M.n + ' ' + L('mayın', 'mines') }; }), mines);
-    var M = C.MINE_LEVELS[level], s = C.mnNew(M.w, M.h, M.n), flagMode = false, secs = 0, timer = 0, cur = Math.floor(M.h / 2) * M.w + Math.floor(M.w / 2);
+    var M = C.MINE_LEVELS[level], s = C.mnNew(M.w, M.h, M.n), flagMode = false, secs = 0, cur = Math.floor(M.h / 2) * M.w + Math.floor(M.w / 2);
     var stage = frame('mines', hud([[L('Mayın', 'Mines'), 'mn-left', M.n], [L('Süre', 'Time'), 'mn-time', '0:00'], [t('g.level'), 'mn-lv', t('g.level.' + level)]]) +
-      '<div class="mn-board" id="mn-board" role="grid" tabindex="0" style="--w:' + M.w + '"></div>' +
-      '<div class="trow"><button class="tbtn ghost" type="button" id="mn-mode" aria-pressed="false">⚑ ' + esc(L('Bayrak modu: kapalı', 'Flag mode: off')) + '</button></div>' +
-      '<p class="dim gm-help">' + esc(L('Bir kareye dokun ve aç. Sayı, çevresindeki mayın sayısıdır. Mayın olduğunu düşündüğün yere bayrak koy: sağ tık, uzun basma ya da bayrak modu. İlk dokunuş her zaman güvenli. Klavyede oklar, Enter açar, F bayrak koyar.', 'Tap a square to open it. A number counts the mines around it. Flag a square you think hides a mine: right click, long press or flag mode. The first tap is always safe. On a keyboard, arrows move, Enter opens, F flags.')) + '</p>');
+      '<div class="mn-pan"><div class="mn-board" id="mn-board" role="grid" tabindex="0" style="--w:' + M.w + '"></div></div>' +
+      '<div class="trow"><button class="tbtn ghost" type="button" id="mn-mode" aria-pressed="false">⚑ ' + esc(L('Bayrak modu: kapalı', 'Flag mode: off')) + '</button>' +
+      (M.w > 9 ? '<button class="mini" type="button" id="mn-zoom" aria-pressed="false">' + esc(L('Kareleri büyüt', 'Enlarge squares')) + '</button>' : '') + '</div>' +
+      '<p class="dim gm-help">' + esc(L('Bir kareye dokun ve aç. Sayı, çevresindeki mayın sayısıdır. Mayın olduğunu düşündüğün yere bayrak koy: sağ tık, uzun basma ya da bayrak modu. İlk dokunuş her zaman güvenli. Klavyede oklar, Enter açar, F bayrak koyar.', 'Tap a square to open it. A number counts the mines around it. Flag a square you think hides a mine: right click, long press or flag mode. The first tap is always safe. On a keyboard, arrows move, Enter opens, F flags.')) + '</p>', level);
     var board = stage.querySelector('#mn-board');
     var draw = function () {
       var html = '';
@@ -137,9 +228,9 @@ var Games = (function () {
       board.innerHTML = html;
       stage.querySelector('#mn-left').textContent = M.n - s.flag.filter(Boolean).length;
     };
-    var tickT = function () { secs++; stage.querySelector('#mn-time').textContent = clock(secs); };
+    var elapsed = roundClock(stage.querySelector('#mn-time'));
     var finish = function () {
-      clearInterval(timer); timer = 0; draw();
+      secs = elapsed.stop();
       var base = { easy: 300, normal: 800, hard: 1800 }[level];
       endScreen(stage, 'mines', s.won ? Math.max(50, base - secs * 2) : 0, s.won, s.won ? L('Tarlayı temizledin!', 'Field cleared!') : L('Bir mayına bastın.', 'You hit a mine.'));
     };
@@ -149,32 +240,41 @@ var Games = (function () {
       if (flag) C.mnFlag(s, i);
       else if (s.open[i]) C.mnChord(s, i);
       else C.mnReveal(s, i);
-      if (!timer && s.mines && !s.over) timer = setInterval(tickT, 1000);
+      if (s.mines) elapsed.start();
       draw();
       if (s.over) finish();
     };
-    var press = 0, pressed = -1, longDone = false;
+    var press = 0, pressed = -1, longDone = false, px = 0, py = 0;
     board.addEventListener('pointerdown', function (e) {
       var c = e.target.closest('[data-i]'); if (!c || e.button === 2) return;
-      pressed = +c.getAttribute('data-i'); longDone = false;
+      pressed = +c.getAttribute('data-i'); longDone = false; px = e.clientX; py = e.clientY;
+      if (e.pointerType === 'mouse') return;
       clearTimeout(press); press = setTimeout(function () { longDone = true; act(pressed, true); if (navigator.vibrate) navigator.vibrate(15); }, 420);
     });
+    board.addEventListener('pointermove', function(e) { if (Math.hypot(e.clientX - px,e.clientY - py)>10) clearTimeout(press); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { board.addEventListener(ev, function () { clearTimeout(press); }); });
     board.addEventListener('click', function (e) { var c = e.target.closest('[data-i]'); if (!c || longDone) { longDone = false; return; } act(+c.getAttribute('data-i'), flagMode); });
-    board.addEventListener('contextmenu', function (e) { var c = e.target.closest('[data-i]'); if (!c) return; e.preventDefault(); act(+c.getAttribute('data-i'), true); });
+    board.addEventListener('contextmenu', function (e) { var c = e.target.closest('[data-i]'); if (!c) return; e.preventDefault(); clearTimeout(press); if (!longDone) act(+c.getAttribute('data-i'), true); });
     stage.querySelector('#mn-mode').addEventListener('click', function () {
       flagMode = !flagMode; this.setAttribute('aria-pressed', String(flagMode)); this.classList.toggle('on', flagMode);
       this.textContent = '⚑ ' + (flagMode ? L('Bayrak modu: açık', 'Flag mode: on') : L('Bayrak modu: kapalı', 'Flag mode: off'));
     });
+    var zoom = stage.querySelector('#mn-zoom');
+    if (zoom) zoom.addEventListener('click', function () {
+      var large = stage.querySelector('.mn-pan').classList.toggle('is-large');
+      zoom.setAttribute('aria-pressed',String(large));
+      zoom.textContent = large ? L('Ekrana sığdır','Fit to screen') : L('Kareleri büyüt','Enlarge squares');
+    });
     draw();
     board.focus({ preventScroll: true });
     return {
-      stop: function () { clearInterval(timer); clearTimeout(press); },
+      stop: function () { elapsed.stop(); clearTimeout(press); },
+      visibility:elapsed.visibility,
       key: function (e) {
-        if (inField(e)) return;
+        if (inField(e) || s.over) return;
         var d = { ArrowUp: -M.w, ArrowDown: M.w, ArrowLeft: -1, ArrowRight: 1 }[e.key];
         if (d) { e.preventDefault(); var n = cur + d; if (n >= 0 && n < M.w * M.h && !(d === 1 && n % M.w === 0) && !(d === -1 && cur % M.w === 0)) { cur = n; draw(); } return; }
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(cur, false); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(cur, flagMode); }
         else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); act(cur, true); }
       }
     };
@@ -189,9 +289,9 @@ var Games = (function () {
       '<div class="sd-pad" id="sd-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="mini" type="button" data-n="' + n + '">' + n + '</button>'; }).join('') +
       '<button class="mini" type="button" data-n="0" aria-label="' + esc(L('Sil', 'Erase')) + '">⌫</button></div>' +
       '<div class="trow"><button class="tbtn ghost" type="button" id="sd-hint">' + esc(L('Bu kareyi göster', 'Reveal this square')) + '</button></div>' +
-      '<p class="dim gm-help">' + esc(L('Her satır, sütun ve 3×3 kutuda 1 ile 9 arası her rakam bir kez olmalı. Bir kare seç, rakama dokun. Çakışan rakamlar kırmızı görünür. Klavyede oklar ve rakam tuşları da çalışır.', 'Every row, column and 3×3 box needs each digit from 1 to 9 once. Pick a square, then a digit. Clashing digits turn red. Arrow and number keys work too.')) + '</p>');
+      '<p class="dim gm-help">' + esc(L('Her satır, sütun ve 3×3 kutuda 1 ile 9 arası her rakam bir kez olmalı. Bir kare seç, rakama dokun. Çakışan rakamlar kırmızı görünür. Klavyede oklar ve rakam tuşları da çalışır.', 'Every row, column and 3×3 box needs each digit from 1 to 9 once. Pick a square, then a digit. Clashing digits turn red. Arrow and number keys work too.')) + '</p>', level);
     var board = stage.querySelector('#sd-board');
-    var timer = setInterval(function () { secs++; stage.querySelector('#sd-time').textContent = clock(secs); }, 1000);
+    var elapsed = roundClock(stage.querySelector('#sd-time'));
     var draw = function () {
       var bad = C.sdConflicts(g), sv = g[sel], sr = Math.floor(sel / 9), sc = sel % 9;
       board.innerHTML = g.map(function (v, i) {
@@ -203,23 +303,23 @@ var Games = (function () {
     };
     var check = function () {
       if (g.every(function (v, i) { return v === p.solution[i]; })) {
-        done = true; clearInterval(timer); draw();
+        done = true; secs = elapsed.stop(); draw();
         board.classList.add('tamam');
         var base = { easy: 600, normal: 1200, hard: 2000 }[level];
         endScreen(stage, 'sudoku', Math.max(50, base - secs - hints * 120), true, L('Bulmacayı çözdün!', 'Puzzle solved!'));
       }
     };
-    var put = function (n) { if (done || sel < 0 || given[sel]) return; g[sel] = n; draw(); check(); };
+    var put = function (n) { if (done || sel < 0 || given[sel]) return; elapsed.start(); g[sel] = n; draw(); check(); };
     board.addEventListener('click', function (e) { var c = e.target.closest('[data-i]'); if (c) { sel = +c.getAttribute('data-i'); draw(); } });
     stage.querySelector('#sd-pad').addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b) put(+b.getAttribute('data-n')); });
     stage.querySelector('#sd-hint').addEventListener('click', function () {
       if (done || sel < 0 || given[sel]) return;
-      g[sel] = p.solution[sel]; given[sel] = true; hints++; stage.querySelector('#sd-hints').textContent = hints; draw(); check();
+      elapsed.start(); g[sel] = p.solution[sel]; given[sel] = true; hints++; stage.querySelector('#sd-hints').textContent = hints; draw(); check();
     });
     draw();
     board.focus({ preventScroll: true });
     return {
-      stop: function () { clearInterval(timer); },
+      stop: elapsed.stop, visibility:elapsed.visibility,
       key: function (e) {
         if (inField(e) || done) return;
         var d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -258,6 +358,7 @@ var Games = (function () {
       msg.textContent = text;
       var line = grid.querySelector('.kw-line.aktif'); if (line) { line.classList.remove('salla'); void line.offsetWidth; line.classList.add('salla'); }
     };
+    var endTimer = 0;
     var rank = { no: 1, near: 2, ok: 3 };
     var press = function (k) {
       if (done) return;
@@ -272,7 +373,7 @@ var Games = (function () {
         var win = s.every(function (x) { return x === 'ok'; });
         if (win || rows.length === 6) done = true;
         draw(rows.length - 1);
-        if (done) setTimeout(function () {
+        if (done) endTimer = setTimeout(function () {
           endScreen(stage, 'kelime', win ? (7 - rows.length) * 20 : 0, win, win ? L('Buldun! Kelime: ', 'Got it! The word: ') + answer : L('Haklar bitti. Kelime: ', 'Out of tries. The word: ') + answer);
         }, 650);
         return;
@@ -282,6 +383,7 @@ var Games = (function () {
     stage.querySelector('#kw-kb').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) press(b.getAttribute('data-k')); });
     draw();
     return {
+      stop: function () { clearTimeout(endTimer); done = true; },
       key: function (e) {
         if (inField(e) || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'Enter') { e.preventDefault(); press('ENTER'); return; }
@@ -297,12 +399,12 @@ var Games = (function () {
   /* ---------- Blok Düşür ---------- */
   function blok() {
     var W = 11, H = 18, s = C.bkNew(W, H), timer = 0, paused = false, started = false;
-    var stage = frame('blok', hud([[t('g.score'), 'bk-score', 0], [L('Satır', 'Lines'), 'bk-lines', 0], [t('g.level'), 'bk-level', 1]]) +
+    var stage = frame('blok', hud([[t('g.score'), 'bk-score', 0], [L('Satır', 'Lines'), 'bk-lines', 0], [t('g.level'), 'bk-level', 1], [t('games.best'), 'bk-best', best('blok')]]) +
       '<div class="bk-wrap"><div class="bk-board" id="bk-board" tabindex="0" role="img" aria-label="' + esc(t('g.blok.name')) + '" style="--w:' + W + '"></div>' +
       '<div class="bk-side"><p class="dim">' + esc(L('Sıradaki', 'Next')) + '</p><div class="bk-next" id="bk-next"></div><p class="dim" id="bk-msg">' + esc(L('Başlamak için bir tuşa bas.', 'Press any control to start.')) + '</p></div></div>' +
       '<div class="bk-pad"><button class="mini" type="button" data-b="L" aria-label="' + esc(L('Sola', 'Left')) + '">◀</button><button class="mini" type="button" data-b="R" aria-label="' + esc(L('Sağa', 'Right')) + '">▶</button>' +
       '<button class="mini" type="button" data-b="T" aria-label="' + esc(L('Döndür', 'Rotate')) + '">⟳</button><button class="mini" type="button" data-b="D" aria-label="' + esc(L('Aşağı', 'Down')) + '">▼</button><button class="mini" type="button" data-b="X" aria-label="' + esc(L('Bırak', 'Drop')) + '">⤓</button></div>' +
-      '<p class="dim gm-help">' + esc(L('Sol ve sağ ok yana kaydırır, yukarı ok döndürür, aşağı ok hızlandırır, Boşluk bırakır, P duraklatır. Dolu satırlar silinir; aynı anda ne kadar çok satır, o kadar çok puan.', 'Left and right move, up rotates, down speeds up, Space drops, P pauses. Full rows clear; more rows at once score more.')) + '</p>');
+      '<div class="trow gm-utility">' + pauseButton() + '</div><p class="dim gm-help">' + esc(L('Sol ve sağ ok yana kaydırır, yukarı ok döndürür, aşağı ok hızlandırır, Boşluk bırakır, P duraklatır. Dolu satırlar silinir; aynı anda ne kadar çok satır, o kadar çok puan.', 'Left and right move, up rotates, down speeds up, Space drops, P pauses. Full rows clear; more rows at once score more.')) + '</p>');
     var board = stage.querySelector('#bk-board'), nextEl = stage.querySelector('#bk-next');
     var draw = function () {
       var cells = s.grid.slice(), ghost = C.bkGhost(s);
@@ -312,21 +414,21 @@ var Games = (function () {
       var nc = C.BLOCKS[s.next], nh = '';
       for (var y = 0; y < 4; y++) for (var x = 0; x < 4; x++) nh += '<i' + (nc.some(function (c) { return c[0] === x && c[1] === y; }) ? ' class="p-' + s.next + '"' : '') + '></i>';
       nextEl.innerHTML = nh;
-      stage.querySelector('#bk-score').textContent = s.score;
+      stage.querySelector('#bk-score').textContent = s.score; syncBest(stage, 'blok', '#bk-best', s.score);
       stage.querySelector('#bk-lines').textContent = s.lines;
       stage.querySelector('#bk-level').textContent = s.level;
     };
     var after = function () {
       if (s.cleared) { board.classList.remove('sil'); void board.offsetWidth; board.classList.add('sil'); }
       draw();
-      if (s.over) { clearTimeout(timer); timer = 0; endScreen(stage, 'blok', s.score, false, L('Bloklar tepeye ulaştı.', 'The blocks reached the top.')); }
+      if (s.over) { clearTimeout(timer); timer = 0; markPause(stage,false,false); endScreen(stage, 'blok', s.score, false, L('Bloklar tepeye ulaştı.', 'The blocks reached the top.')); }
     };
     var loop = function () { if (paused || s.over) return; C.bkStep(s); after(); if (!s.over) timer = setTimeout(loop, C.bkSpeed(s.level)); };
-    var begin = function () { if (!started) { started = true; stage.querySelector('#bk-msg').textContent = ''; timer = setTimeout(loop, C.bkSpeed(1)); } };
+    var begin = function () { if (!started) { started = true; markPause(stage,false,true); stage.querySelector('#bk-msg').textContent = ''; timer = setTimeout(loop, C.bkSpeed(1)); } };
     var pause = function () {
       if (!started || s.over) return;
-      paused = !paused; board.classList.toggle('durdu', paused);
-      stage.querySelector('#bk-msg').textContent = paused ? L('Duraklatıldı. Devam için P.', 'Paused. P to resume.') : '';
+      paused = !paused; markPause(stage,paused,true); board.classList.toggle('durdu', paused);
+      stage.querySelector('#bk-msg').textContent = paused ? L('Duraklatıldı.', 'Paused.') : '';
       if (!paused) timer = setTimeout(loop, C.bkSpeed(s.level)); else clearTimeout(timer);
     };
     var act = function (a) {
@@ -337,12 +439,14 @@ var Games = (function () {
       else if (a === 'X') C.bkDrop(s);
       after();
     };
+    stage.querySelector('[data-round-pause]').addEventListener('click', pause);
     stage.querySelector('.bk-pad').addEventListener('click', function (e) { var b = e.target.closest('[data-b]'); if (b) act(b.getAttribute('data-b')); });
     swipe(board, function (d) { act({ L: 'L', R: 'R', U: 'T', D: 'X' }[d]); });
     board.addEventListener('click', function () { act('T'); });
     draw();
     board.focus({ preventScroll: true });
     return {
+      visibility:function(hidden) { if (hidden && started && !paused && !s.over) pause(); },
       stop: function () { clearTimeout(timer); timer = 0; s.over = true; },
       key: function (e) {
         if (inField(e)) return;
@@ -358,8 +462,7 @@ var Games = (function () {
     var W = 18, H = 14, s = C.snakeNew(W, H), want = null, timer = 0, started = false, paused = false;
     var stage = frame('yilan', hud([[t('g.score'), 'sn-score', 0], [t('g.level'), 'sn-level', 1], [t('games.best'), 'sn-best', best('yilan')]]) +
       '<div class="sn-board" id="sn-board" tabindex="0" role="img" aria-label="' + esc(t('g.yilan.name')) + '" style="--w:' + W + '"></div><p class="dim" id="sn-msg">' + esc(L('Başlamak için bir yön seç.', 'Pick a direction to start.')) + '</p>' +
-      '<div class="sn-pad"><button class="mini" type="button" data-d="U" aria-label="' + esc(L('Yukarı', 'Up')) + '">▲</button><button class="mini" type="button" data-d="L" aria-label="' + esc(L('Sol', 'Left')) + '">◀</button>' +
-      '<button class="mini" type="button" data-d="D" aria-label="' + esc(L('Aşağı', 'Down')) + '">▼</button><button class="mini" type="button" data-d="R" aria-label="' + esc(L('Sağ', 'Right')) + '">▶</button></div>' +
+      arrows('data-d','sn-pad') + '<div class="trow gm-utility">' + pauseButton() + '</div>' +
       '<p class="dim gm-help">' + esc(L('Ok tuşları, WASD, kaydırma ya da düğmeler. Beyaz yem 1, altın yem 3 puan. Her 5 puanda hız artar. Boşluk ya da P ile duraklat.', 'Arrow keys, WASD, swipe or the buttons. White food is 1 point, gold is 3. Speed rises every 5 points. Space or P pauses.')) + '</p>');
     var board = stage.querySelector('#sn-board');
     var draw = function () {
@@ -368,31 +471,34 @@ var Games = (function () {
       if (s.bonus) grid[s.bonus.y * W + s.bonus.x] = 'b';
       s.snake.forEach(function (p, i) { if (p.y >= 0 && p.y < H && p.x >= 0 && p.x < W) grid[p.y * W + p.x] = i === 0 ? 'h' : 'o'; });
       board.innerHTML = grid.map(function (c) { return '<i' + (c ? ' class="' + c + '"' : '') + '></i>'; }).join('');
-      stage.querySelector('#sn-score').textContent = s.score;
+      stage.querySelector('#sn-score').textContent = s.score; syncBest(stage, 'yilan', '#sn-best', s.score);
       stage.querySelector('#sn-level').textContent = C.snakeLevel(s.score);
     };
     var tick = function () {
       s = C.snakeStep(s, want); want = null; draw();
-      if (s.over) { clearInterval(timer); timer = 0; endScreen(stage, 'yilan', s.score, false, L('Yılan çarptı!', 'The snake crashed!')); return; }
+      if (s.over) { clearInterval(timer); timer = 0; markPause(stage,false,false); endScreen(stage, 'yilan', s.score, !s.food, !s.food ? L('Tüm tahtayı doldurdun!', 'You filled the whole board!') : L('Yılan çarptı!', 'The snake crashed!')); return; }
       var speed = Math.max(75, 150 - s.score * 3);
       if (speed !== tick.speed) { tick.speed = speed; clearInterval(timer); timer = setInterval(tick, speed); }
     };
     var pause = function () {
       if (!started || s.over) return;
-      paused = !paused; board.classList.toggle('durdu', paused);
-      stage.querySelector('#sn-msg').textContent = paused ? L('Duraklatıldı. Devam için Boşluk ya da P.', 'Paused. Space or P to resume.') : '';
+      paused = !paused; markPause(stage,paused,true); board.classList.toggle('durdu', paused);
+      stage.querySelector('#sn-msg').textContent = paused ? L('Duraklatıldı.', 'Paused.') : '';
       if (paused) { clearInterval(timer); timer = 0; } else timer = setInterval(tick, tick.speed);
     };
     var go = function (d) {
-      if (s.over || paused) return;
+      if (s.over || paused || want) return;
+      if (({U:'D',D:'U',L:'R',R:'L'})[s.dir] === d) return;
       want = d;
-      if (!started) { started = true; stage.querySelector('#sn-msg').textContent = ''; tick.speed = 150; timer = setInterval(tick, 150); }
+      if (!started) { started = true; markPause(stage,false,true); stage.querySelector('#sn-msg').textContent = ''; tick.speed = 150; timer = setInterval(tick, 150); }
     };
+    stage.querySelector('[data-round-pause]').addEventListener('click', pause);
     stage.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) go(b.getAttribute('data-d')); });
     swipe(board, go);
     draw();
     board.focus({ preventScroll: true });
     return {
+      visibility:function(hidden) { if (hidden && started && !paused && !s.over) pause(); },
       stop: function () { clearInterval(timer); timer = 0; },
       key: function (e) { if (inField(e)) return; if (e.key === ' ' || e.key === 'p' || e.key === 'P') { e.preventDefault(); pause(); return; } var d = ARROWS[e.key]; if (d) { e.preventDefault(); go(d); } }
     };
@@ -401,16 +507,21 @@ var Games = (function () {
   /* ---------- XOX ---------- */
   function xox(level) {
     if (!level) return levels('xox', [{ k: 'easy', info: L('Bilgisayar arada hata yapar.', 'The computer slips up now and then.') }, { k: 'hard', info: L('Bilgisayar hiç hata yapmaz. Berabere bile başarı.', 'The computer never slips. A draw is a win.') }], xox);
-    var hard = level === 'hard', b = new Array(9).fill(''), you = 0, cpu = 0, draws = 0, youStart = true, busy = false, over = false;
+    var hard = level === 'hard', b = new Array(9).fill(''), you = 0, cpu = 0, draws = 0, youStart = true, busy = false, over = false, cpuTimer = 0;
     var stage = frame('xox', hud([[L('Sen (X)', 'You (X)'), 'xo-you', 0], [L('Bilgisayar (O)', 'Computer (O)'), 'xo-cpu', 0], [L('Berabere', 'Draws'), 'xo-draw', 0]]) +
       '<div class="xo-board" id="xo-board" role="grid"></div><p class="xo-msg" id="xo-msg" aria-live="polite"></p>' +
-      '<div class="trow"><button class="tbtn" type="button" id="xo-new" hidden>' + esc(L('Yeni tur', 'New round')) + '</button></div>' +
-      '<p class="dim gm-help">' + esc(L('Üç işaretini yan yana, alt alta ya da çapraz diz. Turlarda ilk hamle sırayla değişir. Klavyede 1 ile 9 arası tuşlar kareleri seçer.', 'Line up three marks across, down or diagonally. The first move alternates between rounds. Keys 1 to 9 pick squares.')) + '</p>');
-    var boardEl = stage.querySelector('#xo-board'), msg = stage.querySelector('#xo-msg'), nb = stage.querySelector('#xo-new');
+      '<p class="dim gm-help">' + esc(L('Üç işaretini yan yana, alt alta ya da çapraz diz. Turlarda ilk hamle sırayla değişir. Klavyede 1 ile 9 arası tuşlar kareleri seçer.', 'Line up three marks across, down or diagonally. The first move alternates between rounds. Keys 1 to 9 pick squares.')) + '</p>', level);
+    var boardEl = stage.querySelector('#xo-board'), msg = stage.querySelector('#xo-msg');
     var draw = function (line) {
+      var keep = boardEl.contains(document.activeElement), index = keep ? Number(document.activeElement.dataset.i) : -1;
       boardEl.innerHTML = b.map(function (v, i) {
         return '<button type="button" class="xo-c' + (v ? ' ' + v.toLowerCase() : '') + (line && line.indexOf(i) >= 0 ? ' kazandi' : '') + '" data-i="' + i + '"' + (v || over ? ' disabled' : '') + ' aria-label="' + (i + 1) + (v ? ': ' + v : '') + '">' + (v ? '<span>' + v + '</span>' : '') + '</button>';
       }).join('');
+      if (keep && !over) {
+        var buttons = Array.from(boardEl.querySelectorAll('button:not(:disabled)'));
+        var next = buttons.find(function (b) { return +b.dataset.i >= index; }) || buttons[0];
+        if (next) next.focus({preventScroll:true});
+      }
     };
     var end = function () {
       var w = C.xoWinner(b); if (!w) return false;
@@ -419,38 +530,44 @@ var Games = (function () {
       else if (w.who === 'O') { cpu++; msg.textContent = L('Bilgisayar kazandı.', 'The computer wins.'); }
       else { draws++; msg.textContent = L('Berabere.', 'Draw.'); }
       stage.querySelector('#xo-you').textContent = you; stage.querySelector('#xo-cpu').textContent = cpu; stage.querySelector('#xo-draw').textContent = draws;
-      draw(w.line); nb.hidden = false; nb.focus({ preventScroll: true });
+      var message = msg.textContent;
+      msg.textContent = '';
+      draw(w.line);
+      endScreen(stage, 'xox', you, w.who === 'X', message, {
+        record:false, draw:w.who !== 'X' && w.who !== 'O',
+        stats:[[L('Sen', 'You'),you],[L('Bilgisayar','Computer'),cpu],[L('Berabere','Draws'),draws]],
+        retry:round, action:L('Yeni tur','New round')
+      });
       return true;
     };
     var cpuMove = function () {
-      busy = true; msg.textContent = L('Bilgisayar düşünüyor…', 'The computer is thinking…');
-      setTimeout(function () { if (!active || over) return; b[C.xoMove(b, 'O', hard)] = 'O'; busy = false; msg.textContent = L('Sıra sende.', 'Your turn.'); draw(); end(); }, 380);
+      busy = true; boardEl.setAttribute('aria-busy','true'); msg.textContent = L('Bilgisayar düşünüyor…', 'The computer is thinking…');
+      cpuTimer = setTimeout(function () { if (!stage.isConnected || over) return; b[C.xoMove(b, 'O', hard)] = 'O'; busy = false; boardEl.setAttribute('aria-busy','false'); msg.textContent = L('Sıra sende.', 'Your turn.'); draw(); end(); }, 380);
     };
     var play = function (i) { if (busy || over || b[i]) return; b[i] = 'X'; draw(); if (!end()) cpuMove(); };
     var round = function () {
-      b = new Array(9).fill(''); over = false; busy = false; nb.hidden = true; draw();
+      clearTimeout(cpuTimer); b = new Array(9).fill(''); over = false; busy = false; draw();
       if (youStart) msg.textContent = L('Sıra sende.', 'Your turn.'); else cpuMove();
       youStart = !youStart;
     };
     boardEl.addEventListener('click', function (e) { var c = e.target.closest('[data-i]'); if (c) play(+c.getAttribute('data-i')); });
-    nb.addEventListener('click', round);
     round();
-    return { stop: function () { over = true; }, key: function (e) { if (!inField(e) && /^[1-9]$/.test(e.key)) { e.preventDefault(); play(+e.key - 1); } } };
+    return { stop: function () { over = true; clearTimeout(cpuTimer); }, key: function (e) { if (!inField(e) && /^[1-9]$/.test(e.key)) { e.preventDefault(); play(+e.key - 1); } } };
   }
 
   /* ---------- Hafıza Kartları ---------- */
   function hafiza(level) {
     if (!level) return levels('hafiza', [{ k: 'easy', info: L('6 çift, 12 kart', '6 pairs, 12 cards') }, { k: 'normal', info: L('8 çift, 16 kart', '8 pairs, 16 cards') }, { k: 'hard', info: L('10 çift, 20 kart', '10 pairs, 20 cards') }], hafiza);
-    var pairs = { easy: 6, normal: 8, hard: 10 }[level], deck = C.mmDeck(pairs), open = [], moves = 0, secs = 0, found = 0, timer = 0, lock = false;
+    var pairs = { easy: 6, normal: 8, hard: 10 }[level], deck = C.mmDeck(pairs), open = [], moves = 0, secs = 0, found = 0, turnTimer = 0, lock = false;
     var stage = frame('hafiza', hud([[L('Hamle', 'Moves'), 'mm-moves', 0], [L('Süre', 'Time'), 'mm-time', '0:00'], [L('Çift', 'Pairs'), 'mm-found', '0/' + pairs]]) +
       '<div class="mm-grid c' + pairs + '" id="mm-grid">' + deck.map(function (c, i) {
         return '<button class="mm-card" type="button" data-i="' + i + '" aria-label="' + esc(L('Kart', 'Card')) + ' ' + (i + 1) + '"><span class="mm-in"><span class="mm-back" aria-hidden="true"></span><span class="mm-face">' + c.face + '</span></span></button>';
-      }).join('') + '</div><p class="dim gm-help">' + esc(L('İki kart aç. Aynı resimler açık kalır. Az hamle ve kısa süre daha çok puan getirir.', 'Flip two cards. Matching pictures stay open. Fewer moves and less time score more.')) + '</p>');
-    var grid = stage.querySelector('#mm-grid');
+      }).join('') + '</div><p class="dim gm-help">' + esc(L('İki kart aç. Aynı resimler açık kalır. Az hamle ve kısa süre daha çok puan getirir.', 'Flip two cards. Matching pictures stay open. Fewer moves and less time score more.')) + '</p>', level);
+    var grid = stage.querySelector('#mm-grid'), elapsed = roundClock(stage.querySelector('#mm-time'));
     grid.addEventListener('click', function (e) {
       var el = e.target.closest('[data-i]'); if (!el || lock) return;
       var c = deck[+el.getAttribute('data-i')]; if (c.open || c.done) return;
-      if (!timer) timer = setInterval(function () { secs++; stage.querySelector('#mm-time').textContent = clock(secs); }, 1000);
+      elapsed.start();
       c.open = true; el.classList.add('acik'); el.setAttribute('aria-label', c.face); open.push({ c: c, el: el });
       if (open.length < 2) return;
       moves++; stage.querySelector('#mm-moves').textContent = moves;
@@ -458,13 +575,17 @@ var Games = (function () {
       if (a.c.face === b2.c.face) {
         a.c.done = b2.c.done = true; a.el.classList.add('tamam'); b2.el.classList.add('tamam'); a.el.disabled = b2.el.disabled = true;
         found++; stage.querySelector('#mm-found').textContent = found + '/' + pairs;
-        if (found === pairs) { clearInterval(timer); timer = 0; endScreen(stage, 'hafiza', C.mmScore(pairs, moves, secs), true, L('Hepsini buldun!', 'All pairs found!')); }
+        if (found === pairs) { secs = elapsed.stop(); endScreen(stage, 'hafiza', C.mmScore(pairs, moves, secs), true, L('Hepsini buldun!', 'All pairs found!')); }
       } else {
         lock = true;
-        setTimeout(function () { a.c.open = b2.c.open = false; a.el.classList.remove('acik'); b2.el.classList.remove('acik'); lock = false; }, 800);
+        turnTimer = setTimeout(function () {
+          a.c.open = b2.c.open = false;
+          [a.el, b2.el].forEach(function(el) { el.classList.remove('acik'); el.setAttribute('aria-label', L('Kart', 'Card') + ' ' + (+el.dataset.i + 1)); });
+          lock = false;
+        }, 700);
       }
     });
-    return { stop: function () { clearInterval(timer); } };
+    return { stop: function () { elapsed.stop(); clearTimeout(turnTimer); }, visibility:elapsed.visibility };
   }
 
   /* ---------- Oltalama Kartları: bilgi kartları, test değil ---------- */
@@ -518,8 +639,8 @@ var Games = (function () {
     try { (localStorage.getItem('gk_best_oltalama_set') || '').split(',').forEach(function (k) { if (k) learned[k] = true; }); } catch (e) {}
     var save = function () { var ks = Object.keys(learned); try { localStorage.setItem('gk_best_oltalama_set', ks.join(',')); } catch (e) {} best('oltalama', ks.length); };
     var lang = isEn() ? 1 : 0;
-    var stage = frame('oltalama', '<div class="ol-filt" id="ol-filt" role="group" aria-label="' + esc(L('Kategori', 'Category')) + '"><button type="button" class="gm-chip on" data-f="all">' + esc(L('Tümü', 'All')) + '</button>' +
-      Object.keys(CATS).map(function (k) { return '<button type="button" class="gm-chip" data-f="' + k + '">' + esc(CATS[k][lang]) + '</button>'; }).join('') + '</div>' +
+    var stage = frame('oltalama', '<div class="ol-filt" id="ol-filt" role="group" aria-label="' + esc(L('Kategori', 'Category')) + '"><button type="button" class="gm-chip on" data-f="all" aria-pressed="true">' + esc(L('Tümü', 'All')) + '</button>' +
+      Object.keys(CATS).map(function (k) { return '<button type="button" class="gm-chip" data-f="' + k + '" aria-pressed="false">' + esc(CATS[k][lang]) + '</button>'; }).join('') + '</div>' +
       '<div class="ol-prog"><span id="ol-count"></span><span class="ol-bar"><i id="ol-bar"></i></span></div>' +
       '<div class="ol-stage" id="ol-stage"></div>' +
       '<div class="trow ol-nav"><button class="mini" type="button" id="ol-prev" aria-label="' + esc(L('Önceki kart', 'Previous card')) + '">◀</button><span class="dim" id="ol-pos"></span><button class="mini" type="button" id="ol-next" aria-label="' + esc(L('Sonraki kart', 'Next card')) + '">▶</button></div>' +
@@ -543,7 +664,7 @@ var Games = (function () {
     var move = function (d) { var n = list().length; idx = (idx + d + n) % n; flipped = false; draw(); };
     stage.addEventListener('click', function (e) {
       var f = e.target.closest('[data-f]');
-      if (f) { filter = f.getAttribute('data-f'); idx = 0; flipped = false; stage.querySelectorAll('[data-f]').forEach(function (b) { b.classList.toggle('on', b === f); }); draw(); return; }
+      if (f) { filter = f.getAttribute('data-f'); idx = 0; flipped = false; stage.querySelectorAll('[data-f]').forEach(function (b) { b.classList.toggle('on', b === f); b.setAttribute('aria-pressed', String(b === f)); }); draw(); return; }
       if (e.target.closest('#ol-card')) { flipped = !flipped; var cd = stage.querySelector('#ol-card'); cd.classList.toggle('cevrik', flipped); cd.setAttribute('aria-pressed', String(flipped)); return; }
       if (e.target.closest('#ol-learn')) {
         var k = keyOf(list()[idx]);
@@ -551,7 +672,11 @@ var Games = (function () {
         save();
         if (learned[k] && Object.keys(learned).length < CARDS.length) { move(1); return; }
         draw();
-        if (Object.keys(learned).length === CARDS.length) { var m = document.createElement('p'); m.className = 'ok ol-done'; m.textContent = L('Bütün kartları öğrendin. Artık oltaya kolay kolay gelmezsin!', 'You\'ve learned every card. You\'re hard to hook now!'); stage.querySelector('#ol-stage').appendChild(m); }
+        if (Object.keys(learned).length === CARDS.length) {
+          endScreen(stage, 'oltalama', CARDS.length, true, L('Bütün kartları tamamladın.', 'You completed every card.'), {
+            record:false, retry:false, stats:[[L('Öğrenilen','Learned'),CARDS.length + '/' + CARDS.length]]
+          });
+        }
         return;
       }
       if (e.target.closest('#ol-prev')) move(-1);
@@ -673,14 +798,15 @@ var Games = (function () {
   }
 
   var GAMES = { g2048: g2048, mines: mines, sudoku: sudoku, kelime: kelime, blok: blok, yilan: yilan, xox: xox, hafiza: hafiza, oltalama: oltalama, sifre: sifre };
-  function start(id) { stop(); active = (GAMES[id] || g2048)(); }
+  function start(id, level) { stop(); active = (GAMES[id] || g2048)(level || undefined); }
 
   document.addEventListener('click', function (e) {
     if (!root || !root.contains(e.target)) return;
-    var g = e.target.closest('[data-game],[data-again]');
-    if (g) { start(g.getAttribute('data-game') || g.getAttribute('data-again')); return; }
+    if (e.target.closest('[data-result]')) { if (result && !result.open) result.showModal(); return; }
+    var g = e.target.closest('[data-game]');
+    if (g) { start(g.getAttribute('data-game')); return; }
     if (e.target.closest('[data-menu]')) { if (api && api.onMenu) { stop(); api.onMenu(); } else menu(); }
   });
 
-  return { mount: mount, menu: menu, stop: stop, key: key, start: start, list: function () { return LIST; } };
+  return { mount: mount, menu: menu, stop: stop, key: key, resultOpen: resultOpen, start: start, list: function () { return LIST; } };
 })();

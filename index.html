@@ -34,11 +34,12 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
-<link rel="stylesheet" href="css/style.css?v=g15">
+<link rel="stylesheet" href="css/style.css?v=g16">
 <link rel="stylesheet" href="css/extras.css?v=g28">
 <link rel="stylesheet" href="css/light.css?v=5">
 <script src="js/early.js?v=g14"></script>
 <link rel="stylesheet" href="css/work.css?v=3">
+<link rel="stylesheet" href="css/blog.css?v=1">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -461,14 +462,21 @@
   </section>
   <section id="blog" class="tapp band" hidden>
     <div class="wrap">
-      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="blog.title">Blog</span></h2>
-      <p class="sub" data-i18n="blog.lead">Öğrendiklerim, denediklerim ve kısa notlarım.</p>
+      <header class="bl-hero" data-part="hepsi">
+        <div>
+          <span class="bl-kicker" data-i18n="blog.journal">KİŞİSEL NOT DEFTERİ</span>
+          <h2 data-i18n="blog.title">Blog</h2>
+          <p data-i18n="blog.lead">Öğrendiklerim, denediklerim ve kısa notlarım.</p>
+        </div>
+        <svg class="bl-hero-ic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="13" width="44" height="38" rx="8"/><path d="M20 26l7 6-7 6m14 1h10"/></svg>
+      </header>
+      <div class="bl-reader-nav" id="bl-reader-nav" data-part="_reader" hidden><a href="#blog/hepsi"><span aria-hidden="true">←</span> <span data-i18n="blog.archive">Tüm yazılar</span></a></div>
       <div class="bl-tools" id="bl-tools" data-part="hepsi">
         <div class="bl-ara"><label class="sr" for="bl-ara" data-i18n="blog.search">Yazılarda ara</label><input type="search" id="bl-ara" autocomplete="off" spellcheck="false" placeholder="Yazılarda ara"></div>
         <a class="bl-rss" href="feed.xml" type="application/rss+xml"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/></svg><span data-i18n="blog.rss">RSS ile takip et</span></a>
         <div class="bl-etiketler" id="bl-etiketler" role="group" aria-label="Etiketler" data-i18n-label="blog.tags"></div>
       </div>
-      <p class="sr" id="bl-sonuc" aria-live="polite" data-part="hepsi"></p>
+      <p class="bl-count" id="bl-sonuc" aria-live="polite" data-part="hepsi"></p>
       <div class="bl-list" id="post-list" data-part="*"></div>
     </div>
   </section>
@@ -564,18 +572,18 @@
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=g32"></script>
+<script src="js/i18n.js?v=g33"></script>
 <script src="js/markdown.js?v=6"></script>
 <script src="js/blogstore.js?v=g11"></script>
 <script src="js/skills.js?v=5281fa6739"></script>
 <script src="js/courses.js?v=5281fa6739"></script>
 <script src="js/passkey.js?v=g10"></script>
 <script src="js/games-core.js?v=g10"></script>
-<script src="js/games.js?v=g10"></script>
+<script src="js/games.js?v=g11"></script>
 <script src="js/network.js?v=g2"></script>
 <script src="js/achv.js?v=2"></script>
 <script src="js/settings.js?v=2"></script>
-<script src="js/main.js?v=g25"></script>
+<script src="js/main.js?v=g26"></script>
 <script src="js/work.js?v=3"></script>
 </body>
 </html>

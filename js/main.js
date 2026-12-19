@@ -486,26 +486,38 @@
   function renderBlog() {
     const list = $('#post-list');
     const all = POSTS.filter(p => p.kind !== 'note');
-    const filtering = curApp === 'hepsi' && (blogTag || blogQ.trim());
-    const posts = filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
+    const selected = curFolder === 'blog' && curApp && curApp !== 'hepsi' && curApp !== 'giris' ? curApp : '';
+    const filtering = !selected && (blogTag || blogQ.trim());
+    const posts = selected ? all.filter(p => p.id === selected) : filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
+    list.classList.toggle('bl-index', !selected && posts.length > 0);
     renderBlogTools(all, posts, filtering);
     let html = '';
     if (postsState === 'error') {
       html += '<div class="notice" data-part="*" role="status">' + esc(t('blog.error')) +
         ' <button class="mini" type="button" data-blog-retry>' + esc(t('blog.retry')) + '</button></div>';
     }
-    if (target && postsState === 'ok' && !posts.some(p => p.id === target)) {
+    if (selected && postsState === 'ok' && !posts.length) {
       html += '<div class="notice" role="status"><b>' + esc(t('blog.notfound')) + '</b>' + esc(t('blog.notfoundSub')) + '</div>';
-    }
-    if (!posts.length && all.length) {
-      html += '<div class="notice" role="status">' + esc(t('blog.noMatch')) + '</div>';
+    } else if (filtering && !posts.length && all.length) {
+      html += '<div class="notice"><p>' + esc(t('blog.noMatch')) + '</p><button class="mini" type="button" data-blog-clear>' + esc(t('blog.clear')) + '</button></div>';
     } else if (!posts.length) {
-      if (postsState === 'loading') html += '<p class="mut">' + esc(t('blog.loading')) + '</p>';
-      else if (postsState === 'ok') html += '<div class="empty term"><div class="term-bar"><i></i><i></i><i></i><span>~/blog</span></div>' +
-        '<pre><span class="pr">$</span> tail -f blog.log\n<span class="caret" aria-hidden="true"></span></pre>' +
+      if (postsState === 'loading') html += '<p class="bl-loading" role="status">' + esc(t('blog.loading')) + '</p>';
+      else if (postsState === 'ok') html += '<div class="bl-empty"><span aria-hidden="true">✦</span>' +
         '<p class="empty-t">' + esc(t('blog.empty')) + '</p><p class="mut">' + esc(t('blog.emptySub')) + '</p></div>';
+    } else if (!selected) {
+      html += posts.map(p => {
+        const title = BlogStore.firstLine(p.text, 110) || t('blog.untitled');
+        const remainder = p.text.trim().split(/\r?\n/).slice(1).join('\n').replace(/^\s*#[^\n]*$/gm, '');
+        const summary = BlogStore.firstLine(remainder, 155);
+        const path = '#yazi-' + encodeURIComponent(p.id);
+        return '<article class="bl-card"><div class="bp-when"><time datetime="' + esc(p.date) + '">' + esc(BlogStore.formatStamp(p.date, lang)) +
+          '</time><span class="bp-read">' + esc(t('blog.read').replace('{n}', readMins(p.text))) + '</span></div>' +
+          '<h3><a href="' + esc(path) + '">' + esc(title) + '</a></h3>' + (summary ? '<p>' + esc(summary) + '</p>' : '') +
+          tagRow(p) + '<a class="bl-read" href="' + esc(path) + '" aria-label="' + esc(t('blog.readPost') + ': ' + title) + '">' +
+          esc(t('blog.readPost')) + ' <span aria-hidden="true">→</span></a></article>';
+      }).join('');
     } else {
-      html += posts.map(p => '<article class="bp" data-id="' + esc(p.id) + '" data-part="hepsi ' + esc(p.id) + '"><div class="bp-meta"><span class="bp-when"><time datetime="' + esc(p.date) + '">' +
+      html += posts.map(p => '<article class="bp bl-reader" data-id="' + esc(p.id) + '"><div class="bp-meta"><span class="bp-when"><time datetime="' + esc(p.date) + '">' +
         esc(BlogStore.formatStamp(p.date, lang)) + '</time><span class="bp-read">' + esc(t('blog.read').replace('{n}', readMins(p.text))) + '</span></span><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(t('blog.copy')) +
         '</button></div><div class="md">' + renderMarkdown(p.text) + '</div>' + tagRow(p) + '</article>').join('');
     }
@@ -513,11 +525,18 @@
     $$('.bp', list).forEach(addToc);
     if (curFolder === 'blog' && curApp) { showPart($('#blog'), curApp); if (target) focusTarget(); }
     if (curApp === 'hepsi' && !all.length) $('#bl-tools').hidden = true;
+    const readerNav = $('#bl-reader-nav');
+    readerNav.setAttribute('data-part', selected || '_reader');
+    readerNav.hidden = !selected;
     renderHome();
     if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
   }
   $('#post-list').addEventListener('click', e => {
     if (e.target.closest('[data-blog-retry]')) loadPosts();
+    if (e.target.closest('[data-blog-clear]')) {
+      blogQ = ''; blogTag = ''; $('#bl-ara').value = '';
+      renderBlog(); focusQ($('#bl-ara'));
+    }
   });
   /* blog: okuma süresi (dakikada 200 sözcük) ve 3 ya da daha çok ara başlıklı yazıda içindekiler */
   const readMins = s => Math.max(1, Math.round(String(s || '').split(/\s+/).filter(Boolean).length / 200));
@@ -551,17 +570,22 @@
   function renderBlogTools(all, shown, filtering) {
     const box = $('#bl-etiketler'), inp = $('#bl-ara'), out = $('#bl-sonuc');
     inp.placeholder = t('blog.search');
-    const count = {};
+    const count = Object.create(null);
     all.forEach(p => BlogStore.tags(p.text).forEach(x => { count[x] = (count[x] || 0) + 1; }));
     const names = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b, 'tr'));
     if (blogTag && names.indexOf(blogTag) < 0) names.unshift(blogTag);
     box.innerHTML = names.length ? '<button class="bl-tag" type="button" data-tag="" aria-pressed="' + (!blogTag) + '">' + esc(t('blog.allTags')) + '</button>' +
       names.map(x => '<button class="bl-tag" type="button" data-tag="' + esc(x) + '" aria-pressed="' + (x === blogTag) + '">#' + esc(x) + '<small>' + (count[x] || 0) + '</small></button>').join('') : '';
-    out.textContent = filtering ? shown.length + ' ' + t('blog.posts') : '';
+    out.textContent = all.length ? (filtering ? shown.length + ' / ' + all.length : all.length) + ' ' + t('blog.posts') : '';
   }
   function setBlogTag(tag) {
     blogTag = blogTag === tag ? '' : tag;
-    if (curApp !== 'hepsi') { setHash('blog/hepsi'); openApp('blog', 'hepsi'); } else renderBlog();
+    if (curApp !== 'hepsi') { setHash('blog/hepsi'); openApp('blog', 'hepsi'); }
+    else {
+      const focusTag = document.activeElement && document.activeElement.matches('.bl-tag,.bp-tag');
+      renderBlog();
+      if (focusTag) focusQ($('#bl-etiketler .bl-tag[aria-pressed="true"]'));
+    }
   }
   $('#bl-ara').addEventListener('input', e => { blogQ = e.target.value; renderBlog(); });
   $('#bl-ara').addEventListener('keydown', e => { if (e.key === 'Escape' && blogQ) { e.stopPropagation(); e.target.value = ''; blogQ = ''; renderBlog(); } });
@@ -576,7 +600,7 @@
   }
   $('#post-list').addEventListener('click', e => {
     const b = e.target.closest('[data-link]'); if (!b) return;
-    const url = location.origin + location.pathname + '#yazi-' + b.getAttribute('data-link');
+    const url = location.origin + location.pathname + '#yazi-' + encodeURIComponent(b.getAttribute('data-link'));
     try { navigator.clipboard.writeText(url).then(() => { b.textContent = t('blog.copied'); setTimeout(() => { b.textContent = t('blog.copy'); }, 1600); }, () => {}); } catch (x) { /* yok */ }
   });
   const trap = (box, e) => {
@@ -872,6 +896,7 @@
   }
   window.addEventListener('hashchange', () => { $('#bar').classList.remove('open'); route(); });
   document.addEventListener('keydown', e => {
+    if (gamesOpen && Games.resultOpen()) return;
     if (e.key !== 'Escape') { if (gamesOpen && tabletInView()) Games.key(e); return; }
     if (termOpen) closeTerm(false); else if ((curApp || curFolder) && tablet.contains(document.activeElement)) goBack();
   });

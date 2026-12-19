@@ -246,6 +246,115 @@ async function shortcuts(browser,base,viewport) {
   console.log('PASS: standalone shortcuts, preserving badges, search, shortcuts at '+viewport.width+' px');
   await ctx.close();
 }
+async function games(browser,base,viewport,full) {
+  const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  const page=await ctx.newPage();
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const ids=['g2048','mines','sudoku','kelime','blok','yilan','xox','hafiza','oltalama','sifre'];
+  const visit=async id=>{
+    await page.goto(base+'/#oyunlar/'+id);
+    await page.locator('.gm-'+id).waitFor();
+    assert.equal(await page.locator('dialog.gm-result[open]').count(),0);
+  };
+  for(const id of ids){await visit(id);await checkWidth(page);}
+  if(!full){assert.deepEqual(errors,[]);console.log('PASS: all ten games open at '+viewport.width+' px');await ctx.close();return;}
+  const dialog=page.locator('dialog.gm-result[open]');
+  const result=async msg=>{
+    await dialog.waitFor();
+    assert.equal(await dialog.count(),1);
+    assert.equal(await page.locator('.gm-end').count(),0);
+    if(msg) assert.match(await dialog.locator('#gm-result-message').innerText(),msg);
+    assert.ok(await dialog.evaluate(el=>el.matches(':modal')&&el.contains(document.activeElement)));
+  };
+  await visit('g2048');
+  await page.evaluate(()=>{GamesCore.g2Move=()=>({board:Array(16).fill(2),gain:40,moved:true});GamesCore.g2CanMove=()=>false;});
+  await page.locator('[data-g2-dir="L"]').click();
+  await result(/Hamle kalmadı/);
+  assert.equal(await page.locator('#g2-best').textContent(),'40');
+  assert.equal(await dialog.locator('dd').first().textContent(),'40');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  assert.match(page.url(),/#oyunlar\/g2048$/);
+  await page.locator('[data-result]').click();
+  await result();
+  await dialog.locator('[data-result-retry]').click();
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await page.locator('#g2-score').textContent(),'0');
+
+  await visit('mines');
+  await page.evaluate(()=>{GamesCore.mnReveal=s=>{s.mines=Array(s.w*s.h).fill(false);s.mines[0]=true;s.open[0]=true;s.boom=0;s.over=true};});
+  await page.locator('[data-lv="hard"]').click();
+  const zoom=page.locator('#mn-zoom');
+  await zoom.click();await same(zoom,'aria-pressed','true');
+  assert.ok(await page.locator('.mn-pan').evaluate(e=>e.scrollWidth>e.clientWidth));
+  await zoom.click();await same(zoom,'aria-pressed','false');
+  await page.locator('#mn-board [data-i="0"]').click();
+  await result(/mayına/);
+  await dialog.locator('[data-result-retry]').click();
+  assert.equal(await page.locator('#mn-board [data-i]').count(),256);
+
+  await visit('sudoku');
+  await page.evaluate(()=>{const orig=GamesCore.sdNew;GamesCore.sdNew=()=>{const p=orig(48);p.puzzle=p.solution.slice();p.puzzle[0]=0;return p;};});
+  await page.locator('[data-lv="easy"]').click();
+  await page.locator('#sd-hint').click();
+  await result(/çözdün/);
+  await dialog.getByRole('button',{name:/Oyunlar/}).click();
+  await page.waitForURL('**/#oyunlar');
+  await dialog.waitFor({state:'hidden'});
+
+  await visit('kelime');
+  await page.evaluate(()=>{GamesCore.kwPick=()=> 'KİTAP';Games.start('kelime');});
+  for(const c of 'KİTAP') await page.locator('[data-k="'+c+'"]').click();
+  await page.locator('[data-k="ENTER"]').click();
+  await result(/KİTAP/);
+
+  await visit('blok');
+  await page.evaluate(()=>{GamesCore.bkDrop=s=>{s.over=true;s.score=24;};});
+  await page.locator('[data-b="L"]').click();
+  const pause=page.locator('[data-round-pause]');
+  await pause.click();await same(pause,'aria-pressed','true');
+  await pause.click();await same(pause,'aria-pressed','false');
+  await page.locator('[data-b="X"]').click();
+  await result(/tepeye/);
+  assert.equal(await page.locator('#bk-best').textContent(),'24');
+
+  await visit('yilan');
+  await page.evaluate(()=>{GamesCore.snakeStep=s=>Object.assign({},s,{score:5,over:true});});
+  await page.locator('[data-d="R"]').click();
+  await result(/çarptı/);
+  assert.equal(await page.locator('#sn-best').textContent(),'5');
+
+  await visit('xox');
+  await page.evaluate(()=>{GamesCore.xoMove=b=>b.findIndex(v=>!v);});
+  await page.locator('[data-lv="easy"]').click();
+  for(const i of [0,4,8]){
+    await page.locator('#xo-board [data-i="'+i+'"]').click();
+    if(i!==8) await page.waitForFunction(()=>document.querySelector('#xo-board').getAttribute('aria-busy')==='false');
+  }
+  await result(/Kazandın/);
+  assert.equal(await page.locator('#xo-you').textContent(),'1');
+  await dialog.locator('[data-result-retry]').click();
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await page.locator('#xo-you').textContent(),'1');
+
+  await visit('hafiza');
+  await page.locator('[data-lv="easy"]').click();
+  const data=await page.locator('#mm-grid .mm-card').evaluateAll(els=>els.map(el=>[el.getAttribute('data-i'),el.querySelector('.mm-face').textContent]));
+  const pairs=Object.groupBy(data,row=>row[1]);
+  for(const cards of Object.values(pairs)) for(const [id] of cards) await page.locator('#mm-grid [data-i="'+id+'"]').click();
+  await result(/Hepsini/);
+
+  await visit('oltalama');
+  const count=Number((await page.locator('#ol-count').innerText()).split('/').pop());
+  assert.ok(count>0);
+  for(let i=0;i<count;i++) await page.locator('#ol-learn').click();
+  await result(/tamamladın/);
+  assert.equal(await dialog.locator('[data-result-retry]').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS: all ten games and nine completion flows, keyboard, replay and scores');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   const page=await ctx.newPage();
@@ -290,6 +399,8 @@ async function offline(browser,base) {
     await notices(browser,base);
     await shortcuts(browser,base,{width:320,height:568});
     await shortcuts(browser,base,{width:1366,height:900});
+    await games(browser,base,{width:320,height:700},false);
+    await games(browser,base,{width:390,height:844},true);
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
