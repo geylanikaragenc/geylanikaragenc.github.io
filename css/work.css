@@ -13,7 +13,7 @@ html[lang=tr] .gk-new span[lang=en],html[lang=en] .gk-new span[lang=tr],.gk-new 
 .gk-pro h1{font:700 clamp(38px,7vw,78px)/1.1 var(--disp);letter-spacing:-.04em;margin:18px 0;text-transform:none;color:var(--ink)}
 .gk-pro h2{margin:48px 0 20px;font:700 clamp(24px,4vw,34px) var(--disp)}
 .gk-pro nav:first-child{justify-content:space-between;margin-bottom:52px}
-@media(max-width:540px){.gk-new.ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gk-new.ctas a{font-size:14px;padding:10px;justify-content:center;text-align:center;min-height:46px}.gk-new.ctas a:nth-child(3){grid-column:1/-1}}
+@media(max-width:540px){.gk-new.ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gk-new.ctas a{font-size:14px;padding:10px;justify-content:center;text-align:center;min-height:46px}.gk-new.ctas #quick-cv{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.tick-set[aria-hidden]{display:none!important}}
 .az .tick-set[aria-hidden]{display:none!important}
 /* One set of headlines, scrollable by mouse, keyboard and touch. */

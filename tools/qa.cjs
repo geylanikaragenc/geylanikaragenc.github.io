@@ -42,10 +42,11 @@ async function exercise(browser, base, viewport) {
   assert.equal(await page.title(),'Geylani Karagenç · Cybersecurity and Software');
   await same(page.locator('#quick-cv'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
   await same(page.locator('#iletisim a[download]'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
-  await same(page.getByRole('link',{name:/Demo archive/}),'href','demos/en.html');
   await page.locator('#lang-btn').click();
   await same(page.locator('#iletisim a[download]'),'href','cv/Geylani-Karagenc-CV.pdf');
-  assert.equal(await page.locator('#files a[href^="projeler/"]').count(),0);
+  assert.equal(await page.locator('#work, #files, #fetch-projects, #ask').count(),0);
+  assert.equal(await page.locator('.hero-in .ctas > a').count(),3);
+  assert.equal(await page.locator('#projeler').count(),1);
   const social = await page.locator('#iletisim a[href^="https://"]').evaluateAll(all=>all.map(a=>a.href));
   assert.equal(new Set(social).size,social.length);
   if (viewport.width < 600) {
