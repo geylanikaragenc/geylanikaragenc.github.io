@@ -49,6 +49,18 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 
 Sitede `GK{...}` biçiminde altı bayrak saklı. Ziyaretçiler Araçlar klasöründeki terminalde `flag GK{...}` yazarak gönderir. `js/shell.js` bayrakları düz yazı olarak değil, SHA-256 özeti olarak tutar. Yeni bayrak eklemek için özetini `FLAGS` listesine ekle.
 
+## Ziyaretçi testleri
+
+`node tools/kontrol.cjs` kaynak denetimidir. Tarayıcı testi için:
+
+```sh
+npm ci --prefix tools
+npm exec --prefix tools -- playwright install chromium --only-shell
+npm test --prefix tools
+```
+
+Tarayıcı testi yerel bir statik sunucu kullanır. Masaüstü (1366 px) ve telefon (390 px) boyutlarında dil, CV, blog hatası/yeniden deneme, tablet akışı, TablePay, demo arşivi ve örnek profilleri kontrol eder. Ayrı bir senaryo çevrimdışı sayfanın doğru yanıtını ve başka uygulamaların önbelleğinin korunmasını kontrol eder.
+
 ## Yayın (GitHub Pages)
 
 Site `main` dalından GitHub Pages ile yayınlanır ve `geylanikaragenc.com` alan adına bağlıdır (`CNAME`). `main`'e gönderilen her değişiklik yaklaşık bir dakikada canlıya çıkar.
@@ -57,4 +69,4 @@ DNS kayıtları:
 - `@` için dört **A** kaydı: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
 - `www` için bir **CNAME** kaydı: `geylanikaragenc.github.io`
 
-Pages ayarlarında **Enforce HTTPS** açık olmalı.
+Canlı yayın adımı (önce yayın onayı): **Settings → Pages → Enforce HTTPS** kutusunu aç. Bu, statik HTML ile yapılamayan sunucu yönlendirmesidir. Sonra `bash tools/https-kontrol.sh` çalıştır; HTTP ve www adresleri hem ana sayfada hem CV yolunda HTTPS ana alanına yönlenmeli. Kontrol başarısızsa DNS’i değiştirmeden önce Pages’in alan adı ve sertifika durumunu incele.

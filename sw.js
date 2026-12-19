@@ -2,7 +2,10 @@
    aynı alan adındaki başka projeler (/codlab/, /quatro-web/ ...) ve
    Supabase gibi dış adresler olduğu gibi ağdan gelir. */
 'use strict';
-var CACHE = 'gk-v1';
+var CACHE = 'gk-portfolio-v2';
+function obsoletePortfolioCache(name) {
+  return name !== CACHE && (name === 'gk-v1' || /^gk-portfolio-v[0-9]+$/.test(name));
+}
 var OWN = ['', 'index.html', '404.html', 'cv', 'projeler', 'sertifika', 'demos', 'quatro-store-demo', 'profesyonel',
   'css', 'js', 'fonts', 'img', 'favicon.ico', 'favicon.svg', 'site.webmanifest'];
 
@@ -44,7 +47,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (names) {
-    return Promise.all(names.filter(function (n) { return n !== CACHE; }).map(function (n) { return caches.delete(n); }));
+    return Promise.all(names.filter(obsoletePortfolioCache).map(function (n) { return caches.delete(n); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -54,14 +57,21 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (!own(url)) return;
 
-  /* sayfalar: önce ağ, ağ yoksa kayıtlı kopya, o da yoksa ana sayfa */
+  /* Sayfalar: önce ağ, ardından bu URL’ye ait önbellek veya açık çevrimdışı yanıt. */
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (res) {
       if (res.ok) { var c = res.clone(); caches.open(CACHE).then(function (cache) { put(cache, new Request(url.origin + url.pathname), c); }); }
       return res;
     }).catch(function () {
-      return caches.match(url.origin + url.pathname).then(function (hit) {
-        return hit || caches.match('/');
+      return caches.open(CACHE).then(function (cache) {
+        return cache.match(url.origin + url.pathname);
+      }).then(function (hit) {
+        return hit || new Response(
+          '<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Çevrimdışı · Offline</title>' +
+          '<main><h1>Bu sayfa çevrimdışı açılamıyor</h1><p>Bağlantın geri gelince yeniden dene.</p>' +
+          '<p lang="en">This page is not available offline. Please try again when connected.</p><p><a href="/">Ana sayfa / Home</a></p></main></html>',
+          { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+        );
       });
     }));
     return;

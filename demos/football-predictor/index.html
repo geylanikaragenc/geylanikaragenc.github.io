@@ -48,11 +48,11 @@
 </style>
 </head>
 <body>
-<div class="banner">Clickable demo – data stays in your browser. Real version: Supabase accounts, database, weekly email reminders. Built by Geylani K.</div>
+<div class="banner">Sample league only. No account, email address or password is required. Picks stay in this browser. Built by Geylani K.</div>
 <header>
   <div class="brand">Predict<span>the</span>Weekend</div>
   <nav id="nav" style="display:none">
-    <button data-v="play" class="on">This week</button><button data-v="table">Leaderboard</button><button data-v="news">News</button><button data-v="admin" id="adminTab">Admin</button><button data-v="out">Sign out</button>
+    <button data-v="play" class="on">This week</button><button data-v="table">Leaderboard</button><button data-v="news">News</button><button data-v="admin" id="adminTab">Admin</button><button data-v="out">Leave demo</button>
   </nav>
 </header>
 <main id="view"></main>
@@ -61,19 +61,39 @@
 const TEAMS=[["Leeds","Sunderland"],["Burnley","Coventry"],["Middlesbrough","Sheffield Utd"],["Norwich","Watford"],["Stoke","Hull"],["Bristol City","Millwall"],["Preston","QPR"],["Swansea","Derby"]];
 const BOTS=["Jamie","Priya","Tom","Sophie","Callum","Ade","Megan"];
 const store={get(k,d){try{const v=localStorage.getItem("ptw_"+k);return v?JSON.parse(v):d}catch(e){return (window.__m||{})[k]??d}},set(k,v){(window.__m=window.__m||{})[k]=v;try{localStorage.setItem("ptw_"+k,JSON.stringify(v))}catch(e){}}};
+// Replace the legacy demo account store; retain only the most recent player's valid picks.
+const GUEST="guest", ADMIN="sample-admin";
+function retireLegacyAccounts(){
+  let picks={};
+  try{
+    const legacy=store.get("db",null), last=store.get("me",null);
+    if(typeof last==="string"&&last.length){
+      for(const [key,value] of Object.entries(legacy?.preds||{})){
+        if(!key.startsWith(last+"|")||!["H","D","A"].includes(value))continue;
+        const id=key.slice(last.length+1);
+        if(/^\d+$/.test(id))picks[GUEST+"|"+id]=value;
+      }
+    }
+    localStorage.removeItem("ptw_db");localStorage.removeItem("ptw_me");
+  }catch{}
+  return picks;
+}
+const oldPicks=retireLegacyAccounts();
 const rnd=s=>{let x=Math.sin(s)*10000;return x-Math.floor(x)};
 const outcome=s=>{const r=rnd(s);return r<.45?"H":r<.72?"D":"A"};
 // Week 14 = finished (results known), Week 15 = open for predictions
 function weekFixtures(w){return TEAMS.map((t,i)=>{const sh=(i+w)%TEAMS.length;const h=TEAMS[sh][0],a=TEAMS[(sh+3)%TEAMS.length][1];return {id:w*100+i,home:h,away:a}})}
-let db=store.get("db",null);
-if(!db){db={users:{},preds:{},results:{},week:15,news:[{at:Date.now()-86400000,text:"Welcome to the league! Predictions for each round close at kick-off on Saturday."}]};
+let db=store.get("sample_db",null);
+if(!db){db={users:{},preds:oldPicks,results:{},week:15,news:[{at:Date.now()-86400000,text:"Welcome to the league! Predictions for each round close at kick-off on Saturday."}]};
   weekFixtures(14).forEach(f=>db.results[f.id]=outcome(f.id));
-  BOTS.forEach((b,i)=>{db.users[b.toLowerCase()+"@demo"]={name:b,pw:"-",admin:false};[12,13,14].forEach(w=>weekFixtures(w).forEach(f=>{if(w<14)db.results[f.id]=db.results[f.id]||outcome(f.id);db.preds[`${b.toLowerCase()}@demo|${f.id}`]=rnd(f.id*7+i*13)<.55?db.results[f.id]:["H","D","A"][Math.floor(rnd(f.id+i)*3)]}))});
-  db.users["admin@demo.com"]={name:"League Admin",pw:"admin123",admin:true};
-  store.set("db",db)}
-let me=store.get("me",null), view="play";
+  BOTS.forEach((b,i)=>{db.users[b.toLowerCase()+"@demo"]={name:b,admin:false};[12,13,14].forEach(w=>weekFixtures(w).forEach(f=>{if(w<14)db.results[f.id]=db.results[f.id]||outcome(f.id);db.preds[`${b.toLowerCase()}@demo|${f.id}`]=rnd(f.id*7+i*13)<.55?db.results[f.id]:["H","D","A"][Math.floor(rnd(f.id+i)*3)]}))});
+  db.users[ADMIN]={name:"Sample administrator",admin:true};
+  db.users[GUEST]={name:"Guest",admin:false};
+  store.set("sample_db",db)}
+let me=store.get("sample_me",null), view="play";
+if(![GUEST,ADMIN].includes(me))me=null;
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const save=()=>store.set("db",db);
+const save=()=>store.set("sample_db",db);
 function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",1600)}
 function points(email){let p=0,c=0;for(const [k,v] of Object.entries(db.preds)){const [e,id]=k.split("|");if(e===email&&db.results[id]){c++;if(db.results[id]===v)p+=3}}return {p,c}}
 function render(){
@@ -84,19 +104,18 @@ function render(){
   ({play:renderPlay,table:renderTable,news:renderNews,admin:renderAdmin})[view]();
 }
 function renderAuth(){
-  $("view").innerHTML=`<div class="auth card"><h2>Join the league</h2><p class="muted">Free to play. Predict home win, draw or away win for every match. 3 points per correct pick.</p>
-  <form id="f"><div class="field"><label>Name</label><input id="n" required placeholder="Your name"></div>
-  <div class="field"><label>Email</label><input id="e" type="email" required></div>
-  <div class="field"><label>Password</label><input id="p" type="password" required minlength="4"></div>
-  <button class="btn" style="width:100%">Sign up / Sign in</button></form>
-  <p class="muted" style="margin-top:12px">Admin demo: admin@demo.com / admin123</p></div>`;
-  $("f").onsubmit=e=>{e.preventDefault();const em=$("e").value.trim().toLowerCase(),pw=$("p").value,nm=$("n").value.trim();
-    const u=db.users[em];if(u&&u.pw!==pw)return toast("Wrong password");if(!u){db.users[em]={name:nm||em,pw,admin:false};save()}
-    me=em;store.set("me",me);view="play";render()}}
+  $("view").innerHTML=`<div class="auth card"><h1>Try the sample league</h1>
+  <p class="muted">Predict a home win, draw or away win. A correct pick earns 3 points. These profiles are examples, not accounts.</p>
+  <div class="row"><button type="button" class="btn" id="guest">Play as a guest</button>
+  <button type="button" class="btn" id="sample-admin">Try sample admin</button></div></div>`;
+  const enter=profile=>{me=profile;store.set("sample_me",me);view="play";render();$("view").querySelector("h2")?.focus()};
+  $("guest").onclick=()=>enter(GUEST);
+  $("sample-admin").onclick=()=>enter(ADMIN);
+}
 function renderPlay(){
   const fx=weekFixtures(db.week), last=weekFixtures(db.week-1);
   const done=fx.filter(f=>db.preds[`${me}|${f.id}`]).length;
-  $("view").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Round ${db.week}</h2><div class="muted">Pick a result for each match – you can change picks until the round closes.</div></div><span class="tag">${done}/${fx.length} picked</span></div>
+  $("view").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 tabindex="-1">Round ${db.week}</h2><div class="muted">Pick a result for each match – you can change picks until the round closes.</div></div><span class="tag">${done}/${fx.length} picked</span></div>
   ${fx.map(f=>fixtureRow(f,false)).join("")}</div>
   <div class="card"><h2>Round ${db.week-1} – results</h2><div class="muted">Your score this round: <b style="color:var(--accent)">${last.filter(f=>db.preds[`${me}|${f.id}`]===db.results[f.id]).length*3} pts</b></div>${last.map(f=>fixtureRow(f,true)).join("")}</div>`;
   $("view").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{db.preds[`${me}|${b.dataset.id}`]=b.dataset.p;save();renderPlay()})}
@@ -113,15 +132,15 @@ function renderNews(){
   $("view").innerHTML=`<div class="card"><h2>Messages from the league</h2>${db.news.slice().reverse().map(m=>`<div class="msg"><small>${new Date(m.at).toLocaleString()}</small>${esc(m.text)}</div>`).join("")||'<p class="muted">No messages yet.</p>'}</div>`}
 function renderAdmin(){
   const fx=weekFixtures(db.week);
-  $("view").innerHTML=`<div class="card"><h2>Send a message to all players</h2><p class="muted">In the live version this also sends an email to every participant.</p>
+  $("view").innerHTML=`<div class="card"><h2>Add a sample league message</h2><p class="muted">In the live version this also sends an email to every participant.</p>
   <textarea id="msg" rows="3" placeholder="e.g. Round ${db.week} closes Saturday 15:00 – get your picks in!"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="send">Send message</button></div></div>
   <div class="card"><h2>Enter results – Round ${db.week}</h2><p class="muted">Results add points for everyone instantly. In production these can be pulled from a football data API.</p>
   ${fx.map(f=>`<div class="fixture"><div class="team r">${f.home}</div><div class="picks">${["H","D","A"].map(k=>`<button class="${db.results[f.id]===k?"sel":""}" data-rid="${f.id}" data-r="${k}">${{H:"Home",D:"Draw",A:"Away"}[k]}</button>`).join("")}</div><div class="team">${f.away}</div></div>`).join("")}
   <div class="row" style="margin-top:12px"><button class="btn" id="close">Close round & open next</button><span class="muted">Players: ${Object.values(db.users).filter(u=>!u.admin).length}</span></div></div>`;
-  $("send").onclick=()=>{const t=$("msg").value.trim();if(!t)return;db.news.push({at:Date.now(),text:t});save();toast("Message sent to all players");$("msg").value=""};
+  $("send").onclick=()=>{const t=$("msg").value.trim();if(!t)return;db.news.push({at:Date.now(),text:t});save();toast("Sample message added in this browser");$("msg").value=""};
   $("view").querySelectorAll("[data-rid]").forEach(b=>b.onclick=()=>{db.results[b.dataset.rid]=b.dataset.r;save();renderAdmin()});
   $("close").onclick=()=>{fx.forEach(f=>{if(!db.results[f.id])db.results[f.id]=outcome(f.id)});db.week++;save();toast(`Round ${db.week} is open`);view="table";render()}}
-$("nav").onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==="out"){me=null;store.set("me",null)}else view=v;render()};
+$("nav").onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==="out"){me=null;store.set("sample_me",null)}else view=v;render()};
 render();
 </script>
 </body>

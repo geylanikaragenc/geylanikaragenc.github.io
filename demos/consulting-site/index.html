@@ -99,12 +99,13 @@
 <section id="contact"><div class="wrap contact">
   <div><div class="eyebrow">Contact</div><h2>Let's talk about your business</h2>
     <ul><li>📧 hello@meridian-advisory.example</li><li>📞 +971 00 000 0000</li><li>📍 Dubai · remote worldwide</li></ul></div>
-  <form id="cf">
-    <input placeholder="Name" required><input type="email" placeholder="Email" required>
-    <select class="full"><option>What do you need help with?</option><option>Growth strategy</option><option>Operations review</option><option>Leadership coaching</option></select>
-    <textarea class="full" rows="5" placeholder="Tell me a little about your business"></textarea>
-    <button class="cta full" style="border:0;cursor:pointer">Send message</button>
-    <div class="ok" id="ok">Thanks! (Demo – in the live site this goes to your inbox.)</div>
+  <form id="cf" aria-describedby="contact-demo-warning">
+    <p id="contact-demo-warning" class="full">Sample form only. No message will be sent. Use fictional details.</p>
+    <input aria-label="Sample name" placeholder="Sample name" required><input aria-label="Sample email" type="email" placeholder="Sample email" required>
+    <select class="full" aria-label="Topic"><option>What do you need help with?</option><option>Growth strategy</option><option>Operations review</option><option>Leadership coaching</option></select>
+    <textarea class="full" aria-label="Sample message" rows="5" placeholder="Tell me a little about your business"></textarea>
+    <button class="cta full" style="border:0;cursor:pointer">Test the form</button>
+    <div class="ok" id="ok" role="status">Demo complete. No message was sent.</div>
   </form>
 </div></section>
 

@@ -66,9 +66,9 @@
 <div class="demo-banner">Demo with sample data – changes are kept only in this browser. Built by Geylani K.</div>
 
 <section id="login">
-  <form class="login-card" id="loginForm">
+  <form class="login-card" id="loginForm" aria-describedby="crm-demo-warning">
     <h1>Client Database</h1>
-    <p>Sign in to manage your clients.</p>
+    <p id="crm-demo-warning">Use only the sample credentials below. This is not a real sign-in; do not enter your own email address or password.</p>
     <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
     <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
     <div class="err" id="loginErr"></div>

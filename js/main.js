@@ -22,6 +22,7 @@
     $$('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'))); });
     $$('[data-href-en]').forEach(el => { if (!el.dataset.hrefTr) el.dataset.hrefTr = el.getAttribute('href'); el.setAttribute('href', lang === 'en' ? el.dataset.hrefEn : el.dataset.hrefTr); });
     root.lang = lang;
+    document.title = t('meta.title');
     $('#lang-btn').lang = lang === 'tr' ? 'en' : 'tr';
     const md = $('meta[name="description"]');
     if (md) md.setAttribute('content', t('meta.desc'));
@@ -145,11 +146,23 @@
   };
   function loadPosts() {
     if (postsReq) return postsReq;
+    postsState = 'loading';
+    renderBlog();
     postsReq = PasskeyBlog.readPosts()
-      .catch(() => fetch('data/posts.json?v=' + Date.now(), { cache: 'no-store' }).then(r => { if (r.status === 404) return []; if (!r.ok) throw new Error('http'); return r.json(); }))
-      .then(j => { POSTS = merge(BlogStore.normalizePosts(j)); postsState = 'ok'; })
-      .catch(() => { POSTS = merge(POSTS); postsState = POSTS.length ? 'ok' : 'error'; })
-      .then(() => { postsReq = null; renderBlog(); renderTicker(); });
+      .then(j => {
+        if (!Array.isArray(j)) throw new Error('invalid posts');
+        return { posts: j, live: true };
+      })
+      .catch(() => fetch('data/posts.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
+        .then(j => ({ posts: BlogStore.normalizePosts(j), live: false }))
+        .catch(() => ({ posts: POSTS, live: false })))
+      .then(({ posts, live }) => {
+        const normalized = BlogStore.normalizePosts(posts);
+        POSTS = merge(live || normalized.length ? normalized : POSTS);
+        postsState = live ? 'ok' : 'error';
+      })
+      .finally(() => { postsReq = null; renderBlog(); renderTicker(); });
     return postsReq;
   }
 
@@ -461,6 +474,10 @@
     const posts = filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
     renderBlogTools(all, posts, filtering);
     let html = '';
+    if (postsState === 'error') {
+      html += '<div class="notice" data-part="*" role="status">' + esc(t('blog.error')) +
+        ' <button class="mini" type="button" data-blog-retry>' + esc(t('blog.retry')) + '</button></div>';
+    }
     if (target && postsState === 'ok' && !posts.some(p => p.id === target)) {
       html += '<div class="notice" role="status"><b>' + esc(t('blog.notfound')) + '</b>' + esc(t('blog.notfoundSub')) + '</div>';
     }
@@ -468,8 +485,7 @@
       html += '<div class="notice" role="status">' + esc(t('blog.noMatch')) + '</div>';
     } else if (!posts.length) {
       if (postsState === 'loading') html += '<p class="mut">' + esc(t('blog.loading')) + '</p>';
-      else if (postsState === 'error') html += '<div class="notice" role="status">' + esc(t('blog.error')) + '</div>';
-      else html += '<div class="empty term"><div class="term-bar"><i></i><i></i><i></i><span>~/blog</span></div>' +
+      else if (postsState === 'ok') html += '<div class="empty term"><div class="term-bar"><i></i><i></i><i></i><span>~/blog</span></div>' +
         '<pre><span class="pr">$</span> tail -f blog.log\n<span class="caret" aria-hidden="true"></span></pre>' +
         '<p class="empty-t">' + esc(t('blog.empty')) + '</p><p class="mut">' + esc(t('blog.emptySub')) + '</p></div>';
     } else {
@@ -484,6 +500,9 @@
     renderHome();
     if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
   }
+  $('#post-list').addEventListener('click', e => {
+    if (e.target.closest('[data-blog-retry]')) loadPosts();
+  });
   /* blog: okuma süresi (dakikada 200 sözcük) ve 3 ya da daha çok ara başlıklı yazıda içindekiler */
   const readMins = s => Math.max(1, Math.round(String(s || '').split(/\s+/).filter(Boolean).length / 200));
   const tocHeads = art => { const md = $('.md', art), hs = $$('.md h2, .md h3', art); return md && hs[0] && md.firstElementChild === hs[0] ? hs.slice(1) : hs; };
@@ -834,23 +853,44 @@
 
   /* ---------- TablePay demosu ---------- */
   const ITEMS = { tr: [['Latte', 2, 70], ['Cheesecake', 1, 120], ['Tost', 1, 110], ['Limonata', 1, 90]], en: [['Latte', 2, 70], ['Cheesecake', 1, 120], ['Toast', 1, 110], ['Lemonade', 1, 90]] };
-  const TOTAL = 460;
+  const TOTAL = ITEMS.tr.reduce((sum, [, qty, unit]) => sum + qty * unit * 100, 0);
+  const MY_ITEMS = (ITEMS.tr[1][2] + ITEMS.tr[0][2]) * 100;
   const TP = { step: 0, amt: TOTAL, code: '' };
-  const money = v => { try { return new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-US', { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' }).format(v); } catch (e) { return v.toFixed(2) + ' TL'; } };
+  const evenShares = (total, count) => Array.from({ length: count }, (_, i) => Math.floor(total / count) + (i < total % count ? 1 : 0));
+  function customCents(input) {
+    const match = /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(input.trim());
+    if (!match) return null;
+    const cents = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+    return cents >= 1 && cents <= TOTAL ? cents : null;
+  }
+  const money = v => { try { return new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-US', { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' }).format(v / 100); } catch (e) { return (v / 100).toFixed(2) + ' TL'; } };
   const LOCK = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
   const CHECK = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#2F7D55"/><path d="M24 41l11 11 21-23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function renderPhone() {
     let body = '';
     if (TP.step === 0) {
       body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.bill')) + '</p><ul class="ph-items">' +
-        ITEMS[lang].map(i => '<li><span>' + i[1] + '× ' + esc(i[0]) + '</span><b>' + money(i[1] * i[2]) + '</b></li>').join('') +
+        ITEMS[lang].map(i => '<li><span>' + i[1] + '× ' + esc(i[0]) + '</span><b>' + money(i[1] * i[2] * 100) + '</b></li>').join('') +
         '</ul><div class="ph-total"><span>' + esc(t('tp.m.total')) + '</span><b>' + money(TOTAL) + '</b></div>' +
         '<button class="ph-btn" type="button" data-go="1">' + esc(t('tp.m.split')) + '</button></div>';
     } else if (TP.step === 1) {
       body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.how')) + '</p><div class="ph-opts">' +
-        [['all', TOTAL], ['mine', 190], ['equal', Math.round(TOTAL / 3 * 100) / 100]].map(o =>
-          '<button class="ph-opt" type="button" data-amt="' + o[1] + '"><span>' + esc(t('tp.m.' + o[0])) + '</span><b>' + money(o[1]) + '</b></button>').join('') +
-        '</div></div>';
+        [['all', TOTAL], ['mine', MY_ITEMS]].map(([key, cents]) =>
+          '<button class="ph-opt" type="button" data-amt="' + cents + '"><span>' + esc(t('tp.m.' + key)) + '</span><b>' + money(cents) + '</b></button>').join('') +
+        '<button class="ph-opt" type="button" data-go="4">' + esc(t('tp.m.equal')) + '</button>' +
+        '<button class="ph-opt" type="button" data-go="5">' + esc(t('tp.m.custom')) + '</button></div></div>';
+    } else if (TP.step === 4) {
+      body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.equal')) + '</p><p>' +
+        esc(t('tp.m.total')) + ': <b>' + money(TOTAL) + '</b></p><div class="ph-opts">' +
+        evenShares(TOTAL, 3).map((cents, i) => '<button class="ph-opt" type="button" data-amt="' + cents +
+          '"><span>' + esc(t('tp.m.person').replace('{n}', i + 1)) + '</span><b>' + money(cents) + '</b></button>').join('') +
+        '</div><button class="ph-btn ghost" type="button" data-go="1">' + esc(t('tp.m.back')) + '</button></div>';
+    } else if (TP.step === 5) {
+      body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.custom')) + '</p>' +
+        '<form id="tp-custom" novalidate><label for="tp-amount">' + esc(t('tp.m.amount')) + '</label>' +
+        '<input id="tp-amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="tp-error" maxlength="7">' +
+        '<p id="tp-error" role="alert"></p><button class="ph-btn" type="submit">' + esc(t('tp.m.continue')) + '</button></form>' +
+        '<button class="ph-btn ghost" type="button" data-go="1">' + esc(t('tp.m.back')) + '</button></div>';
     } else if (TP.step === 2) {
       body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.share')) + '</p><p class="ph-amt">' + money(TP.amt) + '</p>' +
         '<div class="ph-card"><span>' + LOCK + esc(t('tp.m.secure')) + '</span><span class="ph-cardnum">•••• •••• •••• 4242</span><span>3D Secure</span></div>' +
@@ -860,17 +900,33 @@
         '<p class="ph-code">' + esc(t('tp.m.code')) + ': <b>' + esc(TP.code) + '</b></p></div>' +
         '<button class="ph-btn ghost" type="button" data-go="0">' + esc(t('tp.m.again')) + '</button></div>';
     }
-    $('#tp-phone').innerHTML = '<div class="ph-top"><span class="ph-brand">TablePay</span><span class="ph-table">' + esc(t('tp.m.table')) + '</span></div>' + body;
+    $('#tp-phone').innerHTML = '<div class="ph-top"><span class="ph-brand">TablePay</span><span class="ph-table">' + esc(t('tp.m.table')) +
+      '</span></div><p class="ph-demo">' + esc(t('tp.m.demo')) + '</p>' + body;
   }
   $('#tp-phone').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-amt')) { TP.amt = Number(b.getAttribute('data-amt')); TP.step = 2; }
-    else {
+    else if (b.hasAttribute('data-go')) {
       TP.step = Number(b.getAttribute('data-go'));
       if (TP.step === 3) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; TP.code = Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
-    }
+    } else return;
     renderPhone();
-    const nb = $('#tp-phone button'); if (nb && e.detail === 0) nb.focus();
+    const nb = $('#tp-phone input, #tp-phone button'); if (nb && e.detail === 0) nb.focus();
+  });
+  $('#tp-phone').addEventListener('submit', e => {
+    if (e.target.id !== 'tp-custom') return;
+    e.preventDefault();
+    const input = $('#tp-amount'), cents = customCents(input.value);
+    if (cents === null) {
+      input.setAttribute('aria-invalid', 'true');
+      $('#tp-error').textContent = t('tp.m.invalid').replace('{max}', money(TOTAL));
+      input.focus();
+      return;
+    }
+    TP.amt = cents;
+    TP.step = 2;
+    renderPhone();
+    $('#tp-phone button')?.focus();
   });
 
   /* ---------- uygulama ekranları (QuaTro, Codlab) ---------- */

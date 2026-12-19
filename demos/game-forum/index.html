@@ -51,16 +51,16 @@
 <header><div class="wrap top">
   <div class="logo">⚔ EFSANE FORUM</div>
   <nav><a class="on" onclick="home()">Forum</a><a onclick="home()">Sunucu Tanıtımları</a><a onclick="home()">Etkinlikler</a><a onclick="home()">Pazar</a></nav>
-  <div id="acct"><button class="btn" onclick="openLogin()">Giriş / Kayıt</button></div>
+  <div id="acct"><button class="btn" onclick="openLogin()">Demo profili</button></div>
 </div></header>
 <div class="wrap"><main><div id="content"></div>
   <aside class="side">
     <div class="box"><h3>İstatistikler</h3><p>Konu: <b>12.480</b></p><p>Mesaj: <b>186.902</b></p><p>Üye: <b>9.214</b></p><p>Son üye: <b>KaraKılıç34</b></p></div>
     <div class="box online"><h3>Çevrimiçi (37)</h3><div class="pad"><span class="adm">Admin</span><span class="mod">ModEren</span><span>Shamanci</span><span>Ninja_Ali</span><span>SuraTR</span><span>Lykos</span><span>+31</span></div></div>
   </aside></main></div>
-<div class="modal" id="login"><div class="box"><h3>Giriş yap</h3><div class="pad">
-  <input id="un" placeholder="Kullanıcı adı" style="margin-bottom:10px"><input type="password" placeholder="Şifre" style="margin-bottom:14px">
-  <button class="btn" onclick="doLogin()">Giriş</button> <button class="btn ghost" onclick="closeLogin()">Kapat</button>
+<div class="modal" id="login"><div class="box"><h3>Demo profili</h3><div class="pad"><p>Bu örnekte gerçek hesap açılmaz. Yalnızca takma ad kullan; e-posta veya şifre girme.</p>
+  <label for="un">Takma ad</label><input id="un" placeholder="Örnek: Misafir" style="margin-bottom:10px">
+  <button class="btn" onclick="doLogin()">Demoya gir</button> <button class="btn ghost" onclick="closeLogin()">Kapat</button>
   <p style="font-size:12px;color:var(--mut)">Demo: herhangi bir kullanıcı adı ile giriş yapılır.</p></div></div></div>
 <script>
 let user=null;
