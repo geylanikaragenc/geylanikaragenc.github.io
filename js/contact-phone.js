@@ -159,6 +159,10 @@
   document.addEventListener('click', event => {
     apps.forEach(app => { if (app.open && !event.composedPath().includes(app)) app.open = false; });
   });
+  const soundToggle=q('#cp-sound');
+  const paintPhoneSound=()=>{if(soundToggle)soundToggle.checked=!!window.GKSoundControl?.enabledFor('phone');};
+  paintPhoneSound();
+  document.addEventListener('gk:sound-settings',paintPhoneSound);
   q('#cp-settings').addEventListener('change', ({ target }) => {
     if (target.name === 'cp-lang') {
       lang = target.value === 'en' ? 'en' : 'tr';
@@ -167,6 +171,8 @@
     } else if (target.name === 'cp-theme') {
       setTheme(target.value);
       save('theme', phone.dataset.theme);
+    } else if (target === soundToggle) {
+      window.GKSoundControl?.setEnabledFor('phone',target.checked);
     }
   });
   const reveal = q('#phone-btn');

@@ -135,10 +135,10 @@
 .tb-home{min-height:0}
 
 /* tablet duvar kâğıtları (Ayarlar). Aurora varsayılan, style.css'te */
-html[data-wall=gece] .tb-screen{background:radial-gradient(70% 60% at 20% 12%,rgba(99,102,241,.38),transparent 60%),radial-gradient(60% 60% at 88% 88%,rgba(236,72,153,.22),transparent 60%),radial-gradient(40% 40% at 70% 20%,rgba(56,189,248,.14),transparent 60%),#070a1c}
-html[data-wall=gunbatimi] .tb-screen{background:radial-gradient(70% 60% at 18% 10%,rgba(255,107,90,.36),transparent 60%),radial-gradient(60% 60% at 88% 90%,rgba(245,182,56,.26),transparent 60%),radial-gradient(45% 45% at 80% 18%,rgba(236,72,153,.16),transparent 60%),#160b10}
-html[data-wall=orman] .tb-screen{background:radial-gradient(70% 60% at 15% 12%,rgba(34,197,94,.3),transparent 60%),radial-gradient(60% 60% at 90% 90%,rgba(14,165,164,.26),transparent 60%),radial-gradient(45% 45% at 78% 18%,rgba(132,204,22,.12),transparent 60%),#04130c}
-html[data-wall=sade] .tb-screen{background:linear-gradient(180deg,#0c1719,#081113)}
+#tablet-dev[data-wall=gece] .tb-screen{background:radial-gradient(70% 60% at 20% 12%,rgba(99,102,241,.38),transparent 60%),radial-gradient(60% 60% at 88% 88%,rgba(236,72,153,.22),transparent 60%),radial-gradient(40% 40% at 70% 20%,rgba(56,189,248,.14),transparent 60%),#070a1c}
+#tablet-dev[data-wall=gunbatimi] .tb-screen{background:radial-gradient(70% 60% at 18% 10%,rgba(255,107,90,.36),transparent 60%),radial-gradient(60% 60% at 88% 90%,rgba(245,182,56,.26),transparent 60%),radial-gradient(45% 45% at 80% 18%,rgba(236,72,153,.16),transparent 60%),#160b10}
+#tablet-dev[data-wall=orman] .tb-screen{background:radial-gradient(70% 60% at 15% 12%,rgba(34,197,94,.3),transparent 60%),radial-gradient(60% 60% at 90% 90%,rgba(14,165,164,.26),transparent 60%),radial-gradient(45% 45% at 78% 18%,rgba(132,204,22,.12),transparent 60%),#04130c}
+#tablet-dev[data-wall=sade] .tb-screen{background:linear-gradient(180deg,#0c1719,#081113)}
 .st-sw{display:inline-block;flex:none;width:18px;height:18px;margin-right:8px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .st-sw-aurora{background:linear-gradient(135deg,#56e0cb,#a78bfa)}
 .st-sw-gece{background:linear-gradient(135deg,#6366f1,#ec4899)}

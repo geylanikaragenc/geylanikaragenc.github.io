@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://mixgxpbhrvtqsrhiyivx.supabase.co; frame-src https://www.youtube-nocookie.com https://open.spotify.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://mixgxpbhrvtqsrhiyivx.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://open.spotify.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Geylani Karagenç · Siber Güvenlik ve Yazılım</title>
 <meta name="description" content="İstanbul Aydın Üniversitesi siber güvenlik öğrencisi Geylani Karagenç'in kişisel sitesi: QuaTro Cyber Simulator, QuaTro Codlab ve diğer projeler, yetenekler, dersler ve sertifikalar.">
 <meta name="theme-color" content="#061215">
@@ -35,23 +35,24 @@
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
 <link rel="stylesheet" href="css/style.css?v=g17">
-<link rel="stylesheet" href="css/extras.css?v=g31">
-<link rel="stylesheet" href="css/light.css?v=6">
-<script src="js/early.js?v=g15"></script>
+<link rel="stylesheet" href="css/extras.css?v=g32">
+<link rel="stylesheet" href="css/light.css?v=7">
+<script src="js/early.js?v=g16"></script>
 <link rel="stylesheet" href="css/work.css?v=7">
-<link rel="stylesheet" href="css/blog.css?v=1">
+<link rel="stylesheet" href="css/blog.css?v=2">
 <link rel="stylesheet" href="css/skills-view.css?v=1">
 <link rel="stylesheet" href="css/contact-phone.css?v=4">
-<link rel="stylesheet" href="css/rocket.css?v=2">
-<link rel="stylesheet" href="css/site-settings.css?v=1">
+<link rel="stylesheet" href="css/rocket.css?v=3">
+<link rel="stylesheet" href="css/site-settings.css?v=2">
 <link rel="stylesheet" href="css/device-status.css?v=2">
 <link rel="stylesheet" href="css/device-consent.css?v=1">
-<link rel="stylesheet" href="css/media-apps.css?v=3">
-<link rel="stylesheet" href="css/productivity.css?v=1">
-<link rel="stylesheet" href="css/productivity-notes.css?v=1">
-<link rel="stylesheet" href="css/productivity-time.css?v=1">
+<link rel="stylesheet" href="css/media-apps.css?v=4">
+<link rel="stylesheet" href="css/productivity.css?v=2">
+<link rel="stylesheet" href="css/productivity-notes.css?v=2">
+<link rel="stylesheet" href="css/productivity-time.css?v=2">
 <link rel="stylesheet" href="css/portfolio-theme.css?v=2">
-<link rel="stylesheet" href="css/atelier-devices.css?v=1">
+<link rel="stylesheet" href="css/atelier-devices.css?v=2">
+<link rel="stylesheet" href="css/atelier-interiors.css?v=1">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -204,7 +205,7 @@
         <div><p class="atelier-label" data-i18n="atelier.explore">Keşfet</p><h2 class="sh"><span data-i18n="tab.title">Tablet</span></h2></div>
         <p class="sub" data-i18n="atelier.tabletLead">Kilit ekranını geçip uygulamalara gir. Yazılarım, oyunlar ve araçlar burada.</p>
       </div>
-      <div class="tablet" id="tablet-dev">
+      <div class="tablet" id="tablet-dev" lang="tr" data-tab-theme="dark">
         <span class="tb-cam" aria-hidden="true"></span>
         <button class="tb-key" id="tb-key" type="button" data-i18n-label="lock.key" aria-label="Kilit tuşu"></button>
         <div class="tb-screen">
@@ -525,7 +526,7 @@
   </section>
   <section id="ayarlar" class="tapp band tools" hidden>
     <div class="wrap">
-      <div data-part="*"><p class="sub" data-i18n="st.lead">Siteyi kendine göre ayarla. Seçimlerin bu tarayıcıda saklanır.</p><div id="st-body"></div></div>
+      <div data-part="*"><p class="sub" data-i18n="st.lead">Tablet tercihleri diğer ekranlardan bağımsızdır.</p><div id="st-body"></div></div>
     </div>
   </section>
   <section id="oyunlar" class="tapp band" hidden>
@@ -625,6 +626,7 @@
                     <label><input type="radio" name="cp-lang" value="en"><span data-phone-i18n="contact.en">İngilizce</span></label>
                   </div>
                 </fieldset>
+                <label class="cp-sound-toggle"><span data-phone-i18n="contact.sounds">Telefon sesleri</span><input id="cp-sound" type="checkbox"></label>
               </div>
             </details>
             <button class="cp-act cp-media-key media-google" type="button" data-phone-media="google" aria-controls="cp-media" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Google</span></button>
@@ -691,16 +693,16 @@
       <h3 id="ss-display-title" data-ss="display">Görünüm ve dil</h3>
       <div class="ss-row"><label for="ss-language" data-ss="language">Site dili</label><select id="ss-language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div>
       <div class="ss-row"><label for="ss-theme" data-ss="theme">Site teması</label><select id="ss-theme"><option value="light" data-ss="light">Açık</option><option value="dark" data-ss="dark">Koyu</option><option value="auto" data-ss="system">Cihaza göre</option></select></div>
-      <p data-ss="independent">İletişim telefonunun dili ve görünümü kendi ayarlarından değiştirilir.</p>
+      <p data-ss="independent">Tablet ve telefonun dili, teması ve sesleri kendi ayarlarından değiştirilir.</p>
     </section>
     <section class="ss-group" aria-labelledby="ss-notices-title">
       <h3 id="ss-notices-title" data-ss="notices">Bildirimler</h3>
-      <label class="ss-check"><input id="ss-notices" type="checkbox" checked><span data-ss="showNotices">Tablet duyurularını göster</span></label>
-      <p data-ss="noticeNote">Yalnızca tabletin içindeki duyuruları etkiler. Tarayıcı bildirimi gönderilmez.</p>
+      <label class="ss-check"><input id="ss-notices" type="checkbox" checked><span data-ss="showNotices">Site duyuru bandını göster</span></label>
+      <p data-ss="noticeNote">Yalnızca sitenin üstündeki duyuru bandını etkiler.</p>
     </section>
     <section class="ss-group" aria-labelledby="ss-audio-title">
       <h3 id="ss-audio-title" data-ss="sound">Ses</h3>
-      <label class="ss-check"><input id="ss-sound" type="checkbox" disabled><span data-ss="soundEnable">Arayüz seslerini aç</span></label>
+      <label class="ss-check"><input id="ss-sound" type="checkbox" disabled><span data-ss="soundEnable">Site seslerini aç</span></label>
       <div class="ss-row"><label for="ss-volume" data-ss="volume">Ses düzeyi</label><input id="ss-volume" type="range" min="0" max="100" value="22" disabled><output for="ss-volume" id="ss-volume-value">22%</output></div>
     </section>
     <section class="ss-group" aria-labelledby="ss-privacy-title">
@@ -731,7 +733,7 @@
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=g42"></script>
+<script src="js/i18n.js?v=g43"></script>
 <script src="js/markdown.js?v=6"></script>
 <script src="js/blogstore.js?v=g11"></script>
 <script src="js/skills.js?v=g2"></script>
@@ -739,19 +741,20 @@
 <script src="js/passkey.js?v=g10"></script>
 <script src="js/games-core.js?v=g10"></script>
 <script src="js/games.js?v=g11"></script>
-<script src="js/achv.js?v=4"></script>
-<script src="js/settings.js?v=3"></script>
-<script src="js/media-apps.js?v=3"></script>
-<script src="js/productivity-notes.js?v=1"></script>
-<script src="js/productivity-time.js?v=1"></script>
-<script src="js/productivity.js?v=1"></script>
-<script src="js/main.js?v=g35"></script>
-<script src="js/contact-phone.js?v=6" defer></script>
+<script src="js/achv.js?v=5"></script>
+<script src="js/settings.js?v=4"></script>
+<script src="js/media-apps.js?v=4"></script>
+<script src="js/productivity-notes.js?v=2"></script>
+<script src="js/productivity-time.js?v=2"></script>
+<script src="js/productivity.js?v=2"></script>
+<script src="js/main.js?v=g36"></script>
+<script src="js/atelier-blog.js?v=1"></script>
+<script src="js/contact-phone.js?v=8" defer></script>
 <script src="js/work.js?v=3"></script>
-<script src="js/site-sound.js?v=1"></script>
-<script src="js/rocket.js?v=3"></script>
+<script src="js/site-sound.js?v=2"></script>
+<script src="js/rocket.js?v=4"></script>
 <script src="js/device-consent.js?v=2"></script>
-<script src="js/device-status.js?v=2" defer></script>
-<script src="js/site-settings.js?v=1"></script>
+<script src="js/device-status.js?v=3" defer></script>
+<script src="js/site-settings.js?v=2"></script>
 </body>
 </html>

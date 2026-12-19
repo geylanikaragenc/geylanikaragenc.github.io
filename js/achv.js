@@ -4,7 +4,7 @@
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const L = () => (document.documentElement.lang === 'en' ? 'en' : 'tr');
+  const L = () => ((document.getElementById('tablet-dev')||document.documentElement).lang === 'en' ? 'en' : 'tr');
   const T = k => { const D = window.I18N || {}; return ((D[L()] || {})[k]) || ((D.tr || {})[k]) || k; };
 
   /* sıra görünümdeki sıradır; gizliler açılana kadar ??? görünür */
@@ -53,7 +53,7 @@
     const id = queue[0];
     toastEl.innerHTML = '<span class="ach-tic">' + svg(LIST.find(a => a.id === id).ic) + '</span><span><small>' + esc(T('ac.unlocked')) + '</small><b>' + esc(T('ac.' + id)) + '</b></span>';
     toastEl.hidden = false; toastEl.classList.remove('out');
-    document.dispatchEvent(new CustomEvent('gk:audio-cue', {detail:{id:'notification'}}));
+    document.dispatchEvent(new CustomEvent('gk:audio-cue', {detail:{id:'notification',scope:'tablet'}}));
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.add('out');

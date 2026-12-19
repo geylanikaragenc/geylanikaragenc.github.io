@@ -1,14 +1,17 @@
 /* Optional, short interface sounds. No media loads, autoplay, or tracking. */
 (() => {
-  const KEY = 'gk_site_sounds_v1';
+  const keys = {site:'gk_site_sounds_v1',tablet:'gk_tablet_sounds_v1',phone:'gk_phone_sounds_v1'};
   const DEFAULT_VOLUME = 22;
   const parseVolume = v => Number.isFinite(Number(v)) ? Math.max(0, Math.min(100, Number(v))) : DEFAULT_VOLUME;
-  let enabled = false, volume = DEFAULT_VOLUME;
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-    enabled = saved.enabled === true;
-    volume = saved.volume == null ? DEFAULT_VOLUME : parseVolume(saved.volume);
-  } catch (_) { /* Memory fallback. */ }
+  function settings(raw){
+    try{const v=JSON.parse(raw||'{}');return {enabled:v.enabled===true,volume:v.volume==null?DEFAULT_VOLUME:parseVolume(v.volume)};}
+    catch{return {enabled:false,volume:DEFAULT_VOLUME};}
+  }
+  const pref={};
+  for(const scope of Object.keys(keys)){
+    try{pref[scope]=settings(localStorage.getItem(keys[scope]));}catch{pref[scope]=settings();}
+  }
+  const scopeFor = node => node?.closest?.('#tablet-dev')?'tablet':node?.closest?.('.cphone')?'phone':'site';
   let context, master, last = -Infinity;
   const Audio = window.AudioContext || window.webkitAudioContext;
   const tones = {
@@ -20,31 +23,27 @@
     land: [[528,0,.15,.027],[660,.09,.25,.021]],
     notification: [[698,0,.12,.024],[875,.095,.15,.02]]
   };
-  function levels() {
-    if (context && master) master.gain.setTargetAtTime(enabled ? volume / 100 : 0, context.currentTime, .02);
-  }
-  function save() {
-    try { localStorage.setItem(KEY,JSON.stringify({enabled,volume})); } catch (_) { /* Memory fallback. */ }
-    levels();
-    document.dispatchEvent(new CustomEvent('gk:sound-settings',{detail:{enabled,volume}}));
+  function save(scope) {
+    try { localStorage.setItem(keys[scope],JSON.stringify(pref[scope])); } catch (_) {}
+    document.dispatchEvent(new CustomEvent('gk:sound-settings',{detail:{scope,...pref[scope]}}));
   }
   function arm() {
-    if (!enabled || volume <= 0 || !Audio || document.hidden) return;
+    if (!Object.values(pref).some(p=>p.enabled&&p.volume>0) || !Audio || document.hidden) return;
     try {
       if (!context) {
         context = new Audio();
         master = context.createGain();
-        master.gain.value = volume / 100;
+        master.gain.value = 1;
         master.connect(context.destination);
       }
       if (context.state !== 'running') void context.resume().catch(() => {});
     } catch (_) {}
   }
-  function play(name) {
-    const notes = tones[name];
-    if (!notes || !enabled || !volume || document.hidden || context?.state !== 'running') return;
-    if (name === 'notification') {
-      try { if (localStorage.getItem('gk_notifications') === 'off') return; } catch (_) {}
+  function play(name,scope='site') {
+    const notes = tones[name], p=pref[scope];
+    if (!notes || !p?.enabled || !p.volume || document.hidden || context?.state !== 'running') return;
+    if (name === 'notification' && scope==='tablet') {
+      try { if (localStorage.getItem('gk_notifications') === 'off' && arguments[2] === 'announcement') return; } catch (_) {}
     }
     const now = performance.now();
     if (now - last < (name === 'tap' ? 120 : 57)) return;
@@ -54,7 +53,7 @@
       osc.type = name === 'launch' ? 'triangle' : 'sine';
       osc.frequency.value = note;
       envelope.gain.setValueAtTime(.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(peak, start + Math.min(.024,duration*.4));
+      envelope.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*p.volume/100), start + Math.min(.024,duration*.4));
       envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
       osc.connect(envelope).connect(master);
       osc.onended = () => { osc.disconnect(); envelope.disconnect(); };
@@ -62,38 +61,37 @@
       osc.stop(start + duration + .012);
     }
   }
+  function toggle(scope,value){if(!Object.hasOwn(pref,scope))return;pref[scope].enabled=value===true;save(scope);if(pref[scope].enabled)arm();}
   window.GKSoundControl = Object.freeze({
-    get enabled() { return enabled; },
-    get volume() { return volume; },
-    setEnabled(value) { enabled = value === true; save(); if (enabled) arm(); },
-    setVolume(value) { volume = parseVolume(value); save(); }
+    get enabled() { return pref.site.enabled; },
+    get volume() { return pref.site.volume; },
+    setEnabled(value) { toggle('site',value); },
+    setVolume(value) { pref.site.volume=parseVolume(value);save('site'); },
+    enabledFor(scope) {return !!pref[scope]?.enabled;},
+    setEnabledFor(scope,value) {toggle(scope,value);}
   });
   document.addEventListener('pointerdown', arm,{capture:true,passive:true});
   document.addEventListener('keydown', event => { if (event.isTrusted && !event.repeat) arm(); },true);
   document.addEventListener('click', event => {
     if (!event.isTrusted || !event.target.closest) return;
-    arm();
-    if (event.target.closest('#tb-lock .lk-fp,#cp-lock .lk-fp')) play('scan');
-    else if (event.target.closest('#tb-lockbtn,#cp-home-lock')) play('lock');
-    else if (event.target.closest('#tb-grid .tb-fold,#tf-grid .tf-app,.cphone .cp-act')) play('tap');
+    arm(); const scope=scopeFor(event.target);
+    if (event.target.closest('#tb-lock .lk-fp,#cp-lock .lk-fp')) play('scan',scope);
+    else if (event.target.closest('#tb-lockbtn,#cp-home-lock')) play('lock',scope);
+    else if (event.target.closest('#tb-grid .tb-fold,#tf-grid .tf-app,.cphone .cp-act')) play('tap',scope);
   },true);
-  document.addEventListener('gk:audio-cue', event => play(event.detail?.id));
+  document.addEventListener('gk:audio-cue', event => play(event.detail?.id,event.detail?.scope,event.detail?.kind));
   for (const target of document.querySelectorAll('#tablet-dev .tb-screen,#cp-screen')) {
     let unlocked = target.classList.contains('unlocked');
     new MutationObserver(() => {
       const next = target.classList.contains('unlocked');
-      if (next && !unlocked) play('unlock');
+      if (next && !unlocked) play('unlock',scopeFor(target));
       unlocked = next;
     }).observe(target,{attributes:true,attributeFilter:['class']});
   }
   window.addEventListener('storage', event => {
-    if (event.key !== KEY) return;
-    try {
-      const saved = JSON.parse(event.newValue || '{}');
-      enabled = saved.enabled === true;
-      volume = saved.volume == null ? DEFAULT_VOLUME : parseVolume(saved.volume);
-      levels();
-      document.dispatchEvent(new CustomEvent('gk:sound-settings',{detail:{enabled,volume}}));
-    } catch (_) {}
+    const scope=Object.keys(keys).find(k=>keys[k]===event.key);
+    if(!scope)return;
+    pref[scope]=settings(event.newValue);
+    document.dispatchEvent(new CustomEvent('gk:sound-settings',{detail:{scope,...pref[scope]}}));
   });
 })();

@@ -1333,3 +1333,28 @@ Object.assign(I18N.en, {
   "atelier.tabletLead":"Unlock the tablet and explore my writing, games and tools.",
   "atelier.reach":"Get in touch"
 });
+
+Object.assign(I18N.tr, {
+  "st.lead":"Tablet tercihleri diğer ekranlardan bağımsızdır.",
+  "st.themeLead":"Yalnızca tablet ekranının görünümünü değiştirir.",
+  "st.device.kicker":"Kişiselleştirme",
+  "st.device.title":"Tablet ayarları",
+  "st.device.help":"Görünüm, dil ve duyuruları bu tablet için seç.",
+  "st.device.notices":"Duyurular ve sesler",
+  "st.device.noticesHelp":"Bu seçenekler telefon ve siteyi etkilemez.",
+  "st.device.showNotices":"Tablet duyurularını göster",
+  "st.device.sounds":"Tablet sesleri",
+  "contact.sounds":"Telefon sesleri"
+});
+Object.assign(I18N.en, {
+  "st.lead":"Tablet preferences are independent of the other screens.",
+  "st.themeLead":"This only changes the tablet screen.",
+  "st.device.kicker":"Personalisation",
+  "st.device.title":"Tablet settings",
+  "st.device.help":"Choose this tablet’s appearance, language and announcements.",
+  "st.device.notices":"Announcements and sound",
+  "st.device.noticesHelp":"These options don’t change the phone or website.",
+  "st.device.showNotices":"Show tablet announcements",
+  "st.device.sounds":"Tablet sounds",
+  "contact.sounds":"Phone sounds"
+});

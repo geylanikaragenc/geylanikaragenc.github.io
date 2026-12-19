@@ -536,7 +536,8 @@ async function permissionsAndRocket(browser,base){
   await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
   await page.locator('#top-rocket').press('Enter');
   await page.waitForFunction(()=>window.scrollY<5);
-  assert.equal(await page.locator('#rocket-scene').isVisible(),false);
+  await page.waitForFunction(()=>document.querySelector('#rocket-scene').dataset.phase === 'home');
+  assert.equal(await page.locator('#rocket-scene').isVisible(),true);
   console.log('PASS: real status gated by consent and cleared on revoke; footer and reduced-motion rocket');
   await ctx.close();
 }
@@ -645,6 +646,56 @@ async function siteSound(browser,base){
   console.log('PASS: global sound starts muted and follows explicit user settings');
   await ctx.close();
 }
+async function deviceSettingsIsolation(browser,base) {
+  const ctx=await browser.newContext({viewport:{width:390,height:850},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(()=>localStorage.setItem('gk_device_display_v1','no'));
+  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
+  await page.goto(base+'/');
+  const nav=page.locator('#menu-btn'), settings=page.locator('#site-settings-open');
+  await nav.click();await settings.click();
+  await page.locator('#ss-language').selectOption('en');await page.locator('#ss-theme').selectOption('light');
+  await page.locator('#ss-notices').uncheck();
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  assert.match(await page.locator('html').getAttribute('class'),/light/);
+  await same(page.locator('#tablet-dev'),'lang','tr');await same(page.locator('#tablet-dev'),'data-tab-theme','dark');
+  const phone=page.locator('.cphone');
+  await same(phone,'lang','tr');await same(phone,'data-theme','dark');
+  assert.equal(await page.locator('#ticker').evaluate(n=>n.hidden),true);
+  assert.equal(await page.locator('#tb-announcements').evaluate(n=>n.hidden),false);
+  await page.locator('#ss-close').click();
+  await page.locator('#tb-lock .lk-fp').click();
+  await page.locator('#tb-name-input').fill('Misafir');await page.locator('#tb-name-input').press('Enter');
+  await page.locator('[data-home-app="ayarlar"]').click();
+  await page.locator('input[name="st-lang"][value="en"]').evaluate(n=>n.click());
+  await page.locator('#st-body h2').getByText('Tablet settings').waitFor();
+  await page.locator('input[name="st-theme"][value="light"]').evaluate(n=>n.click());
+  await same(page.locator('#tablet-dev'),'data-tab-theme','light');
+  await page.locator('input[name="st-notices"]').uncheck();
+  assert.equal(await page.locator('#tb-announcements').evaluate(n=>n.hidden),true);
+  await page.locator('input[name="st-audio"]').check();
+  assert.deepEqual(await page.evaluate(()=>['site','tablet','phone'].map(x=>window.GKSoundControl.enabledFor(x))),[false,true,false]);
+  await same(phone,'lang','tr');await same(phone,'data-theme','dark');
+  await phone.locator('#cp-lock .lk-fp').click();
+  await phone.locator('#cp-name-input').fill('Misafir');await phone.locator('#cp-name-input').press('Enter');
+  await phone.locator('#cp-settings summary').click();
+  await phone.locator('input[name="cp-lang"][value="en"]').check();
+  await phone.locator('input[name="cp-theme"][value="light"]').check();
+  await phone.locator('#cp-sound').check();
+  await same(phone,'lang','en');await same(phone,'data-theme','light');
+  assert.deepEqual(await page.evaluate(()=>['site','tablet','phone'].map(x=>window.GKSoundControl.enabledFor(x))),[false,true,true]);
+  await page.keyboard.press('Escape');
+  await nav.click();await settings.click();
+  await page.locator('#ss-language').selectOption('tr');await page.locator('#ss-theme').selectOption('dark');
+  await page.locator('#ss-close').click();
+  await same(page.locator('#tablet-dev'),'lang','en');await same(page.locator('#tablet-dev'),'data-tab-theme','light');
+  await same(phone,'lang','en');await same(phone,'data-theme','light');
+  await page.reload();
+  await same(page.locator('#tablet-dev'),'lang','en');await same(page.locator('#tablet-dev'),'data-tab-theme','light');
+  await same(phone,'lang','en');await same(phone,'data-theme','light');
+  assert.deepEqual(errs,[]);console.log('PASS: independent site/tablet/phone languages, themes, sounds and announcements across reload');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
@@ -702,6 +753,7 @@ async function offline(browser,base) {
     await utilityPanels(browser,base,320);
     await utilityPanels(browser,base,1366);
     for(const width of [320,375,390,430]) await phoneAlignment(browser,base,width);
+    await deviceSettingsIsolation(browser,base);
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

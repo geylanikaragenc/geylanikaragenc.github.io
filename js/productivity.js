@@ -32,7 +32,7 @@ const Productivity = (() => {
     let stop;
     new MutationObserver(()=>{
       if(pane.hidden){stop?.();stop=null;}
-      else if(!stop)stop=mount(host.dataset.utilityMount,host,document.documentElement);
+      else if(!stop)stop=mount(host.dataset.utilityMount,host,host.closest('#tablet-dev')||document.documentElement);
     }).observe(pane,{attributeFilter:['hidden']});
   });
   const phone=document.querySelector('#iletisim .cphone');

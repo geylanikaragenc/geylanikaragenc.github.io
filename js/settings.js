@@ -1,11 +1,10 @@
-/* Araçlar > Ayarlar: tema (koyu, açık, cihaza göre), dil ve bu tarayıcıdaki
-   oyun verilerini silme. Tercihler yalnızca bu tarayıcıda (localStorage) tutulur.
-   Tema sınıfı sayfa çizilmeden önce early.js tarafından konur; burası değişiklikleri uygular. */
+/* Site appearance belongs to the menu. Tablet appearance, language and notifications are independent. */
 (function () {
   var root = document.documentElement;
-  var KEY = 'gk_theme';
+  var tablet = document.getElementById('tablet-dev');
+  var KEY = 'gk_theme', TAB = 'gk_tablet_theme', NOTES = 'gk_notifications';
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
-  var t = function (k) { return k; };
+  var t = function (k) { return k; }, language = () => 'tr', changeLanguage = () => {};
   var body = null;
   var armed = false, armTimer = 0;
 
@@ -14,6 +13,7 @@
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
   function mode() { var m = get(KEY); return m === 'light' || m === 'auto' ? m : 'dark'; }
+  function tabletMode() { var m = get(TAB); return m === 'light' || m === 'auto' ? m : 'dark'; }
   function isLight(m) { return m === 'light' || (m === 'auto' && !!(mq && mq.matches)); }
 
   function apply() {
@@ -21,14 +21,14 @@
     var was = root.classList.contains('light');
     root.classList.toggle('light', on);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', on ? '#f3f7f6' : '#061215');
+    if (meta) meta.setAttribute('content', on ? '#f6f1e7' : '#1c1917');
     if (was !== on) { try { window.dispatchEvent(new CustomEvent('gk-theme', { detail: { light: on } })); } catch (e) {} }
   }
 
-  /* tablet duvar kâğıdı: aurora varsayılan, öbürleri <html data-wall="..."> ile */
+  /* The wallpaper is a tablet preference only. */
   var WALLS = ['aurora', 'gece', 'gunbatimi', 'orman', 'sade'];
   function wall() { var w = get('gk_wall'); return WALLS.indexOf(w) > 0 ? w : 'aurora'; }
-  function applyWall() { var w = wall(); if (w === 'aurora') root.removeAttribute('data-wall'); else root.setAttribute('data-wall', w); }
+  function applyWall() { var w = wall(); if (!tablet) return; if (w === 'aurora') tablet.removeAttribute('data-wall'); else tablet.setAttribute('data-wall', w); }
   function setWall(w) {
     if (WALLS.indexOf(w) < 0) return false;
     if (w === 'aurora') del('gk_wall'); else set('gk_wall', w);
@@ -38,13 +38,25 @@
   }
 
   function setMode(m) {
+    if (!['dark','light','auto'].includes(m)) return;
     if (m === 'dark') del(KEY); else set(KEY, m);
     apply();
-    render();
+  }
+  function applyTablet(){ if(tablet) tablet.dataset.tabTheme=isLight(tabletMode())?'light':'dark'; }
+  function setTabletMode(m){
+    if (!['dark','light','auto'].includes(m)) return;
+    if(m==='dark')del(TAB);else set(TAB,m);
+    applyTablet(); render();
+  }
+  function applyNotices(){
+    const show = get(NOTES)!=='off';
+    const lock=tablet?.querySelector('.lk-notes'), home=tablet?.querySelector('#tb-announcements');
+    if(lock)lock.hidden=!show;
+    if(home){home.hidden=!show;if(!show)home.open=false;}
   }
 
   if (mq) {
-    var onOs = function () { if (mode() === 'auto') { apply(); render(); } };
+    var onOs = function () { if (mode() === 'auto') apply(); if (tabletMode() === 'auto') { applyTablet(); render(); } };
     if (mq.addEventListener) mq.addEventListener('change', onOs); else if (mq.addListener) mq.addListener(onOs);
   }
 
@@ -96,11 +108,12 @@
     var focusName = document.activeElement && document.activeElement.name;
     body.textContent = '';
 
+    var card=el('header','st-private-card');card.append(el('span','st-private-kicker',t('st.device.kicker')),el('h2','',t('st.device.title')),el('p','',t('st.device.help')));body.append(card);
     var g1 = group(t('st.theme'), t('st.themeLead'));
     g1.appendChild(choices('st-theme', [
       { v: 'dark', l: t('st.dark') }, { v: 'light', l: t('st.light') }, { v: 'auto', l: t('st.auto') }
-    ], mode(), setMode));
-    if (mode() === 'auto') g1.appendChild(el('p', 'st-note', t(isLight('auto') ? 'st.autoNowLight' : 'st.autoNowDark')));
+    ], tabletMode(), setTabletMode));
+    if (tabletMode() === 'auto') g1.appendChild(el('p', 'st-note', t(isLight('auto') ? 'st.autoNowLight' : 'st.autoNowDark')));
     body.appendChild(g1);
 
     var gw = group(t('st.wall'), t('st.wallLead'));
@@ -110,11 +123,20 @@
       var g3 = group(t('st.lang'), null);
     g3.appendChild(choices('st-lang', [
       { v: 'tr', l: 'Türkçe' }, { v: 'en', l: 'English' }
-    ], root.lang === 'en' ? 'en' : 'tr', function (v) {
-      var btn = document.getElementById('lang-btn');
-      if (btn && root.lang !== v) btn.click();
-    }));
+    ], language(), changeLanguage));
     body.appendChild(g3);
+    const notifications=group(t('st.device.notices'),t('st.device.noticesHelp'));
+    const toggle=el('label','st-native-toggle'), check=el('input');
+    check.type='checkbox';check.name='st-notices';check.checked=get(NOTES)!=='off';
+    toggle.append(el('span','',t('st.device.showNotices')),check);
+    check.addEventListener('change',()=>{set(NOTES,check.checked?'on':'off');applyNotices();});
+    notifications.append(toggle);
+    const audio=el('label','st-native-toggle'), audioInput=el('input');
+    audioInput.type='checkbox';audioInput.name='st-audio';audioInput.checked=!!window.GKSoundControl?.enabledFor('tablet');
+    audio.append(el('span','',t('st.device.sounds')),audioInput);
+    audioInput.addEventListener('change',()=>window.GKSoundControl?.setEnabledFor('tablet',audioInput.checked));
+    notifications.append(audio);
+    body.append(notifications);
 
     var g4 = group(t('st.data'), t('st.dataLead'));
     var n = dataKeys().length;
@@ -150,8 +172,11 @@
 
   apply();
   applyWall();
+  applyTablet();
+  applyNotices();
+  window.addEventListener('storage',e=>{ if(e.key===NOTES) applyNotices(); if(e.key===TAB) applyTablet(); if(e.key===KEY) apply(); if(e.key==='gk_wall') applyWall(); });
   window.Settings = {
-    init: function (o) { if (o && o.t) t = o.t; },
+    init: function (o) { if (o?.t) t = o.t; if(o?.language)language=o.language; if(o?.changeLanguage)changeLanguage=o.changeLanguage; },
     show: function () { render(); },
     mode: mode,
     setMode: setMode,

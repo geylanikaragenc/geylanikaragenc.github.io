@@ -11,16 +11,24 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   let lang = store('lang') === 'en' ? 'en' : 'tr';
-  const t = k => (I18N[lang] && I18N[lang][k]) || I18N.tr[k] || k;
+  let tabletLang = store('gk_tablet_lang') === 'en' ? 'en' : 'tr';
+  const phrase = (language,k) => (I18N[language] && I18N[language][k]) || I18N.tr[k] || k;
+  const t = k => phrase(lang,k);
+  const tt = k => phrase(tabletLang,k);
+  const tabletLoc = () => tabletLang === 'tr' ? 'tr-TR' : 'en-GB';
+  const tabletPick = o => (o && (o[tabletLang] || o.tr)) || '';
   const loc = () => (lang === 'tr' ? 'tr-TR' : 'en-GB');
   const pick = o => (o && (o[lang] || o.tr)) || '';
 
   /* ---------- dil ---------- */
   function applyI18n() {
-    $$('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
-    $$('[data-i18n-alt]').forEach(el => { el.alt = t(el.getAttribute('data-i18n-alt')); });
-    $$('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-label'))); });
-    $$('[data-href-en]').forEach(el => { if (!el.dataset.hrefTr) el.dataset.hrefTr = el.getAttribute('href'); el.setAttribute('href', lang === 'en' ? el.dataset.hrefEn : el.dataset.hrefTr); });
+    const screen = $('#tablet-dev');
+    if(screen)screen.lang=tabletLang;
+    const ownLang = el => screen && screen.contains(el) ? tabletLang : lang;
+    $$('[data-i18n]').forEach(el => { el.textContent = phrase(ownLang(el),el.getAttribute('data-i18n')); });
+    $$('[data-i18n-alt]').forEach(el => { el.alt = phrase(ownLang(el),el.getAttribute('data-i18n-alt')); });
+    $$('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', phrase(ownLang(el),el.getAttribute('data-i18n-label'))); });
+    $$('[data-href-en]').forEach(el => { if (!el.dataset.hrefTr) el.dataset.hrefTr = el.getAttribute('href'); el.setAttribute('href', ownLang(el) === 'en' ? el.dataset.hrefEn : el.dataset.hrefTr); });
     root.lang = lang;
     document.title = t('meta.title');
     $('#lang-btn').lang = lang === 'tr' ? 'en' : 'tr';
@@ -31,15 +39,17 @@
     lang = l;
     store('lang', l);
     applyI18n();
-    renderSkills();
-    renderCourses();
-    renderBlog();
     renderTicker();
-    renderPhone();
-    placeTimeline();
     updateClock();
-    tbRefresh();
     if (termBuilt) { const keep = termOpen; const draft = $('#post-text') ? $('#post-text').value : ''; termBuilt = false; if (keep) { buildTerm(); showPanel(); if ($('#post-text')) $('#post-text').value = draft; } }
+  }
+  function setTabletLang(language) {
+    const next = language === 'en' ? 'en' : 'tr';
+    if (next === tabletLang) return;
+    tabletLang = next;
+    store('gk_tablet_lang',next);
+    applyI18n();
+    renderSkills(); renderCourses(); renderBlog(); renderTicker(); placeTimeline(); updateClock(); tbRefresh();
   }
   $('#lang-btn').addEventListener('click', () => setLang(lang === 'tr' ? 'en' : 'tr'));
 
@@ -48,9 +58,11 @@
   function updateClock() {
     try { clock.textContent = new Intl.DateTimeFormat(loc(), { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()); }
     catch (e) { clock.textContent = ''; }
-    $$('#tb-time, #tb-lock .lk-clock').forEach(el => { el.textContent = clock.textContent; });
+    let tbClock = '';
+    try { tbClock = new Intl.DateTimeFormat(tabletLoc(), { hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul' }).format(new Date()); } catch (_) {}
+    $$('#tb-time, #tb-lock .lk-clock').forEach(el => { el.textContent = tbClock; });
     let ds = '';
-    try { ds = new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' }).format(new Date()); } catch (e) { /* yok */ }
+    try { ds = new Intl.DateTimeFormat(tabletLoc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' }).format(new Date()); } catch (e) { /* yok */ }
     $$('#tb-lock .lk-date').forEach(el => { el.textContent = ds; });
   }
   setInterval(updateClock, 20000);
@@ -116,14 +128,14 @@
     grid.innerHTML = SKILLS.map(g => {
       const states = Object.keys(skillStates).map(state => {
         const count = g.items.filter(x => x.s === state).length;
-        return count ? '<li class="' + state + '"><span>' + count + '</span> ' + esc(t(skillStates[state])) + '</li>' : '';
+        return count ? '<li class="' + state + '"><span>' + count + '</span> ' + esc(tt(skillStates[state])) + '</li>' : '';
       }).join('');
       return '<article class="ska" data-part="' + g.cat + '" data-skill-theme="' + g.cat + '" aria-labelledby="ska-title-' + g.cat + '">' +
         '<header class="ska-head"><span class="ska-ic" aria-hidden="true">' + (ICONS[g.icon] || IC[g.cat]) + '</span><div>' +
-        '<h2 id="ska-title-' + g.cat + '">' + esc(t('cat.' + g.cat)) + '</h2><p>' + esc(t('cat.' + g.cat + 'd')) + '</p></div></header>' +
-        '<ul class="ska-stats" aria-label="' + esc(t('skills.status')) + '">' + states + '</ul>' +
-        '<ul class="ska-list">' + g.items.map(x => '<li class="ska-it ' + x.s + '"><div class="ska-n"><h3>' + esc(pick(x.n)) +
-          '</h3><span class="ska-badge">' + esc(t(skillStates[x.s])) + '</span></div><p>' + esc(pick(x.note)) + '</p></li>').join('') +
+        '<h2 id="ska-title-' + g.cat + '">' + esc(tt('cat.' + g.cat)) + '</h2><p>' + esc(tt('cat.' + g.cat + 'd')) + '</p></div></header>' +
+        '<ul class="ska-stats" aria-label="' + esc(tt('skills.status')) + '">' + states + '</ul>' +
+        '<ul class="ska-list">' + g.items.map(x => '<li class="ska-it ' + x.s + '"><div class="ska-n"><h3>' + esc(tabletPick(x.n)) +
+          '</h3><span class="ska-badge">' + esc(tt(skillStates[x.s])) + '</span></div><p>' + esc(tabletPick(x.note)) + '</p></li>').join('') +
         '</ul></article>';
     }).join('');
     if (curFolder === 'yetenekler' && curApp) showPart($('#yetenekler'), curApp);
@@ -160,7 +172,7 @@
   }
 
   /* ---------- tablet: kilit, klasörler, uygulamalar ---------- */
-  if (window.Settings) Settings.init({ t: k => t(k) });
+  if (window.Settings) Settings.init({ t: tt, language: () => tabletLang, changeLanguage: setTabletLang });
   const FOLDERS = ['yetenekler', 'projeler', 'egitim', 'blog', 'oyunlar'];
   const FNAME = { yetenekler: 'nav.skills', projeler: 'nav.projects', egitim: 'nav.education', blog: 'nav.blog', oyunlar: 'nav.games' };
   const FCOL = { yetenekler: ['#56e0cb', '#2b7fff'], projeler: ['#ff6b5a', '#f5b638'], egitim: ['#38bdf8', '#6366f1'], blog: ['#a78bfa', '#ec4899'], oyunlar: ['#22c55e', '#0ea5a4'] };
@@ -203,25 +215,25 @@
       { id: 'codlab', name: 'QuaTro Codlab', ic: IC.codlab, c: ['#8b5cf6', '#ec4899'] },
       { id: 'store', name: 'QuaTro Store', ic: IC.store, c: ['#f59e0b', '#ef4444'] },
       { id: 'tablepay', name: 'TablePay', ic: IC.tablepay, c: ['#c8693f', '#7c2d12'] },
-      { id: 'rs', name: t('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] },
-      { id: 'demolar', name: t('app.demos'), ic: IC.demolar, c: ['#64748b', '#0ea5e9'] }];
+      { id: 'rs', name: tt('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] },
+      { id: 'demolar', name: tt('app.demos'), ic: IC.demolar, c: ['#64748b', '#0ea5e9'] }];
   function folderApps(f) {
-    if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: t('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] }));
+    if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: tt('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] }));
     if (f === 'projeler') return projectApps().filter(a => a.id === 'quatro' || a.id === 'codlab');
     if (f === 'egitim') return [
-      { id: 'okul', name: t('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: t('app.courses'), ic: IC.dersler, c: PAL[0] },
-      { id: 'sertifika', name: t('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: t('edu.langs'), ic: IC.diller, c: PAL[4] }];
-    if (f === 'blog') return [{ id: 'giris', name: t('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }, { id: 'hepsi', name: t('app.all'), ic: IC.hepsi, c: PAL[2] }]
-      .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, lang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
-    if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: t('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
+      { id: 'okul', name: tt('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: tt('app.courses'), ic: IC.dersler, c: PAL[0] },
+      { id: 'sertifika', name: tt('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: tt('edu.langs'), ic: IC.diller, c: PAL[4] }];
+    if (f === 'blog') return [{ id: 'giris', name: tt('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }, { id: 'hepsi', name: tt('app.all'), ic: IC.hepsi, c: PAL[2] }]
+      .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, tabletLang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
+    if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: tt('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
     return [];
   }
   const studioShortcut = { id: 'studio', name: 'QuaTro Studios', ic: IC.studio, c: ['#7c3aed', '#facc15'] };
   const HOME_APP_IDS = ['basarim', 'ayarlar', ...MediaApps.tabletEntries.map(a => a.id), ...Productivity.keys.map(key => 'utility-' + key)];
   const homeApps = () => [
-    { id: 'basarim', name: t('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] },
-    { id: 'ayarlar', name: t('app.settings'), ic: IC.ayarlar, c: ['#94a3b8', '#475569'] },
-    ...MediaApps.tabletEntries, ...Productivity.tabletEntries(lang)
+    { id: 'basarim', name: tt('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] },
+    { id: 'ayarlar', name: tt('app.settings'), ic: IC.ayarlar, c: ['#94a3b8', '#475569'] },
+    ...MediaApps.tabletEntries, ...Productivity.tabletEntries(tabletLang)
   ];
   const isHomeApp = id => HOME_APP_IDS.includes(id);
   const glyph = (a, cls) => '<span class="' + cls + '" style="--g1:' + a.c[0] + ';--g2:' + a.c[1] + '">' + a.ic + (a.lock ? '<i class="ic-lock" aria-hidden="true"></i>' : '') + '</span>';
@@ -252,7 +264,7 @@
   const lockScans = new WeakMap();
   function paintTabletGreeting() {
     const name = tbScreen.classList.contains('unlocked') ? tabletName : '';
-    $('#tb-hello-title').textContent = name ? t('tab.helloNamed').replace('{name}', () => name) : t('tab.hello');
+    $('#tb-hello-title').textContent = name ? tt('tab.helloNamed').replace('{name}', () => name) : tt('tab.hello');
   }
   function resetNamePrompt() {
     nameInput.value = '';
@@ -269,15 +281,15 @@
     if (pending) pending.forEach(clearTimeout);
     lockScans.delete(lock);
     lock.classList.remove('scan', 'ok');
-    $('.lk-hint', lock).textContent = t('lock.hint');
+    $('.lk-hint', lock).textContent = tt('lock.hint');
   }
   function setupLock(lock, screen, after, onScan) {
     const fp = $('.lk-fp', lock);
     fp.addEventListener('click', () => {
       if (lockScans.has(lock)) return;
       lock.classList.add('scan');
-      $('.lk-hint', lock).textContent = t('lock.scanning');
-      const tint = setTimeout(() => { lock.classList.add('ok'); $('.lk-hint', lock).textContent = t('lock.ok'); }, reduced ? 60 : 950);
+      $('.lk-hint', lock).textContent = tt('lock.scanning');
+      const tint = setTimeout(() => { lock.classList.add('ok'); $('.lk-hint', lock).textContent = tt('lock.ok'); }, reduced ? 60 : 950);
       const finish = setTimeout(() => {
         if (onScan) { clearLockScan(lock); lock.hidden = true; onScan(); }
         else { unlock(lock, screen); if (after) after(); }
@@ -303,7 +315,7 @@
     const entered = cleanTabletName(nameInput.value);
     if (!entered) {
       nameInput.setAttribute('aria-invalid', 'true');
-      nameError.textContent = t('tab.nameError');
+      nameError.textContent = tt('tab.nameError');
       focusQ(nameInput);
       return;
     }
@@ -350,7 +362,7 @@
       const apps = folderApps(f), n = f === 'blog' ? POSTS.filter(p => p.kind !== 'note').length : 0;
       return '<button class="tb-fold" type="button" data-folder="' + f + '" style="--g1:' + FCOL[f][0] + ';--g2:' + FCOL[f][1] + '">' +
         '<span class="tb-fbox">' + apps.slice(0, 4).map(a => glyph(a, 'tb-mini')).join('') + (n ? '<b class="tb-badge">' + n + '</b>' : '') + '</span>' +
-        '<span class="tb-name">' + esc(t(FNAME[f])) + '</span></button>';
+        '<span class="tb-name">' + esc(tt(FNAME[f])) + '</span></button>';
     }).join('') + homeApps().map(a =>
       '<button class="tb-fold" type="button" data-home-app="' + a.id + '">' +
       glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>'
@@ -358,7 +370,7 @@
       glyph(studioShortcut, 'tb-glyph') + '<span class="tb-name">' + studioShortcut.name + ' <span aria-hidden="true">↗</span></span></a>';
   }
   function renderFolder() {
-    tfTitle.textContent = t(FNAME[curFolder]);
+    tfTitle.textContent = tt(FNAME[curFolder]);
     tfGrid.innerHTML = folderApps(curFolder).map((a, i) => '<button class="tf-app" type="button" data-app="' + esc(a.id) + '" style="--d:' + (i * 35) + 'ms">' +
       glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>').join('');
   }
@@ -374,27 +386,29 @@
   function closeApp() {
     if (curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
     curApp = null; tbApp.hidden = true; tablet.classList.remove('in-app');
+    $('#tablet-dev').removeAttribute('data-active-app');
     $$('.tapp', tbView).forEach(sec => { sec.hidden = true; });
   }
   function showPart(sec, part) {
     $$('[data-part]', sec).forEach(el => { const p = el.getAttribute('data-part').split(' '); el.hidden = !(p.indexOf('*') >= 0 || p.indexOf(part) >= 0); });
     $$('.wrap > *', sec).forEach(el => { if (!el.hasAttribute('data-part')) el.hidden = true; });
   }
-  function appName(f, id) { const a = (isHomeApp(f) ? homeApps() : f === 'projeler' ? projectApps() : folderApps(f)).find(x => x.id === id); return a ? a.name : t(FNAME[f]); }
+  function appName(f, id) { const a = (isHomeApp(f) ? homeApps() : f === 'projeler' ? projectApps() : folderApps(f)).find(x => x.id === id); return a ? a.name : tt(FNAME[f]); }
   function openApp(f, id, scroll) {
     if (f === 'blog' && id === 'giris') { openFolder('blog', false); location.hash = 'terminal'; return; }
     if (curApp && curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
     curFolder = f; curApp = id;
+    $('#tablet-dev').dataset.activeApp=f;
     $$('.tapp', tbView).forEach(sec => { sec.hidden = sec.id !== f; });
     const sec = $('#' + f);
     if (f === 'blog') { renderBlog(); loadPosts(); }
     showPart(sec, id);
     tbHome.hidden = true; tbFolder.hidden = true; tbApp.hidden = false;
     tablet.classList.add('in-app'); tablet.classList.remove('in-folder');
-    tbTitle.textContent = appName(f, id); tbBackLbl.textContent = t(isHomeApp(f) ? 'tab.home' : FNAME[f]);
+    tbTitle.textContent = appName(f, id); tbBackLbl.textContent = tt(isHomeApp(f) ? 'tab.home' : FNAME[f]);
     tbView.scrollTop = 0;
     if (f === 'oyunlar') {
-      if (!gamesMounted) { Games.mount($('#games-body'), { t: k => t(k), onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
+      if (!gamesMounted) { Games.mount($('#games-body'), { t: k => tt(k), onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
       Games.start(id); gamesOpen = true;
     }
     if (f === 'egitim') placeTimeline();
@@ -422,7 +436,7 @@
     renderHome();
     if (curApp) {
       tbTitle.textContent = appName(curFolder, curApp);
-      tbBackLbl.textContent = t(isHomeApp(curFolder) ? 'tab.home' : FNAME[curFolder]);
+      tbBackLbl.textContent = tt(isHomeApp(curFolder) ? 'tab.home' : FNAME[curFolder]);
       if (curFolder === 'oyunlar') Games.start(curApp);
       if (curFolder === 'basarim' && window.Achv) Achv.show();
       if (curFolder === 'ayarlar' && window.Settings) Settings.show();
@@ -472,32 +486,32 @@
     renderBlogTools(all, posts, filtering);
     let html = '';
     if (postsState === 'error') {
-      html += '<div class="notice" data-part="*" role="status">' + esc(t('blog.error')) +
-        ' <button class="mini" type="button" data-blog-retry>' + esc(t('blog.retry')) + '</button></div>';
+      html += '<div class="notice" data-part="*" role="status">' + esc(tt('blog.error')) +
+        ' <button class="mini" type="button" data-blog-retry>' + esc(tt('blog.retry')) + '</button></div>';
     }
     if (selected && postsState === 'ok' && !posts.length) {
-      html += '<div class="notice" role="status"><b>' + esc(t('blog.notfound')) + '</b>' + esc(t('blog.notfoundSub')) + '</div>';
+      html += '<div class="notice" role="status"><b>' + esc(tt('blog.notfound')) + '</b>' + esc(tt('blog.notfoundSub')) + '</div>';
     } else if (filtering && !posts.length && all.length) {
-      html += '<div class="notice"><p>' + esc(t('blog.noMatch')) + '</p><button class="mini" type="button" data-blog-clear>' + esc(t('blog.clear')) + '</button></div>';
+      html += '<div class="notice"><p>' + esc(tt('blog.noMatch')) + '</p><button class="mini" type="button" data-blog-clear>' + esc(tt('blog.clear')) + '</button></div>';
     } else if (!posts.length) {
-      if (postsState === 'loading') html += '<p class="bl-loading" role="status">' + esc(t('blog.loading')) + '</p>';
+      if (postsState === 'loading') html += '<p class="bl-loading" role="status">' + esc(tt('blog.loading')) + '</p>';
       else if (postsState === 'ok') html += '<div class="bl-empty"><span aria-hidden="true">✦</span>' +
-        '<p class="empty-t">' + esc(t('blog.empty')) + '</p><p class="mut">' + esc(t('blog.emptySub')) + '</p></div>';
+        '<p class="empty-t">' + esc(tt('blog.empty')) + '</p><p class="mut">' + esc(tt('blog.emptySub')) + '</p></div>';
     } else if (!selected) {
       html += posts.map(p => {
-        const title = BlogStore.firstLine(p.text, 110) || t('blog.untitled');
+        const title = BlogStore.firstLine(p.text, 110) || tt('blog.untitled');
         const remainder = p.text.trim().split(/\r?\n/).slice(1).join('\n').replace(/^\s*#[^\n]*$/gm, '');
         const summary = BlogStore.firstLine(remainder, 155);
         const path = '#yazi-' + encodeURIComponent(p.id);
-        return '<article class="bl-card"><div class="bp-when"><time datetime="' + esc(p.date) + '">' + esc(BlogStore.formatStamp(p.date, lang)) +
-          '</time><span class="bp-read">' + esc(t('blog.read').replace('{n}', readMins(p.text))) + '</span></div>' +
+        return '<article class="bl-card"><div class="bp-when"><time datetime="' + esc(p.date) + '">' + esc(BlogStore.formatStamp(p.date, tabletLang)) +
+          '</time><span class="bp-read">' + esc(tt('blog.read').replace('{n}', readMins(p.text))) + '</span></div>' +
           '<h3><a href="' + esc(path) + '">' + esc(title) + '</a></h3>' + (summary ? '<p>' + esc(summary) + '</p>' : '') +
-          tagRow(p) + '<a class="bl-read" href="' + esc(path) + '" aria-label="' + esc(t('blog.readPost') + ': ' + title) + '">' +
-          esc(t('blog.readPost')) + ' <span aria-hidden="true">→</span></a></article>';
+          tagRow(p) + '<a class="bl-read" href="' + esc(path) + '" aria-label="' + esc(tt('blog.readPost') + ': ' + title) + '">' +
+          esc(tt('blog.readPost')) + ' <span aria-hidden="true">→</span></a></article>';
       }).join('');
     } else {
       html += posts.map(p => '<article class="bp bl-reader" data-id="' + esc(p.id) + '"><div class="bp-meta"><span class="bp-when"><time datetime="' + esc(p.date) + '">' +
-        esc(BlogStore.formatStamp(p.date, lang)) + '</time><span class="bp-read">' + esc(t('blog.read').replace('{n}', readMins(p.text))) + '</span></span><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(t('blog.copy')) +
+        esc(BlogStore.formatStamp(p.date, tabletLang)) + '</time><span class="bp-read">' + esc(tt('blog.read').replace('{n}', readMins(p.text))) + '</span></span><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(tt('blog.copy')) +
         '</button></div><div class="md">' + renderMarkdown(p.text) + '</div>' + tagRow(p) + '</article>').join('');
     }
     list.innerHTML = html;
@@ -524,7 +538,7 @@
     const hs = tocHeads(art);
     if (hs.length < 3) return;
     const box = document.createElement('details'); box.className = 'bp-toc';
-    const sum = document.createElement('summary'); sum.textContent = t('blog.toc'); box.appendChild(sum);
+    const sum = document.createElement('summary'); sum.textContent = tt('blog.toc'); box.appendChild(sum);
     const ol = document.createElement('ol');
     hs.forEach((h, i) => {
       const li = document.createElement('li'); if (h.tagName === 'H3') li.className = 'sub';
@@ -548,14 +562,14 @@
   };
   function renderBlogTools(all, shown, filtering) {
     const box = $('#bl-etiketler'), inp = $('#bl-ara'), out = $('#bl-sonuc');
-    inp.placeholder = t('blog.search');
+    inp.placeholder = tt('blog.search');
     const count = Object.create(null);
     all.forEach(p => BlogStore.tags(p.text).forEach(x => { count[x] = (count[x] || 0) + 1; }));
     const names = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b, 'tr'));
     if (blogTag && names.indexOf(blogTag) < 0) names.unshift(blogTag);
-    box.innerHTML = names.length ? '<button class="bl-tag" type="button" data-tag="" aria-pressed="' + (!blogTag) + '">' + esc(t('blog.allTags')) + '</button>' +
+    box.innerHTML = names.length ? '<button class="bl-tag" type="button" data-tag="" aria-pressed="' + (!blogTag) + '">' + esc(tt('blog.allTags')) + '</button>' +
       names.map(x => '<button class="bl-tag" type="button" data-tag="' + esc(x) + '" aria-pressed="' + (x === blogTag) + '">#' + esc(x) + '<small>' + (count[x] || 0) + '</small></button>').join('') : '';
-    out.textContent = all.length ? (filtering ? shown.length + ' / ' + all.length : all.length) + ' ' + t('blog.posts') : '';
+    out.textContent = all.length ? (filtering ? shown.length + ' / ' + all.length : all.length) + ' ' + tt('blog.posts') : '';
   }
   function setBlogTag(tag) {
     blogTag = blogTag === tag ? '' : tag;
@@ -580,7 +594,7 @@
   $('#post-list').addEventListener('click', e => {
     const b = e.target.closest('[data-link]'); if (!b) return;
     const url = location.origin + location.pathname + '#yazi-' + encodeURIComponent(b.getAttribute('data-link'));
-    try { navigator.clipboard.writeText(url).then(() => { b.textContent = t('blog.copied'); setTimeout(() => { b.textContent = t('blog.copy'); }, 1600); }, () => {}); } catch (x) { /* yok */ }
+    try { navigator.clipboard.writeText(url).then(() => { b.textContent = tt('blog.copied'); setTimeout(() => { b.textContent = tt('blog.copy'); }, 1600); }, () => {}); } catch (x) { /* yok */ }
   });
   const trap = (box, e) => {
     if (e.key !== 'Tab') return;
@@ -607,17 +621,19 @@
     track.style.setProperty('--tick-dur', Math.max(24, (setW * reps) / 36) + 's');
     /* Kilitliyken yalnızca sayı. Başlıklar tabletin ana ekranında, kilit açılınca görünür. */
     const summary = $('#tb-notes'), list = $('#tb-note-list');
-    const n = new Intl.NumberFormat(loc()).format(items.length);
-    const msg = t(items.length === 1 ? 'lock.notesOne' : 'lock.notesMany').replace('{n}', n);
+    const tabletItems = BlogStore.tickerItems(POSTS, tt('tick.new'), [tt('tick.d1'),tt('tick.d2'),tt('tick.d3')]);
+    const n = new Intl.NumberFormat(tabletLoc()).format(tabletItems.length);
+    const msg = tt(tabletItems.length === 1 ? 'lock.notesOne' : 'lock.notesMany').replace('{n}', n);
     if (summary.textContent !== msg) summary.textContent = msg;
     $('#tb-note-count').textContent = n;
     const fallback = POSTS.length ? null : ['#projeler/codlab', '#projeler/quatro', '#iletisim'];
-    const links = items.map((it, i) => {
+    const links = tabletItems.map((it, i) => {
       const href = it.id ? '#yazi-' + it.id : (fallback ? fallback[i] : '');
       return '<li>' + (href ? '<a href="' + esc(href) + '">' + esc(it.text) + '</a>' : '<span>' + esc(it.text) + '</span>') + '</li>';
     }).join('');
     if (list.dataset.markup !== links) { list.innerHTML = links; list.dataset.markup = links; }
   }
+  window.addEventListener('gk:refresh-ticker',renderTicker);
   window.addEventListener('resize', () => { clearTimeout(renderTicker.tm); renderTicker.tm = setTimeout(renderTicker, 250); });
 
   /* ---------- sahibine özel terminal (#terminal): parmak izi ya da şifreyle giriş ---------- */
@@ -988,10 +1004,10 @@
   /* ---------- bölüm dersleri ---------- */
   function renderCourses() {
     if (typeof COURSES === 'undefined' || !$('#crs-now')) return;
-    const li = c => '<li><code>' + esc(c.c) + '</code><span>' + esc(pick(c)) + (c.el ? ' <em>' + esc(t('crs.elective')) + '</em>' : '') + '</span></li>';
+    const li = c => '<li><code>' + esc(c.c) + '</code><span>' + esc(tabletPick(c)) + (c.el ? ' <em>' + esc(tt('crs.elective')) + '</em>' : '') + '</span></li>';
     $('#crs-now').innerHTML = COURSES.now.map(li).join('');
     $('#crs-done').innerHTML = COURSES.done.map(li).join('');
-    $('#crs-learned').innerHTML = COURSES.learned.map(x => '<span class="lchip">' + esc(typeof x === 'string' ? x : pick(x)) + '</span>').join('');
+    $('#crs-learned').innerHTML = COURSES.learned.map(x => '<span class="lchip">' + esc(typeof x === 'string' ? x : tabletPick(x)) + '</span>').join('');
   }
 
   /* ---------- galeri ---------- */
@@ -1005,7 +1021,7 @@
   function placeTimeline() {
     const s = Date.parse('2025-09-15'), e = Date.parse('2027-06-15'), now = Date.now();
     const pct = d => Math.max(0, Math.min(100, (d - s) / (e - s) * 100));
-    const md = d => { try { return new Intl.DateTimeFormat(loc(), { month: 'long', year: 'numeric' }).format(d); } catch (x) { return ''; } };
+    const md = d => { try { return new Intl.DateTimeFormat(tabletLoc(), { month: 'long', year: 'numeric' }).format(d); } catch (x) { return ''; } };
     $$('#tl [data-when]').forEach(m => {
       const w = m.getAttribute('data-when') === 'today' ? now : Date.parse(m.getAttribute('data-when'));
       m.style.left = pct(w) + '%';

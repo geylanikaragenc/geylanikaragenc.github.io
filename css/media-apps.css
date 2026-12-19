@@ -52,11 +52,11 @@
 #iletisim .cp-media .media-cards {grid-template-columns:minmax(0,1fr);gap:8px}
 #iletisim .cp-media .media-frame {height:200px}
 #iletisim .cp-media .media-pane.media-spotify .media-frame {height:352px}
-.light .media-tablet .media-pane,#iletisim .cphone[data-theme="light"] .media-pane {
+#tablet-dev[data-tab-theme="light"] .media-tablet .media-pane,#iletisim .cphone[data-theme="light"] .media-pane {
   --media-ink:#172c40;--media-muted:#38536b;--media-surface:#f7fbff;--media-border:#8ba7bd;--media-accent:#c9def7;
 }
-.light .media-tablet .media-pane.media-youtube,#iletisim .cphone[data-theme="light"] .media-pane.media-youtube {--media-accent:#f6c7ca}
-.light .media-tablet .media-pane.media-spotify,#iletisim .cphone[data-theme="light"] .media-pane.media-spotify {--media-accent:#b9e7cc}
+#tablet-dev[data-tab-theme="light"] .media-tablet .media-pane.media-youtube,#iletisim .cphone[data-theme="light"] .media-pane.media-youtube {--media-accent:#f6c7ca}
+#tablet-dev[data-tab-theme="light"] .media-tablet .media-pane.media-spotify,#iletisim .cphone[data-theme="light"] .media-pane.media-spotify {--media-accent:#b9e7cc}
 #iletisim .cphone[data-theme="light"] .cp-media-key.media-google svg {color:#245897}
 #iletisim .cphone[data-theme="light"] .cp-media-key.media-youtube svg {color:#a51e3a}
 #iletisim .cphone[data-theme="light"] .cp-media-key.media-spotify svg {color:#146343}
@@ -75,3 +75,6 @@
 .media-card.media-account{justify-items:stretch}
 .media-account-links{align-items:center}
 #iletisim .cp-media .media-hero{padding:12px}
+
+.media-resume-help{padding-top:7px;border-top:1px solid var(--media-border)}
+.media-resume-status:empty,.media-resume-start:empty{display:none}

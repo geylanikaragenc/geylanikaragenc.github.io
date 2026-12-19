@@ -66,3 +66,113 @@
   box-shadow:0 6px 24px #0006;overflow-wrap:anywhere;
 }
 .gkt-notice p {margin:0}
+
+/* Time tools: instrument faces and agenda surfaces, not a spreadsheet. */
+.gkt {container-type:inline-size;--gkt-dial-base:#25211e;--gkt-dial-lit:#413128;--gkt-dial-mark:#d6b8a3}
+#tablet-dev .gkt,#iletisim .cphone .gkt {
+  --gkt-ink:var(--atelier-ink,#f7e9db);--gkt-muted:var(--atelier-muted,#d1b8a8);
+  --gkt-card:var(--atelier-surface,#30251f);--gkt-border:var(--atelier-edge,#8f6f58);
+  --gkt-accent:var(--atelier-accent,#ffa16d);
+}
+html.light #tablet-dev .gkt,#iletisim .cphone[data-theme=light] .gkt {
+  --gkt-dial-base:#efe3d4;--gkt-dial-lit:#faefe4;--gkt-dial-mark:#76513d;
+}
+.gkt-title {font-size:clamp(25px,6cqw,43px);letter-spacing:-.045em}
+.gkt-tabs {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;
+  border:1px solid var(--gkt-border);border-radius:12px;background:var(--gkt-card);
+}
+.gkt-tabs .gkt-btn {border:0;background:transparent;padding:3px;overflow-wrap:anywhere;font-size:clamp(10px,3.3cqw,14px)}
+.gkt-tabs .gkt-btn[aria-pressed=true],.gkt-primary {
+  background:var(--gkt-accent);color:#21160f;border-color:var(--gkt-accent);
+}
+html.light #tablet-dev .gkt :is(.gkt-primary,.gkt-tabs .gkt-btn[aria-pressed=true]),
+#iletisim .cphone[data-theme=light] .gkt :is(.gkt-primary,.gkt-tabs .gkt-btn[aria-pressed=true]) {color:#fff8ed}
+.gkt .gkt-panel {gap:12px}
+.gkt-feature {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,35%);gap:10px;
+  align-items:center;padding:clamp(10px,4.1cqw,23px);
+  border:1px solid var(--gkt-border);border-radius:18px;
+  background:linear-gradient(125deg,var(--gkt-dial-lit),var(--gkt-card));box-shadow:inset 0 1px 0 #ffbc842c;
+}
+.gkt-feature-copy {display:grid;gap:2px;min-width:0}
+.gkt-feature-tag {font-size:11px;font-weight:750;line-height:1.25;letter-spacing:.075em;text-transform:uppercase;color:var(--gkt-muted)}
+.gkt-feature .gkt-counter {font-size:clamp(18px,7cqw,42px);letter-spacing:-.08em}
+.gkt-feature .gkt-note {font-size:clamp(10px,3.5cqw,14px)}
+.gkt-dial {
+  position:relative;aspect-ratio:1;width:100%;max-width:144px;justify-self:end;
+  border-radius:50%;border:1px solid var(--gkt-border);
+  background:radial-gradient(circle at 38% 32%,var(--gkt-dial-lit),var(--gkt-dial-base) 72%);
+  box-shadow:0 8px 23px -13px #180e08,inset 0 0 0 4px #af78532b;
+}
+.gkt-dial-tick {position:absolute;top:8%;left:50%;height:5%;width:1px;background:var(--gkt-dial-mark);opacity:.59;transform-origin:50% 840%;transform:rotate(var(--tick))}
+.gkt-dial-major {width:2px;opacity:1}
+.gkt-dial-number {position:absolute;color:var(--gkt-ink);font:750 10px/1 var(--mono,monospace);transform:translate(-50%,-50%)}
+.gkt-dial-number[data-quarter="0"] {top:22%;left:50%}
+.gkt-dial-number[data-quarter="1"] {top:50%;left:78%}
+.gkt-dial-number[data-quarter="2"] {top:78%;left:50%}
+.gkt-dial-number[data-quarter="3"] {top:50%;left:22%}
+.gkt-hand {
+  position:absolute;left:calc(50% - 1.5px);bottom:50%;height:30%;width:3px;
+  transform-origin:50% 100%;transform:rotate(var(--hand,0deg));border-radius:4px;background:var(--gkt-ink);
+}
+.gkt-hand-hour {height:23%;width:4px;left:calc(50% - 2px)}
+.gkt-hand-second {height:37%;width:2px;left:calc(50% - 1px);background:var(--gkt-accent)}
+.gkt-dial-pivot {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:var(--gkt-accent)}
+.gkt-panel-head {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.gkt-create,.gkt-new-event,.gkt-new-zone {justify-self:start}
+.gkt-sheet {
+  min-width:0;padding:12px;border:1px solid var(--gkt-border);border-radius:14px;
+  background:var(--gkt-card);box-shadow:inset 0 2px 0 var(--gkt-accent);
+}
+.gkt-item.gkt-alarm-row {padding:9px;border-radius:13px;border-inline-start:4px solid var(--gkt-accent)}
+.gkt-alarm-row b {font:700 22px/1.1 var(--mono,monospace);letter-spacing:-.07em}
+.gkt-ring {
+  justify-self:center;display:grid;place-items:center;width:min(72%,205px);aspect-ratio:1;border-radius:50%;
+  padding:5px;background:conic-gradient(var(--gkt-accent) var(--gkt-fill,0%),var(--gkt-border) 0);
+  box-shadow:0 17px 42px -22px #180e08a0;
+}
+.gkt-ring-face {
+  display:grid;place-items:center;width:100%;height:100%;border-radius:50%;padding:4px;
+  background:radial-gradient(ellipse at 42% 32%,var(--gkt-dial-lit),var(--gkt-dial-base) 75%);
+}
+.gkt-ring .gkt-counter {font-size:clamp(19px,7.2cqw,35px);letter-spacing:-.07em}
+.gkt-panel>.gkt-actions,.gkt-presets {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.gkt-laps .gkt-item {border-radius:13px;border-inline-start:4px solid var(--gkt-border);font-variant-numeric:tabular-nums}
+.gkt-world-deck {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gkt-world-card {
+  min-width:0;min-height:105px;display:grid;align-content:space-between;justify-items:start;gap:7px;
+  padding:9px;border:1px solid var(--gkt-border);border-radius:15px;
+  background:linear-gradient(145deg,var(--gkt-dial-lit),var(--gkt-card));
+}
+.gkt-world-card .gkt-world-time {font-size:clamp(17px,5.8cqw,27px);letter-spacing:-.065em}
+.gkt-world-card small {font-size:11px}
+.gkt-world-card:first-child {grid-column:1/-1}
+.gkt-calendar-layout {display:grid;gap:10px;align-items:start}
+.gkt-month-pane,.gkt-agenda {
+  display:grid;gap:9px;min-width:0;padding:9px;border:1px solid var(--gkt-border);border-radius:17px;background:var(--gkt-card);
+}
+.gkt-month b {font-size:clamp(14px,4.2cqw,19px);letter-spacing:-.03em}
+.gkt-month .gkt-btn,.gkt-calendar-tools .gkt-btn {border-color:transparent}
+.gkt-calendar-tools {justify-content:space-between}
+.gkt-calendar-picker[open] {flex:1 1 auto;min-width:0}
+.gkt-calendar-picker summary {list-style:none}
+.gkt-calendar-picker summary::-webkit-details-marker {display:none}
+.gkt-calendar-picker[open]>.gkt-field {margin-top:5px}
+.gkt-days {gap:3px}
+.gkt-day {
+  min-height:32px;aspect-ratio:1.08;align-self:start;border-color:transparent;
+  border-radius:8px;background:var(--gkt-dial-base);font-size:clamp(11px,3.5cqw,17px);
+}
+.gkt-day[aria-pressed=true] {background:var(--gkt-accent);color:#20150e}
+html.light #tablet-dev .gkt .gkt-day[aria-pressed=true],#iletisim .cphone[data-theme=light] .gkt .gkt-day[aria-pressed=true] {color:#fff8ed}
+.gkt-day[aria-current=date]:not([aria-pressed=true]) {border-color:var(--gkt-accent);text-decoration:none}
+.gkt-agenda .gkt-item {background:var(--gkt-dial-base);border-inline-start:4px solid var(--gkt-accent)}
+.gkt-agenda .gkt-sub {overflow-wrap:anywhere;font-size:clamp(15px,4.2cqw,21px)}
+@container(min-width:500px) {
+  .gkt-calendar-layout {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .gkt-world-deck {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gkt-world-card:first-child {grid-column:auto}
+}
+/* The contact phone already supplies the app title in its own chrome. */
+#iletisim #cp-utility .gkt-title {display:none}

@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const dict = {
-    tr:{notes:'Notlar',todo:'Yapılacaklar',local:'Yalnızca bu tarayıcıda saklanır',newNote:'Yeni not',search:'Notlarda ara',notesEmpty:'Henüz not yok.',searchEmpty:'Eşleşen not yok.',choose:'Bir not seç veya yeni bir not oluştur.',untitled:'Başlıksız not',title:'Başlık',body:'Not',noteHint:'Aklından geçenleri yaz…',save:'Kaydet',cancel:'Vazgeç',edit:'Düzenle',remove:'Sil',confirm:'Silmek istediğine emin misin?',yes:'Evet, sil',attach:'Fotoğraf ekle',attachments:'Ekli fotoğraflar',attachment:'Not fotoğrafı',detach:'Fotoğrafı kaldır',fileError:'En çok 4 JPEG, PNG, WebP, GIF veya AVIF ekleyebilirsin. Her biri en çok 6 MB olmalı.',badImage:'Bu dosya bir fotoğraf olarak açılamadı.',required:'Başlık, not veya fotoğraf ekle.',storageError:'Tarayıcı depolamasına erişilemedi veya yer kalmadı. Değişiklik kaydedilmedi.',loading:'Yükleniyor…',busy:'Kaydediliyor…',success:'Kaydedildi.',deleted:'Silindi.',taskLabel:'Yeni görev',taskPlace:'Yapılacak bir şey yaz…',add:'Görev ekle',all:'Tümü',active:'Açık',done:'Tamamlanan',filters:'Görev filtresi',tasksEmpty:'Bu listede görev yok.',count:'tamamlandı'},
-    en:{notes:'Notes',todo:'To-Do',local:'Stored only in this browser',newNote:'New note',search:'Search notes',notesEmpty:'No notes yet.',searchEmpty:'No matching notes.',choose:'Choose a note or start a new one.',untitled:'Untitled note',title:'Title',body:'Note',noteHint:'Write what is on your mind…',save:'Save',cancel:'Cancel',edit:'Edit',remove:'Delete',confirm:'Are you sure you want to delete it?',yes:'Yes, delete',attach:'Add photo',attachments:'Attached photos',attachment:'Note photo',detach:'Remove photo',fileError:'Add up to 4 JPEG, PNG, WebP, GIF or AVIF photos, up to 6 MB each.',badImage:'This file could not be opened as an image.',required:'Add a title, note, or photo.',storageError:'Browser storage is unavailable or full. Your change was not saved.',loading:'Loading…',busy:'Saving…',success:'Saved.',deleted:'Deleted.',taskLabel:'New task',taskPlace:'Write something to do…',add:'Add task',all:'All',active:'Active',done:'Completed',filters:'Task filter',tasksEmpty:'There are no tasks in this list.',count:'completed'}
+    tr:{notes:'Notlar',todo:'Yapılacaklar',local:'Yalnızca bu tarayıcıda saklanır',newNote:'Yeni not',search:'Notlarda ara',notesEmpty:'Henüz not yok.',searchEmpty:'Eşleşen not yok.',choose:'Bir not seç veya yeni bir not oluştur.',untitled:'Başlıksız not',title:'Başlık',body:'Not',noteHint:'Aklından geçenleri yaz…',save:'Kaydet',cancel:'Vazgeç',edit:'Düzenle',remove:'Sil',confirm:'Silmek istediğine emin misin?',yes:'Evet, sil',attach:'Fotoğraf ekle',attachments:'Ekli fotoğraflar',attachment:'Not fotoğrafı',detach:'Fotoğrafı kaldır',fileError:'En çok 4 JPEG, PNG, WebP, GIF veya AVIF ekleyebilirsin. Her biri en çok 6 MB olmalı.',badImage:'Bu dosya bir fotoğraf olarak açılamadı.',required:'Başlık, not veya fotoğraf ekle.',storageError:'Tarayıcı depolamasına erişilemedi veya yer kalmadı. Değişiklik kaydedilmedi.',loading:'Yükleniyor…',busy:'Kaydediliyor…',success:'Kaydedildi.',deleted:'Silindi.',taskLabel:'Yeni görev',taskPlace:'Yapılacak bir şey yaz…',add:'Görev ekle',all:'Tümü',active:'Açık',done:'Tamamlanan',filters:'Görev filtresi',tasksEmpty:'Bu listede görev yok.',count:'tamamlandı',desk:'Kişisel not defteri',taskDesk:'Günlük plan',backNotes:'Notlara dön',newNoteHint:'Bir fikir, bir hatırlatma ya da bir fotoğrafla başla.',emptyTasksHint:'Küçük bir adımla başla.',searchClose:'Aramayı kapat',notebook:'Not defteri',progress:'Tamamlanma durumu',previewEmpty:'',today:'Bugün'},
+    en:{notes:'Notes',todo:'To-Do',local:'Stored only in this browser',newNote:'New note',search:'Search notes',notesEmpty:'No notes yet.',searchEmpty:'No matching notes.',choose:'Choose a note or start a new one.',untitled:'Untitled note',title:'Title',body:'Note',noteHint:'Write what is on your mind…',save:'Save',cancel:'Cancel',edit:'Edit',remove:'Delete',confirm:'Are you sure you want to delete it?',yes:'Yes, delete',attach:'Add photo',attachments:'Attached photos',attachment:'Note photo',detach:'Remove photo',fileError:'Add up to 4 JPEG, PNG, WebP, GIF or AVIF photos, up to 6 MB each.',badImage:'This file could not be opened as an image.',required:'Add a title, note, or photo.',storageError:'Browser storage is unavailable or full. Your change was not saved.',loading:'Loading…',busy:'Saving…',success:'Saved.',deleted:'Deleted.',taskLabel:'New task',taskPlace:'Write something to do…',add:'Add task',all:'All',active:'Active',done:'Completed',filters:'Task filter',tasksEmpty:'There are no tasks in this list.',count:'completed',desk:'Personal notebook',taskDesk:'Daily plan',backNotes:'Back to notes',newNoteHint:'Start with an idea, a reminder or a photo.',emptyTasksHint:'Start with one small step.',searchClose:'Close search',notebook:'Notebook',progress:'Completion progress',previewEmpty:'',today:'Today'}
   };
   const renders = new WeakMap();
   let dbPromise;
@@ -72,9 +72,9 @@
     const notice=el('div',{class:'gkp-status',role:'status','aria-live':'polite'});
     const panel=el('div',{class:'gkp-pane'});
     const shell=el('section',{class:'gkp-app gkp-'+id,'aria-label':L[id],lang:locale==='en'?'en':'tr'},
-      el('header',{class:'gkp-head'},el('div',{},el('h2',{},L[id]),prompt(L.local))),notice,panel);
+      el('header',{class:'gkp-head'},el('div',{},el('p',{class:'gkp-eyebrow'},id==='notes'?L.desk:L.taskDesk),el('h2',{},L[id])),el('small',{class:'gkp-local'},L.local)),notice,panel);
     root.replaceChildren(shell);
-    let data=[], version=0, chosen=null, edit=null, query='', filter='all', taskEdit=null, confirmTarget=null;
+    let data=[], version=0, chosen=null, edit=null, query='', filter='all', taskEdit=null, confirmTarget=null, showSearch=false, addingTask=false;
     let memoUrls=[];
     function freePictures() { memoUrls.forEach(URL.revokeObjectURL);memoUrls=[]; }
     const state={dispose(){version++;freePictures();unobserve.disconnect();}};
@@ -91,7 +91,7 @@
         if(live() && now===version){data=result;draw();}
       } catch { if(live() && now===version){panel.replaceChildren(prompt(L.storageError),button(L[id],refresh));setNotice('');} }
     }
-    async function change(b, op, after, message=L.success) {
+    async function change(b, op, after, message=L.success, target) {
       if (b.disabled)return;
       b.disabled=true;setNotice(L.busy);
       try {
@@ -100,36 +100,57 @@
         after(result);
         await refresh();
         setNotice(message);
+        if(target)panel.querySelector(target)?.focus({preventScroll:true});
       } catch {setNotice(L.storageError);}
       finally {if(b.isConnected)b.disabled=false;}
     }
-    function aside() {
-      const search=el('input',{type:'search',class:'gkp-search','aria-label':L.search,maxlength:120,placeholder:L.search});
-      search.value=query;
-      const entries=el('div',{class:'gkp-note-list'});
-      const populate=()=>{
+    function emptyScene(icon, title, description, action) {
+      return el('div',{class:'gkp-empty'},el('span',{class:'gkp-empty-art','aria-hidden':'true'},icon),
+        el('h3',{},title),description?prompt(description):null,action);
+    }
+    function newNote() {
+      return button('+ '+L.newNote,()=>{
+        edit={base:null,title:'',body:'',images:[]};confirmTarget=null;draw();
+        panel.querySelector('.gkp-input-title')?.focus();
+      },'gkp-major gkp-new-note');
+    }
+    function gallery() {
+      const entries=el('div',{class:'gkp-note-list','aria-label':L.notebook});
+      function populate(){
         const needle=query.trim().toLocaleLowerCase(locale==='en'?'en':'tr');
-        const matches=sorted().filter(note=>!needle || (note.title+'\n'+note.body).toLocaleLowerCase(locale==='en'?'en':'tr').includes(needle));
-        entries.replaceChildren(...(matches.length?matches.map(note=>{
-          const title=note.title||L.untitled;
-          const item=button(el('span',{},el('strong',{},title),el('small',{},new Date(note.updated).toLocaleDateString(locale==='en'?'en':'tr'))),()=>{
-            if(edit)return;
-            chosen=note.id;confirmTarget=null;draw();
-            panel.querySelector('.gkp-note-title')?.focus();
-          },'gkp-note-choice');
-          item.setAttribute('aria-pressed',String(chosen===note.id));
-          item.disabled=!!edit;
-          return item;
-        }):[prompt(query?L.searchEmpty:L.notesEmpty)]));
-      };
-      search.disabled=!!edit;
-      search.addEventListener('input',()=>{query=search.value;populate();});
+        const notes=sorted().filter(note=>!needle||(note.title+'\n'+note.body).toLocaleLowerCase(locale==='en'?'en':'tr').includes(needle));
+        entries.replaceChildren(...(notes.length?notes.map(note=>{
+          const picture=note.images?.[0];
+          let thumb=null;
+          if(picture instanceof Blob&&photoFormat(picture)){
+            const uri=URL.createObjectURL(picture);memoUrls.push(uri);
+            thumb=el('img',{src:uri,alt:'',loading:'lazy',decoding:'async',class:'gkp-note-thumb'});
+          }
+          const day=new Date(note.updated).toLocaleDateString(locale==='en'?'en':'tr',{day:'numeric',month:'short'});
+          return button([thumb,el('span',{class:'gkp-note-tease'},
+            el('small',{},day),el('strong',{},note.title||L.untitled),
+            note.body?el('span',{class:'gkp-excerpt'},note.body):null)],
+          ()=>{chosen=note.id;confirmTarget=null;draw();panel.querySelector('.gkp-note-title')?.focus();},
+          'gkp-note-choice'+(thumb?' gkp-note-pictured':''));
+        }):[emptyScene('▤',query?L.searchEmpty:L.notesEmpty,query?null:L.newNoteHint,null)]));
+      }
+      const search=el('input',{type:'search','aria-label':L.search,maxlength:120,placeholder:L.search});
+      search.value=query;
+      search.addEventListener('input',()=>{query=search.value;freePictures();populate();});
+      const toggle=button(showSearch?L.searchClose:'⌕ '+L.search,()=>{
+        showSearch=!showSearch;
+        if(!showSearch)query='';
+        draw();panel.querySelector(showSearch?'.gkp-search-rail input':'.gkp-search-toggle')?.focus();
+      },'gkp-search-toggle');
+      toggle.setAttribute('aria-expanded',String(showSearch));
       populate();
-      const add=button('+ '+L.newNote,()=>{
-        edit={base:null,title:'',body:'',images:[]}; confirmTarget=null; draw(); panel.querySelector('.gkp-input-title')?.focus();
-      },'gkp-major');
-      add.disabled=!!edit;
-      return el('aside',{class:'gkp-note-side'},add,search,entries);
+      return el('div',{class:'gkp-gallery'},
+        el('div',{class:'gkp-gallery-top'},toggle,newNote()),
+        showSearch?el('div',{class:'gkp-search-rail'},search):null,entries);
+    }
+    function goNotes(){
+      chosen=null;edit=null;confirmTarget=null;setNotice('');draw();
+      panel.querySelector('.gkp-new-note')?.focus();
     }
     function photos(files, editable) {
       if(!files.length)return null;
@@ -179,60 +200,70 @@
         const fields={title:title.value.trim(),body:body.value.trim(),images:draft.images.slice(),updated:Date.now()};
         if(!fields.title&&!fields.body&&!fields.images.length)return setNotice(L.required);
         if(draft.base!==null)fields.id=draft.base;
-        change(submit,()=>save(id,fields),key=>{chosen=key;edit=null;});
+        change(submit,()=>save(id,fields),key=>{chosen=key;edit=null;},L.success,'.gkp-note-title');
       });
-      form.append(el('label',{},L.title,title),el('label',{},L.body,body),file);
+      form.append(el('label',{class:'gkp-paper-title'},el('span',{class:'gkp-visually-hidden'},L.title),title),
+        el('label',{class:'gkp-paper-body'},el('span',{class:'gkp-visually-hidden'},L.body),body),file);
       const gallery=photos(draft.images,true);if(gallery)form.append(gallery);
-      form.append(row(lookup,submit,button(L.cancel,()=>{edit=null;setNotice('');draw();})));
+      form.append(el('div',{class:'gkp-paper-tools'},row(lookup,button(L.cancel,()=>{edit=null;setNotice('');draw();panel.querySelector(chosen?'.gkp-note-title':'.gkp-new-note')?.focus();})),submit));
       return form;
     }
-    function noteMain() {
-      if(edit)return noteEditor();
-      const note=data.find(n=>n.id===chosen);
-      if(!note)return el('div',{class:'gkp-empty'},el('span',{'aria-hidden':'true'},'▤'),prompt(L.choose));
-      return el('article',{class:'gkp-note-body'},el('h3',{tabindex:'-1',class:'gkp-note-title'},note.title||L.untitled),
-        note.body?el('p',{class:'gkp-note-text'},note.body):null,
-        photos(note.images||[],false),
+    function readNote(note){
+      return el('article',{class:'gkp-note-body'},
+        el('div',{class:'gkp-page-meta'},el('small',{},new Date(note.updated).toLocaleDateString(locale==='en'?'en':'tr',{dateStyle:'medium'}))),
+        el('h3',{tabindex:'-1',class:'gkp-note-title'},note.title||L.untitled),
+        note.body?el('p',{class:'gkp-note-text'},note.body):null,photos(note.images||[],false),
         confirmTarget===note.id?confirmRow(note.title||L.untitled,()=>del(id,note.id)):
-          row(button(L.edit,()=>{edit={base:note.id,title:note.title,body:note.body,images:[...(note.images||[])]};draw();panel.querySelector('.gkp-input-title')?.focus();}),button(L.remove,()=>{confirmTarget=note.id;draw();},'gkp-danger')));
+          el('div',{class:'gkp-paper-tools'},row(button('← '+L.backNotes,goNotes,'gkp-back'),button(L.remove,()=>{confirmTarget=note.id;draw();panel.querySelector('.gkp-confirm button')?.focus();},'gkp-danger')),
+          button(L.edit,()=>{edit={base:note.id,title:note.title,body:note.body,images:[...(note.images||[])]};draw();panel.querySelector('.gkp-input-title')?.focus();},'gkp-major')));
     }
-    function drawNotes() {
-      panel.replaceChildren(el('div',{class:'gkp-split'},aside(),el('div',{class:'gkp-note-main'},noteMain())));
+    function drawNotes(){
+      const note=data.find(n=>n.id===chosen);
+      panel.replaceChildren(edit?el('div',{class:'gkp-paper-outer'},noteEditor()):note?el('div',{class:'gkp-paper-outer'},readNote(note)):gallery());
     }
     function taskForm(task) {
       const editing=!!task;
       const input=el('input',{type:'text',placeholder:L.taskPlace,maxlength:220,required:true,'aria-label':editing?L.edit:L.taskLabel});
       if(editing)input.value=task.text;
       const submit=el('button',{type:'submit',class:'gkp-major'},editing?L.save:'+ '+L.add);
-      const form=el('form',{class:'gkp-task-form'},input,submit,editing?button(L.cancel,()=>{taskEdit=null;draw();}):null);
+      const close=button(L.cancel,()=>{taskEdit=null;addingTask=false;draw();panel.querySelector('.gkp-add-task')?.focus();});
+      const form=el('form',{class:'gkp-task-form'},el('label',{class:'gkp-task-write'},el('span',{class:'gkp-visually-hidden'},editing?L.edit:L.taskLabel),input),row(close,submit));
       form.addEventListener('submit',event=>{
         event.preventDefault();
         const text=input.value.trim();
         if(!text){input.focus();return;}
         const fields=editing?{...task,text,updated:Date.now()}:{text,done:false,updated:Date.now()};
-        change(submit,()=>save(id,fields),()=>{taskEdit=null;});
+        change(submit,()=>save(id,fields),()=>{taskEdit=null;addingTask=false;},L.success,'.gkp-add-task');
       });
       return form;
     }
     function taskItem(task) {
-      const item=el('li',{class:'gkp-task-item'+(task.done?' gkp-done':'')});
+      const item=el('li',{class:'gkp-task-item'+(task.done?' gkp-done':''),'data-task-id':task.id});
       if(task.id===taskEdit){item.append(taskForm(task));return item;}
       const check=el('input',{type:'checkbox',checked:task.done});
-      check.addEventListener('change',()=>{const done=check.checked;check.checked=task.done;change(check,()=>save(id,{...task,done,updated:Date.now()}),()=>{});});
+      check.addEventListener('change',()=>{const done=check.checked;check.checked=task.done;change(check,()=>save(id,{...task,done,updated:Date.now()}),()=>{},L.success,'[data-task-id="'+task.id+'"] input');});
       item.append(el('label',{class:'gkp-task-check'},check,el('span',{},task.text)));
       if(confirmTarget===task.id){item.append(confirmRow(task.text,()=>del(id,task.id)));return item;}
       item.append(row(button(L.edit,()=>{taskEdit=task.id;confirmTarget=null;draw();panel.querySelector('li .gkp-task-form input')?.focus();}),button(L.remove,()=>{confirmTarget=task.id;draw();},'gkp-danger')));
       return item;
     }
-    function drawTodo() {
-      const done=data.filter(task=>task.done).length;
+    function drawTodo(){
+      const done=data.filter(task=>task.done).length,total=data.length, fraction=total?done/total:0;
+      const ring=el('span',{class:'gkp-ring','aria-hidden':'true'},el('span',{},String(done)));
+      ring.style.setProperty('--gkp-total',Math.round(fraction*100)+'%');
+      const progress=el('div',{class:'gkp-task-progress'},ring,
+        el('div',{},el('p',{class:'gkp-eyebrow'},L.progress),
+          el('p',{class:'gkp-progress-text'},done+' / '+total+' '+L.count)));
+      const open=button('+ '+L.taskLabel,()=>{addingTask=true;taskEdit=null;confirmTarget=null;draw();panel.querySelector('.gkp-task-tray input')?.focus();},'gkp-major gkp-add-task');
       const pills=el('div',{class:'gkp-actions gkp-filters',role:'group','aria-label':L.filters});
       for(const key of ['all','active','done']){
         const pill=button(L[key],()=>{filter=key;taskEdit=null;confirmTarget=null;draw();panel.querySelector('[data-gkp-selected=true]')?.focus();});
         pill.setAttribute('aria-pressed',String(key===filter));pill.dataset.gkpSelected=String(key===filter);pills.append(pill);
       }
       const visible=sorted().filter(task=>filter==='all'||(filter==='done'?task.done:!task.done));
-      panel.replaceChildren(taskForm(null),el('div',{class:'gkp-task-top'},pills,prompt(done+'/'+data.length+' '+L.count)),visible.length?el('ul',{class:'gkp-task-list'},visible.map(taskItem)):prompt(L.tasksEmpty));
+      const tray=addingTask?el('div',{class:'gkp-task-tray'},el('h3',{},L.taskLabel),taskForm(null)):open;
+      const checklist=visible.length?el('ul',{class:'gkp-task-list'},visible.map(taskItem)):emptyScene('✓',L.tasksEmpty,total?null:L.emptyTasksHint,null);
+      panel.replaceChildren(el('div',{},el('div',{class:'gkp-task-summary'},progress,addingTask?null:open),addingTask?tray:null,pills,checklist));
     }
     function draw() {if(!live())return;freePictures();id==='notes'?drawNotes():drawTodo();}
     panel.append(prompt(L.loading));refresh();return true;

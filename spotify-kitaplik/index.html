@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://accounts.spotify.com https://api.spotify.com; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Spotify kitaplığı · Geylani Karagenç</title>
+<link rel="stylesheet" href="./library.css?v=1">
+</head>
+<body>
+<main>
+<a class="back" href="/#tablet">Tablete dön</a>
+<p class="label">Spotify Web API</p>
+<h1>Spotify kitaplığım</h1>
+<p>Spotify'a yalnızca okuma izni verirsen kayıtlı parçaların, albümlerin ve çalma listelerin bu sayfada gösterilir. Portföy hesap bilgilerini, Spotify şifreni veya kitaplığını kaydetmez. Gitmek istediğin öğeyi Spotify'da açabilirsin.</p>
+<div class="actions">
+<button type="button" id="connect" hidden>Spotify hesabını bağla</button>
+<button type="button" id="disconnect" hidden>Bu bağlantıyı kapat</button>
+</div>
+<p id="notice" role="status" aria-live="polite">Spotify kitaplık bağlantısı bu önizlemede etkin değil.</p>
+<section id="shelves" aria-label="Spotify kitaplığım" hidden></section>
+</main>
+<script type="module" src="./library.js?v=1"></script>
+</body>
+</html>

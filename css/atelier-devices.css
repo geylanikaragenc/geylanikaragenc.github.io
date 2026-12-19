@@ -15,7 +15,7 @@
   --atelier-frame-edge:#94745f;
   --atelier-deep:#100c0bd9;
 }
-html.light #tablet-dev,
+#tablet-dev[data-tab-theme="light"],
 #iletisim .cphone[data-theme="light"] {
   --atelier-screen:#f6f1e7;
   --atelier-surface:#f9f2e8;
@@ -43,7 +43,7 @@ html.light #tablet-dev,
   box-shadow:inset 0 1px 0 #ffe6cf66;
 }
 #tablet-dev .tb-key:hover {background:linear-gradient(#aa8670,#4d372c 68%)}
-html:not([data-wall]) #tablet-dev .tb-screen {
+#tablet-dev:not([data-wall]) .tb-screen {
   background:
     radial-gradient(ellipse 70% 62% at 3% 4%,var(--atelier-wash),transparent 75%),
     radial-gradient(ellipse 46% 54% at 104% 100%,var(--atelier-wash),transparent 86%),
@@ -80,7 +80,7 @@ html:not([data-wall]) #tablet-dev .tb-screen {
 #iletisim .cphone .cp-name-actions .cp-name-next {
   color:#29160d;background:#ffad79;border-color:#ffad79;
 }
-html.light #tablet-dev .tb-name-actions .pri,
+#tablet-dev[data-tab-theme="light"] .tb-name-actions .pri,
 #iletisim .cphone[data-theme="light"] .cp-name-actions .cp-name-next {
   color:#fff8ee;background:#9c3d27;border-color:#9c3d27;
 }

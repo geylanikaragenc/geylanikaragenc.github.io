@@ -1,7 +1,7 @@
 (() => {
   const surfaces = [...document.querySelectorAll('[data-device-status]')].map(el => ({
     el,
-    language: el.closest('.cphone') || document.documentElement,
+    language: el.closest('.cphone,#tablet-dev') || document.documentElement,
     network: el.querySelector('[data-device-net]'),
     charge: el.querySelector('.device-charge'),
     battery: el.querySelector('[data-device-battery]'),

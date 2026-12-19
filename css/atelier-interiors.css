@@ -1,0 +1,52 @@
+/* Application surfaces take their colour and contrast from their own simulated device. */
+#tablet-dev {
+  --bg:var(--atelier-screen);--bg2:var(--atelier-surface);--bg3:var(--atelier-raised);
+  --ink:var(--atelier-ink);--mut:var(--atelier-muted);--line:var(--atelier-edge);
+  --aqua:var(--atelier-accent);--aqua2:color-mix(in srgb,var(--atelier-accent) 76%,var(--atelier-ink));
+  --coral:#f39c86; color-scheme:dark;
+}
+#tablet-dev[data-tab-theme="light"] {color-scheme:light;--coral:#af4a32}
+#tablet-dev .lock{color-scheme:dark}
+#tablet-dev[data-tab-theme="dark"] .tb-view .btn {background:var(--atelier-surface);color:var(--atelier-ink);border-color:var(--atelier-edge)}
+#tablet-dev[data-tab-theme="light"] .tb-view .btn {background:var(--atelier-surface);color:var(--atelier-ink);border-color:var(--atelier-edge)}
+#tablet-dev .tb-view .btn.pri{background:var(--atelier-accent);color:var(--atelier-screen);border-color:var(--atelier-accent)}
+#tablet-dev .tb-view .sh>span:not(.path){background:none;color:var(--atelier-ink)}
+#tablet-dev .tb-appbar {background:color-mix(in srgb,var(--atelier-screen) 93%,transparent);border-color:var(--atelier-edge)}
+#tablet-dev .tb-back {font-family:var(--sans);border-radius:22px}
+#tablet-dev #tb-app-title {font-family:var(--sans);font-weight:700;letter-spacing:-.02em}
+#tablet-dev .tapp .wrap {min-inline-size:0}
+#tablet-dev .tapp.band:not(#oyunlar) {color:var(--atelier-ink)}
+#tablet-dev .tapp.band:not(#oyunlar) .sub {color:var(--atelier-muted)}
+#tablet-dev .tapp .crs,
+#tablet-dev .tapp .edu-card,
+#tablet-dev .tapp .ska-it,
+#tablet-dev .tapp .ac-item {border:1px solid var(--atelier-edge);background:color-mix(in srgb,var(--atelier-raised) 70%,var(--atelier-screen))}
+#tablet-dev .tapp .ska-it,
+#tablet-dev .tapp .crs,
+#tablet-dev .tapp .ac-item {border-radius:12px}
+#tablet-dev #ayarlar .sub {display:none}
+#tablet-dev #st-body {display:grid;gap:14px;max-width:660px;margin:auto}
+#tablet-dev #st-body .st-private-card {padding:clamp(15px,3vw,28px);border:1px solid var(--atelier-edge);border-radius:15px;background:var(--atelier-raised)}
+#tablet-dev #st-body .st-private-kicker {margin:0;color:var(--atelier-accent);font:650 .75rem/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+#tablet-dev #st-body .st-private-card h2 {margin:5px 0;font:750 clamp(1.4rem,4vw,2rem)/1.1 var(--sans);color:var(--atelier-ink)}
+#tablet-dev #st-body .st-private-card p {margin:6px 0 0;color:var(--atelier-muted)}
+#tablet-dev #st-body .st-group {min-inline-size:0;margin:0;border-color:var(--atelier-edge);border-radius:13px;color:var(--atelier-ink)}
+#tablet-dev #st-body .st-opt span {border-radius:9px}
+#tablet-dev #st-body .st-opt input:checked+span {border-color:var(--atelier-accent);background:var(--atelier-raised);color:var(--atelier-ink)}
+#tablet-dev #st-body .st-native-toggle,
+#iletisim .cphone .cp-sound-toggle {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-block-size:44px;padding:7px 10px;border-radius:10px;
+  background:var(--atelier-raised);color:var(--atelier-ink);
+  font:600 .92rem/1.3 var(--sans);
+}
+#tablet-dev #st-body .st-native-toggle + .st-native-toggle {margin-top:7px}
+#tablet-dev #st-body .st-native-toggle input,
+#iletisim .cphone .cp-sound-toggle input {inline-size:19px;block-size:19px;accent-color:var(--atelier-accent)}
+#iletisim .cphone .cp-settings-panel fieldset{border-color:var(--atelier-edge);border-radius:12px}
+#iletisim .cphone .cp-settings-panel legend {color:var(--atelier-muted);font-weight:650}
+#iletisim .cphone .cp-settings-panel .cp-sound-toggle {grid-column:1/-1}
+#site-settings {--ss-line:var(--folio-line);background:var(--folio-bg);color:var(--folio-ink);border-color:var(--folio-line);border-radius:20px}
+#site-settings .ss-group {background:var(--folio-panel);border-radius:13px;border-color:var(--folio-line)}
+#site-settings .ss-group :is(p,label,span,output) {color:var(--folio-muted)}
+#site-settings :is(select,button) {border-color:var(--folio-line);background:var(--folio-raised);color:var(--folio-ink)}

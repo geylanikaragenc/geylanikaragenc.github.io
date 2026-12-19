@@ -7,7 +7,7 @@
     alarms:cleanList('alarms'),events:cleanList('events'),
     stopwatch:{run:Number(stored.stopwatch?.run)||0,total:Number(stored.stopwatch?.total)||0,
       laps:Array.isArray(stored.stopwatch?.laps) ? stored.stopwatch.laps.filter(Number.isFinite).slice(0,50) : []},
-    timer:{end:Number(stored.timer?.end)||0,left:Number(stored.timer?.left)||0,locale:stored.timer?.locale},
+    timer:{end:Number(stored.timer?.end)||0,left:Number(stored.timer?.left)||0,locale:stored.timer?.locale,scope:stored.timer?.scope,span:Number(stored.timer?.span)||0},
     zones:Array.isArray(stored.zones) ? stored.zones.filter(x=>typeof x==='string').slice(0,9) : []
   };
   function save() { try { localStorage.setItem(KEY,JSON.stringify(state)); } catch (_) { /* private mode */ } }
@@ -22,7 +22,7 @@
       cityEmpty:'Henüz şehir eklenmedi.',today:'Bugün',prev:'Önceki ay',next:'Sonraki ay',selectDate:'Tarih seç',
       dayEvents:'Günün etkinlikleri',emptyEvents:'Bu tarihte etkinlik yok.',eventTitle:'Etkinlik adı',eventTime:'Saat',
       addEvent:'Etkinlik ekle',allDay:'Tüm gün',dismiss:'Kapat',limit:'Kayıt sınırına ulaşıldı.',required:'Bu alanı doldur.',
-      sound:'Alarm ve sayaç sesi',calendarNote:'Etkinlikler bu tarayıcıda saklanır. Takvim, harici hesaplara bağlanmaz.'},
+      newAlarm:'Yeni alarm',newEvent:'Yeni etkinlik',addZone:'Yeni şehir',custom:'Süreyi seç',featured:'Yerel zaman',sound:'Alarm ve sayaç sesi',calendarNote:'Etkinlikler bu tarayıcıda saklanır. Takvim, harici hesaplara bağlanmaz.'},
     en:{clock:'Clock',calendar:'Calendar',alarms:'Alarms',stopwatch:'Stopwatch',timer:'Timer',world:'World clock',
       local:'Local time',alarmTime:'Alarm time',alarmName:'Alarm label',optional:'Optional',addAlarm:'Add alarm',
       alarmNote:'Alarms repeat daily in local time. They do not work when the site tab is closed and may be delayed in the background.',
@@ -33,7 +33,7 @@
       cityEmpty:'No cities added yet.',today:'Today',prev:'Previous month',next:'Next month',selectDate:'Select date',
       dayEvents:'Events for this day',emptyEvents:'No events on this date.',eventTitle:'Event title',eventTime:'Time',
       addEvent:'Add event',allDay:'All day',dismiss:'Dismiss',limit:'You’ve reached the record limit.',required:'Fill in this field.',
-      sound:'Alarm and timer sound',calendarNote:'Events stay in this browser. The calendar doesn’t connect to external accounts.'}
+      newAlarm:'New alarm',newEvent:'New event',addZone:'New city',custom:'Choose duration',featured:'Local time',sound:'Alarm and timer sound',calendarNote:'Events stay in this browser. The calendar doesn’t connect to external accounts.'}
   };
   const zones={
     'Europe/Istanbul':['İstanbul','Istanbul'],'Europe/London':['Londra','London'],'Europe/Berlin':['Berlin','Berlin'],
@@ -66,14 +66,14 @@
     return d.getTime();
   }
   let notices;
-  function notify(locale,title,description) {
+  function notify(locale,title,description,scope='tablet') {
     if(!document.body)return;
     if(!notices){notices=node('div','gkt-notices');document.body.append(notices);}
     const card=node('section','gkt-notice'), copy=node('div','gkt-notice-copy');
     copy.setAttribute('role','alert');copy.append(node('b','',title));if(description)copy.append(node('p','',description));
     card.append(copy,btn(tr(locale,'dismiss'),()=>card.remove()));notices.append(card);
     while(notices.children.length>5)notices.firstElementChild.remove();
-    document.dispatchEvent(new CustomEvent('gk:audio-cue',{detail:{id:'notification'}}));
+    document.dispatchEvent(new CustomEvent('gk:audio-cue',{detail:{id:'notification',scope}}));
   }
   const changeSubscribers=new Set();
   function due() {
@@ -82,13 +82,13 @@
       if(!knownTime(a.time)||!a.enabled)continue;
       if(!Number.isFinite(a.next)||a.next<=0){a.next=nextAlarm(a.time,now);changed=true;continue;}
       if(now>=a.next){
-        if(now-a.next<120000)notify(a.locale,tr(a.locale,'alarm'),a.label||a.time);
+        if(now-a.next<120000)notify(a.locale,tr(a.locale,'alarm'),a.label||a.time,a.scope);
         a.next=nextAlarm(a.time,now);changed=true;
       }
     }
     if(state.timer.end && state.timer.end<=now){
-      state.timer.end=state.timer.left=0;timerExpired=changed=true;
-      notify(state.timer.locale,tr(state.timer.locale,'timerDone'));
+      state.timer.end=state.timer.left=state.timer.span=0;timerExpired=changed=true;
+      notify(state.timer.locale,tr(state.timer.locale,'timerDone'),null,state.timer.scope);
     }
     if(changed)save();
     if(timerExpired)for(const update of changeSubscribers)update();
@@ -97,12 +97,32 @@
   setInterval(due,500);
   window.addEventListener('pageshow',due);
 
+  function analog() {
+    const dial=node('div','gkt-dial');dial.setAttribute('aria-hidden','true');
+    for(let i=0;i<60;i++){
+      const tick=node('span','gkt-dial-tick'+(i%5?'':' gkt-dial-major'));
+      tick.style.setProperty('--tick',i*6+'deg');dial.append(tick);
+    }
+    ['12','3','6','9'].forEach((n,i)=>{const label=node('span','gkt-dial-number',n);label.dataset.quarter=i;dial.append(label);});
+    const hands=['hour','minute','second'].map(kind=>node('span','gkt-hand gkt-hand-'+kind));
+    dial.append(...hands,node('span','gkt-dial-pivot'));
+    return {dial, draw(d){const h=d.getHours()%12, m=d.getMinutes(), sec=d.getSeconds();
+      [h*30+m/2,m*6+sec/10,sec*6].forEach((a,i)=>hands[i].style.setProperty('--hand',a+'deg'));}};
+  }
+  function ring(count){
+    const dial=node('div','gkt-ring'), face=node('div','gkt-ring-face');
+    face.append(count);dial.append(face);return dial;
+  }
+  const closeOnEscape=(scope,fn)=>scope.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.stopPropagation();event.preventDefault();fn();}
+  });
   function buildClock(root,locale) {
+    const soundScope=root.closest('.cphone')?'phone':'tablet';
     const t=k=>tr(locale,k), app=node('section','gkt gkt-clock');
     const navigation=node('div','gkt-tabs');
     navigation.setAttribute('role','group');navigation.setAttribute('aria-label',t('clock'));
     const pane=node('div','gkt-panel'), heading=node('h2','gkt-title',t('clock'));
-    let active='alarms', alarmId, updateView=()=>{}, repaint=()=>{};
+    let active='alarms', alarmId, addAlarm=false, customTimer=false, addZone=false, updateView=()=>{}, repaint=()=>{};
     const alert=node('p','gkt-error');alert.setAttribute('aria-live','polite');
     const tabs={};
     function draw(focusTarget) {
@@ -115,31 +135,41 @@
       if(focusTarget)pane.querySelector(focusTarget)?.focus();
     }
     for(const k of ['alarms','stopwatch','timer','world']){
-      tabs[k]=btn(t(k),()=>{active=k;alarmId=null;draw();},'gkt-btn');
+      tabs[k]=btn(t(k),()=>{active=k;alarmId=null;addAlarm=customTimer=addZone=false;draw();},'gkt-btn');
       navigation.append(tabs[k]);
     }
     app.append(heading,navigation,pane,alert);root.replaceChildren(app);
     function drawAlarms() {
       const current=state.alarms.find(a=>a.id===alarmId);
-      const summary=node('div','gkt-card gkt-summary'), clock=node('b','gkt-counter');
-      summary.append(node('span','',t('local')),clock);
-      repaint=()=>{clock.textContent=formatTime(new Date(),locale);};repaint();
-      const form=node('form','gkt-card gkt-form');
+      const summary=node('div','gkt-summary gkt-feature'), clock=node('b','gkt-counter');
+      const copy=node('div','gkt-feature-copy'), date=node('span','gkt-note'), face=analog();
+      copy.append(node('span','gkt-feature-tag',t('featured')),clock,date);
+      summary.append(copy,face.dial);
+      repaint=()=>{
+        const now=new Date();face.draw(now);clock.textContent=formatTime(now,locale);
+        date.textContent=new Intl.DateTimeFormat(intl(locale),{weekday:'long',month:'long',day:'numeric'}).format(now);
+      };repaint();
+      const bar=node('div','gkt-panel-head');
+      const barTitle=node('h3','gkt-sub',t('alarms'));
+      const newAlarm=btn('+ '+t('newAlarm'),()=>{addAlarm=true;alarmId=null;draw('input[type=time]');},'gkt-btn gkt-primary gkt-create');
+      bar.append(barTitle,newAlarm);
+      const form=node('form','gkt-sheet gkt-form');
       const [timeLabel,time]=field('time',t('alarmTime'),{required:true,value:current?.time||''});
       const [nameLabel,name]=field('text',t('alarmName'),{maxLength:80,value:current?.label||'',placeholder:t('optional')});
       const actions=node('div','gkt-actions');actions.append(submit(t(current?'save':'addAlarm')));
-      if(current)actions.append(btn(t('cancel'),()=>{alarmId=null;draw('input[type=time]');}));
-      form.append(timeLabel,nameLabel,actions);
+      const cancel=()=>{addAlarm=false;alarmId=null;draw('.gkt-create');};
+      actions.append(btn(t('cancel'),cancel));closeOnEscape(form,cancel);
+      form.append(node('h4','gkt-sub',t(current?'edit':'newAlarm')),timeLabel,nameLabel,actions);
       form.addEventListener('submit',e=>{
         e.preventDefault();if(!knownTime(time.value))return;
         if(!current&&state.alarms.length>=30){alert.textContent=t('limit');return;}
-        const entry={id:current?.id||uid(),time:time.value,label:userText(name.value),enabled:current?.enabled??true,next:nextAlarm(time.value),locale};
+        const entry={id:current?.id||uid(),time:time.value,label:userText(name.value),enabled:current?.enabled??true,next:nextAlarm(time.value),locale,scope:soundScope};
         if(current)state.alarms[state.alarms.indexOf(current)]=entry;else state.alarms.push(entry);
-        alarmId=null;save();draw('input[type=time]');
+        addAlarm=false;alarmId=null;save();draw('.gkt-create');
       });
       const list=node('div','gkt-list');
       for(const a of state.alarms.filter(a=>knownTime(a.time)).sort((a,b)=>a.time.localeCompare(b.time))){
-        const row=node('div','gkt-item'), nameLine=node('span','gkt-item-copy');
+        const row=node('div','gkt-item gkt-alarm-row'), nameLine=node('span','gkt-item-copy');
         nameLine.append(node('b','',a.time));if(a.label)nameLine.append(node('small','',a.label));
         const controls=node('div','gkt-actions');
         const toggle=btn(t(a.enabled?'on':'off'),()=>{
@@ -150,17 +180,18 @@
         toggle.setAttribute('aria-pressed',String(!!a.enabled));
         toggle.setAttribute('aria-label',a.time+' · '+t('alarm'));
         controls.append(toggle,btn(t('edit'),()=>{alarmId=a.id;draw('input[type=time]');}),
-          btn(t('remove'),()=>{state.alarms=state.alarms.filter(item=>item!==a);alarmId=null;save();draw('input[type=time]');}));
+          btn(t('remove'),()=>{state.alarms=state.alarms.filter(item=>item!==a);alarmId=null;addAlarm=false;save();draw('.gkt-create');}));
         row.append(nameLine,controls);list.append(row);
       }
       if(!list.children.length)list.append(node('p','gkt-note',t('emptyAlarm')));
-      pane.append(summary,node('p','gkt-note',t('alarmNote')),form,list);
+      pane.append(summary,bar);if(current||addAlarm)pane.append(form);pane.append(list,node('p','gkt-note',t('alarmNote')));
     }
     function drawStopwatch() {
       const s=state.stopwatch, count=node('output','gkt-counter'), actions=node('div','gkt-actions');
       count.setAttribute('role','timer');count.setAttribute('aria-live','off');count.setAttribute('aria-label',t('stopwatch'));
       const value=()=>s.total+(s.run?Math.max(0,Date.now()-s.run):0);
-      repaint=()=>{count.textContent=fmtDuration(value(),true);};repaint();
+      const face=ring(count);
+      repaint=()=>{const ms=value();count.textContent=fmtDuration(ms,true);face.style.setProperty('--gkt-fill',ms%60000/600+'%');};repaint();
       actions.append(btn(t(s.run?'pause':'start'),()=>{
         if(s.run){s.total=value();s.run=0;}else s.run=Date.now();save();draw('.gkt-actions button');
       },'gkt-btn gkt-primary'));
@@ -170,45 +201,58 @@
       const list=node('ol','gkt-list gkt-laps');
       s.laps.forEach((value,i)=>list.append(node('li','gkt-item',t('lap')+' '+(i+1)+' · '+fmtDuration(value,true)+' · +'+fmtDuration(value-(s.laps[i-1]||0),true))));
       const label=node('h3','gkt-sub',t('laps'));
-      pane.append(count,actions);
+      pane.append(face,actions);
       if(s.laps.length)pane.append(label,list);
     }
     function drawTimer() {
       const s=state.timer, count=node('output','gkt-counter');
       count.setAttribute('role','timer');count.setAttribute('aria-live','off');count.setAttribute('aria-label',t('timer'));
       const current=()=>s.end?Math.max(0,s.end-Date.now()):s.left;
-      repaint=()=>{count.textContent=fmtDuration(current());};repaint();
+      const face=ring(count);
+      repaint=()=>{const ms=current();count.textContent=fmtDuration(ms);face.style.setProperty('--gkt-fill',Math.min(100,100*ms/(s.span||ms||1))+'%');};repaint();
       const actions=node('div','gkt-actions');
+      const start=duration=>{
+        s.end=Date.now()+duration;s.left=0;s.span=duration;s.locale=locale;s.scope=soundScope;
+        customTimer=false;save();draw('.gkt-actions button');
+      };
+      pane.append(face);
       if(s.end||s.left){
         actions.append(btn(t(s.end?'pause':'start'),()=>{
-          if(s.end){s.left=current();s.end=0;}else{s.end=Date.now()+s.left;s.left=0;s.locale=locale;}
+          if(s.end){s.left=current();s.end=0;}else{s.end=Date.now()+s.left;s.left=0;s.locale=locale;s.scope=soundScope;}
           save();draw('.gkt-actions button');
         },'gkt-btn gkt-primary'),
-        btn(t('reset'),()=>{s.end=s.left=0;save();draw('input');}));
-        pane.append(count,actions);
+        btn(t('reset'),()=>{s.end=s.left=s.span=0;save();draw('.gkt-custom');}));
+        pane.append(actions);
       }else{
-        const form=node('form','gkt-card gkt-form');
-        const [ml,m]=field('number',t('minutes'),{min:'0',max:'999',step:'1',value:'5',inputMode:'numeric'});
-        const [sl,sec]=field('number',t('seconds'),{min:'0',max:'59',step:'1',value:'0',inputMode:'numeric'});
-        const box=node('div','gkt-cols');box.append(ml,sl);
-        const reset=node('div','gkt-actions');reset.append(submit(t('start')));
-        form.append(box,reset);
-        form.addEventListener('submit',e=>{
-          e.preventDefault();
-          const duration=(Number(m.value)*60+Number(sec.value))*1000;
-          if(!Number.isFinite(duration)||duration<1000){alert.textContent=t('invalidTimer');m.focus();return;}
-          s.end=Date.now()+duration;s.left=0;s.locale=locale;save();draw('.gkt-actions button');
-        });
-        pane.append(count,form);
+        const presets=node('div','gkt-presets');
+        for(const mins of [1,5,15,25])presets.append(btn(mins+' '+(locale==='tr'?'dk':'min'),()=>start(mins*60000)));
+        presets.append(btn(t('custom'),()=>{customTimer=true;draw('input');},'gkt-btn gkt-custom'));
+        pane.append(presets);
+        if(customTimer){
+          const form=node('form','gkt-sheet gkt-form');
+          const [ml,m]=field('number',t('minutes'),{min:'0',max:'999',step:'1',value:'5',inputMode:'numeric'});
+          const [sl,sec]=field('number',t('seconds'),{min:'0',max:'59',step:'1',value:'0',inputMode:'numeric'});
+          const box=node('div','gkt-cols');box.append(ml,sl);
+          const reset=node('div','gkt-actions'),cancel=()=>{customTimer=false;draw('.gkt-custom');};
+          reset.append(submit(t('start')),btn(t('cancel'),cancel));closeOnEscape(form,cancel);
+          form.append(box,reset);
+          form.addEventListener('submit',e=>{
+            e.preventDefault();
+            const duration=(Number(m.value)*60+Number(sec.value))*1000;
+            if(!Number.isFinite(duration)||duration<1000){alert.textContent=t('invalidTimer');m.focus();return;}
+            start(duration);
+          });
+          pane.append(form);
+        }
       }
       pane.append(node('p','gkt-note',t('timerNote')));
     }
     function drawWorld() {
-      const list=node('div','gkt-list'), times=[];
+      const list=node('div','gkt-world-deck'), times=[];
       const box=(name,z)=>{
-        const row=node('div','gkt-item'), label=node('span','gkt-item-copy'), time=node('b','gkt-world-time');
-        label.append(node('span','',name),time);times.push([time,z]);row.append(label);
-        if(z)row.append(btn(t('remove'),()=>{state.zones=state.zones.filter(x=>x!==z);save();draw('select');}));
+        const row=node('div','gkt-world-card'), label=node('span','gkt-item-copy'), time=node('b','gkt-world-time');
+        const offset=node('small','gkt-note');label.append(node('span','gkt-feature-tag',name),time,offset);times.push([time,z,offset]);row.append(label);
+        if(z)row.append(btn(t('remove'),()=>{state.zones=state.zones.filter(x=>x!==z);save();draw('.gkt-new-zone');}));
         list.append(row);
       };
       box(t('local'));for(const z of state.zones)if(zones[z])box(zones[z][locale==='en'?1:0],z);
@@ -218,21 +262,31 @@
         const opt=node('option','',names[locale==='en'?1:0]);opt.value=z;select.append(opt);
       }
       const add=submit(t('addCity'));add.disabled=!select.options.length;select.disabled=add.disabled;
-      form.append(lab,add);
-      form.addEventListener('submit',e=>{e.preventDefault();if(zones[select.value]&&!state.zones.includes(select.value)){state.zones.push(select.value);save();draw('select');}});
-      pane.append(list,form);
-      repaint=()=>{const now=new Date();for(const [e,z] of times)e.textContent=formatTime(now,locale,z);};repaint();
+      const cancel=()=>{addZone=false;draw('.gkt-new-zone');};
+      const worldActions=node('div','gkt-actions');worldActions.append(add,btn(t('cancel'),cancel));closeOnEscape(form,cancel);
+      form.className='gkt-sheet gkt-form';form.append(lab,worldActions);
+      form.addEventListener('submit',e=>{e.preventDefault();if(zones[select.value]&&!state.zones.includes(select.value)){state.zones.push(select.value);addZone=false;save();draw('.gkt-new-zone');}});
+      const create=btn('+ '+t('addZone'),()=>{addZone=true;draw('select');},'gkt-btn gkt-primary gkt-new-zone');
+      create.disabled=!select.options.length;
+      pane.append(list,create);if(addZone)pane.append(form);
+      repaint=()=>{const now=new Date();for(const [e,z,offset] of times){
+        e.textContent=formatTime(now,locale,z);
+        offset.textContent=new Intl.DateTimeFormat(intl(locale),{weekday:'short',month:'short',day:'numeric',...(z?{timeZone:z}:{})}).format(now);
+      }};repaint();
     }
     updateView=()=>{if(active==='timer')draw();};
     changeSubscribers.add(updateView);
     draw();
-    const ticker=setInterval(()=>repaint(),50);
+    let paintedAt=0;
+    const ticker=setInterval(()=>{const now=Date.now(), pace=(active==='alarms'||active==='world')?500:50;
+      if(now-paintedAt>=pace){paintedAt=now;repaint();}
+    },50);
     return ()=>{clearInterval(ticker);changeSubscribers.delete(updateView);};
   }
 
   function buildCalendar(root,locale) {
     const t=k=>tr(locale,k), app=node('section','gkt gkt-calendar');
-    let selected=new Date(),month=new Date(selected.getFullYear(),selected.getMonth(),1), editing;
+    let selected=new Date(),month=new Date(selected.getFullYear(),selected.getMonth(),1), editing, composing=false;
     const heading=node('h2','gkt-title',t('calendar'));
     const contents=node('div','gkt-panel');app.append(heading,contents);root.replaceChildren(app);
     const dateFmt=(date,o)=>new Intl.DateTimeFormat(intl(locale),o).format(date);
@@ -244,13 +298,14 @@
       prev.setAttribute('aria-label',t('prev'));next.setAttribute('aria-label',t('next'));
       const monthName=node('b','',dateFmt(month,{month:'long',year:'numeric'}));
       monthName.setAttribute('aria-live','polite');head.append(prev,monthName,next);
-      const today=btn(t('today'),()=>{selected=new Date();month=new Date(selected.getFullYear(),selected.getMonth(),1);editing=null;draw('[data-today]');});today.dataset.today='';
+      const today=btn(t('today'),()=>{selected=new Date();month=new Date(selected.getFullYear(),selected.getMonth(),1);editing=null;composing=false;draw('[data-today]');});today.dataset.today='';
       const [pickLabel,pick]=field('date',t('selectDate'),{value:iso(selected),min:'1900-01-01',max:'2100-12-31'});
       pick.addEventListener('change',()=>{
         if(!/^\d{4}-\d{2}-\d{2}$/.test(pick.value)||!pick.checkValidity())return;
-        const [y,m,d]=pick.value.split('-').map(Number);choose(new Date(y,m-1,d),'input[type=date]');
+        const [y,m,d]=pick.value.split('-').map(Number);choose(new Date(y,m-1,d),'.gkt-calendar-picker summary');
       });
-      const bar=node('div','gkt-calendar-tools');bar.append(today,pickLabel);
+      const bar=node('div','gkt-calendar-tools'), picker=node('details','gkt-calendar-picker'), go=node('summary','gkt-btn',t('selectDate'));
+      picker.append(go,pickLabel);bar.append(today,picker);
       const days=node('div','gkt-days');
       for(let i=0;i<7;i++)days.append(node('span','gkt-weekday',dateFmt(new Date(2024,0,1+i),{weekday:'short'})));
       const first=(month.getDay()+6)%7, count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(), selectedIso=iso(selected);
@@ -272,6 +327,7 @@
         days.append(cell);
       }
       const current=state.events.find(x=>x.id===editing && x.day===selectedIso);
+      const agenda=node('section','gkt-agenda'), monthPane=node('section','gkt-month-pane'), layout=node('div','gkt-calendar-layout');
       const eventsHeading=node('h3','gkt-sub',t('dayEvents')+' · '+dateFmt(selected,{day:'numeric',month:'long'}));
       const list=node('div','gkt-list');
       const events=state.events.filter(x=>x.day===selectedIso).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
@@ -279,17 +335,18 @@
         const row=node('div','gkt-item'), label=node('span','gkt-item-copy'), actions=node('div','gkt-actions');
         label.append(node('b','',event.title),node('small','',event.time||t('allDay')));
         actions.append(btn(t('edit'),()=>{editing=event.id;draw('.gkt-event-title');}),btn(t('remove'),()=>{
-          state.events=state.events.filter(x=>x!==event);editing=null;save();draw('.gkt-event-title');
+          state.events=state.events.filter(x=>x!==event);editing=null;composing=false;save();draw('.gkt-new-event');
         }));
         row.append(label,actions);list.append(row);
       }
       if(!events.length)list.append(node('p','gkt-note',t('emptyEvents')));
-      const form=node('form','gkt-card gkt-form'), actions=node('div','gkt-actions'), error=node('p','gkt-error');
+      const form=node('form','gkt-sheet gkt-form'), actions=node('div','gkt-actions'), error=node('p','gkt-error');
       error.setAttribute('aria-live','polite');
       const [tl,title]=field('text',t('eventTitle'),{required:true,maxLength:80,value:current?.title||'',className:'gkt-event-title'});
       const [wl,when]=field('time',t('eventTime')+' · '+t('optional'),{value:current?.time||''});
       actions.append(submit(t(current?'save':'addEvent')));
-      if(current)actions.append(btn(t('cancel'),()=>{editing=null;draw('.gkt-event-title');}));
+      const cancel=()=>{editing=null;composing=false;draw('.gkt-new-event');};
+      actions.append(btn(t('cancel'),cancel));closeOnEscape(form,cancel);
       form.append(tl,wl,actions,error);
       form.addEventListener('submit',e=>{
         e.preventDefault();const v=userText(title.value);
@@ -297,14 +354,19 @@
         if(!current&&state.events.length>=200){error.textContent=t('limit');return;}
         const event={id:current?.id||uid(),day:selectedIso,title:v,time:knownTime(when.value)?when.value:''};
         if(current)state.events[state.events.indexOf(current)]=event;else state.events.push(event);
-        editing=null;save();draw('.gkt-event-title');
+        editing=null;composing=false;save();draw('.gkt-new-event');
       });
-      contents.append(head,bar,days,eventsHeading,list,form,node('p','gkt-note',t('calendarNote')));
+      const create=btn('+ '+t('newEvent'),()=>{composing=true;editing=null;draw('.gkt-event-title');},'gkt-btn gkt-primary gkt-new-event');
+      monthPane.append(head,bar,days);
+      agenda.append(eventsHeading,create,list);
+      if(current||composing)agenda.append(form);
+      layout.append(monthPane,agenda);
+      contents.append(layout,node('p','gkt-note',t('calendarNote')));
       if(focusSelector)contents.querySelector(focusSelector)?.focus();
     }
     function choose(date,focus) {
       if(date.getFullYear()<1900||date.getFullYear()>2100)return;
-      selected=date;month=new Date(date.getFullYear(),date.getMonth(),1);editing=null;draw(focus);
+      selected=date;month=new Date(date.getFullYear(),date.getMonth(),1);editing=null;composing=false;draw(focus);
     }
     function move(step,focus) {
       const date=new Date(month.getFullYear(),month.getMonth()+step,1);

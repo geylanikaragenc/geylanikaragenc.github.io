@@ -3,18 +3,18 @@
   const dlg = q('site-settings'), launcher = q('site-settings-open'), menu = q('menu-btn');
   const language = q('ss-language'), theme = q('ss-theme'), notes = q('ss-notices');
   const sound = q('ss-sound'), volume = q('ss-volume'), output = q('ss-volume-value');
-  const root = document.documentElement, noteKey = 'gk_notifications';
+  const root = document.documentElement, noteKey = 'gk_site_notifications';
   const words = {
     tr: {
       nav: 'Ayarlar', title:'Site ayarları', close:'Kapat', display:'Görünüm ve dil', language:'Site dili', theme:'Site teması', light:'Açık', dark:'Koyu', system:'Cihaza göre',
-      independent:'İletişim telefonunun dili ve görünümü kendi ayarlarından değiştirilir.', notices:'Bildirimler', showNotices:'Tablet duyurularını göster', noticeNote:'Yalnızca tabletin içindeki duyuruları etkiler. Tarayıcı bildirimi gönderilmez.',
-      sound:'Ses', soundEnable:'Arayüz seslerini aç', volume:'Ses düzeyi', privacy:'Gizlilik', managePrivacy:'Cihaz verisi iznini yönet', permissionOn:'Cihaz durumu verilerine izin verildi.', permissionOff:'Cihaz durumu verilerine izin verilmedi.',
+      independent:'Tablet ve telefonun dili, teması ve sesleri kendi ayarlarından değiştirilir.', notices:'Bildirimler', showNotices:'Site duyuru bandını göster', noticeNote:'Yalnızca sitenin üstündeki duyuru bandını etkiler.',
+      sound:'Ses', soundEnable:'Site seslerini aç', volume:'Ses düzeyi', privacy:'Gizlilik', managePrivacy:'Cihaz verisi iznini yönet', permissionOn:'Cihaz durumu verilerine izin verildi.', permissionOff:'Cihaz durumu verilerine izin verilmedi.',
       account:'Hesap', guest:'Gerçek üyelik henüz etkin değil. Bu sekmeyi misafir olarak kullanıyorsun.', guestNote:'Misafir oturumunu bitirdiğinde yalnızca tablet ve telefondaki adların silinir. Skorların ve diğer tercihlerin kalır.', end:'Misafir oturumunu bitir', ended:'Adların silindi. Tablet ve telefon yeniden kilitlendi.'
     },
     en: {
       nav:'Settings', title:'Site settings', close:'Close', display:'Appearance and language', language:'Site language', theme:'Site theme', light:'Light', dark:'Dark', system:'Follow device',
-      independent:'The contact phone has its own language and appearance settings.', notices:'Notifications', showNotices:'Show tablet announcements', noticeNote:'This affects announcements inside the tablet only. No browser notifications are sent.',
-      sound:'Sound', soundEnable:'Turn on interface sounds', volume:'Volume', privacy:'Privacy', managePrivacy:'Manage device data permission', permissionOn:'Device status data is allowed.', permissionOff:'Device status data is not allowed.',
+      independent:'The tablet and phone have independent language, theme and sound settings.', notices:'Notifications', showNotices:'Show site announcements', noticeNote:'This only affects the announcement strip at the top of the site.',
+      sound:'Sound', soundEnable:'Turn on site sounds', volume:'Volume', privacy:'Privacy', managePrivacy:'Manage device data permission', permissionOn:'Device status data is allowed.', permissionOff:'Device status data is not allowed.',
       account:'Account', guest:'Membership is not enabled yet. You’re using this tab as a guest.', guestNote:'Ending your guest session clears only the names on the tablet and phone. Your scores and other preferences are kept.', end:'End guest session', ended:'Your names were cleared. The tablet and phone were locked again.'
     }
   };
@@ -22,10 +22,10 @@
   let returnTo = launcher, openingPrivacy = false;
   try { notices = localStorage.getItem(noteKey) !== 'off'; } catch (_) { /* Default on. */ }
   function paintNotices() {
-    const lockNotice = document.querySelector('#tb-lock .lk-notes'), homeNotice = q('tb-announcements');
-    notes.checked = notices;
-    lockNotice.hidden = homeNotice.hidden = !notices;
-    if (!notices) homeNotice.open = false;
+    const ticker=q('ticker');
+    notes.checked=notices;
+    ticker.hidden=!notices;
+    if(notices)window.dispatchEvent(new Event('gk:refresh-ticker'));
   }
   function paintSound() {
     const controller = window.GKSoundControl;

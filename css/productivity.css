@@ -4,7 +4,7 @@
   color:var(--pa-ink);
   min-width:0;
 }
-.light .utility-tablet .productivity-host,#iletisim .cphone[data-theme="light"] .productivity-host {
+#tablet-dev[data-tab-theme="light"] .utility-tablet .productivity-host,#iletisim .cphone[data-theme="light"] .productivity-host {
   --pa-ink:#192f45; --pa-muted:#435d76; --pa-line:#96a9c0;
   --pa-bg:#f4f8ff; --pa-surface:#fff; --pa-accent:#254d82;
 }
