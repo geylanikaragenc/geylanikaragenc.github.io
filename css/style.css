@@ -971,8 +971,6 @@ i.p-j4{background:#38bdf8}i.p-s4{background:#84cc16}i.p-z4{background:#ff6b5a}i.
   .ab-views button{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){.ab-govde,.ab-yorunge,.ab-app-ic{animation:none!important}.ab-lens,.ab-pencere,.ab-term,.ab-oku{transition:none!important}}
-.az .ab-govde,.az .ab-yorunge,.az .ab-app-ic{animation:none!important}
-.az .ab-lens,.az .ab-pencere,.az .ab-term,.az .ab-oku{transition:none!important}
 
 /* ===== Alt bilgi ve KVKK ===== */
 .foot-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;border:0;background:none;color:var(--mut);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -985,14 +983,6 @@ i.p-j4{background:#38bdf8}i.p-s4{background:#84cc16}i.p-z4{background:#ff6b5a}i.
 .kvkk h3{margin:18px 0 4px;font:600 15px var(--disp);color:var(--aqua)}
 .kvkk p{margin:0;font-size:15px;line-height:1.6;color:#c9d8d4}
 .kvkk-tarih{margin-top:18px!important;font-size:13px!important}
-
-/* ===== Hareketi azalt düğmesi (cihaz ayarıyla aynı etki) ===== */
-html.az{scroll-behavior:auto}
-.az #boot{display:none}
-.az .tick-track{animation:none}
-.az .tick-view{overflow-x:auto}
-.az *,.az *::before,.az *::after{animation:none!important;transition:none!important}
-.foot-link[aria-pressed="true"]{color:var(--aqua)}
 
 /* ===== Blog: arama, etiketler, RSS ===== */
 .bl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 18px}
@@ -1024,7 +1014,6 @@ html.az{scroll-behavior:auto}
 .fp-login .pw-form{display:grid;gap:10px;width:min(340px,100%)}
 .fp-login .pw-form .tin{text-align:center}
 .fp-login .pw-form .tbtn{width:100%}
-.az .term-log p{animation:none}
 
 /* TablePay: açık simülasyon uyarısı ve serbest tutar. */
 .ph-demo{margin:0;padding:6px 12px;background:#f6e6d8;color:#35251e;text-align:center;font:600 12px/1.35 system-ui,sans-serif}
@@ -1093,7 +1082,6 @@ html.az{scroll-behavior:auto}
 }
 @media(max-width:420px){.gm-top{grid-template-columns:auto minmax(0,1fr)}.gm-result-link{grid-column:1/-1;justify-self:end}}
 @media(prefers-reduced-motion:reduce){.gm-result[open]{animation:none}}
-.az .gm-result[open]{animation:none}
 
 .mn-pan{max-width:100%;margin-inline:auto;padding:2px;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--game-edge) transparent}
 .mn-pan.is-large .mn-board{min-width:460px}

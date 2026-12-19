@@ -34,13 +34,14 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
-<link rel="stylesheet" href="css/style.css?v=g16">
-<link rel="stylesheet" href="css/extras.css?v=g30">
+<link rel="stylesheet" href="css/style.css?v=g17">
+<link rel="stylesheet" href="css/extras.css?v=g31">
 <link rel="stylesheet" href="css/light.css?v=6">
-<script src="js/early.js?v=g14"></script>
-<link rel="stylesheet" href="css/work.css?v=4">
+<script src="js/early.js?v=g15"></script>
+<link rel="stylesheet" href="css/work.css?v=6">
 <link rel="stylesheet" href="css/blog.css?v=1">
 <link rel="stylesheet" href="css/skills-view.css?v=1">
+<link rel="stylesheet" href="css/contact-phone.css?v=3">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -183,9 +184,23 @@
             <button class="lk-fp" type="button" data-i18n-label="lock.label" aria-label="Parmak iziyle kilidi aç"><svg class="fp" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg><span class="lk-scan" aria-hidden="true"></span></button>
             <p class="lk-hint" data-i18n="lock.hint">Kilidi açmak için parmak izine dokun</p>
           </div>
+          <div class="lock tb-name-prompt" id="tb-name-prompt" role="dialog" aria-modal="true" aria-labelledby="tb-name-title" aria-describedby="tb-name-help" hidden>
+            <form class="tb-name-card" id="tb-name-form" autocomplete="off">
+              <span class="tb-name-eyebrow" aria-hidden="true" data-i18n="tab.unlocked">Kilit açıldı</span>
+              <h3 id="tb-name-title" data-i18n="tab.askName">Sana nasıl hitap edeyim?</h3>
+              <p id="tb-name-help" data-i18n="tab.namePrivacy">Yalnızca selamlamak için. Adın bu sekmede kalır, hiçbir yere gönderilmez.</p>
+              <label class="sr" for="tb-name-input" data-i18n="tab.nameLabel">Adın veya takma adın</label>
+              <input id="tb-name-input" type="text" maxlength="32" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" inputmode="text" enterkeyhint="go" aria-describedby="tb-name-help tb-name-error" required>
+              <p class="tb-name-error" id="tb-name-error" aria-live="polite"></p>
+              <div class="tb-name-actions">
+                <button class="btn pri" type="submit" data-i18n="tab.enterHome">Devam et</button>
+                <button class="btn" id="tb-name-cancel" type="button" data-i18n="tab.nameCancel">Geri dön</button>
+              </div>
+            </form>
+          </div>
           <div class="tb-home" id="tb-home">
             <button class="tb-lockbtn" id="tb-lockbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="lock.lock">Kilitle</span></button>
-            <p class="tb-hello"><b>Geylani</b><span data-i18n="tab.hello">Hoş geldin. Bir klasör seç.</span></p>
+            <p class="tb-hello"><b id="tb-hello-title" tabindex="-1">Zihnime ve hayatıma hoş geldin.</b><span data-i18n="tab.helloDetail">Yaptıklarım, öğrendiklerim ve sıradaki fikirlerim burada.</span></p>
             <details class="tb-announcements" id="tb-announcements">
               <summary><span data-i18n="tick.label">Duyurular</span><span class="tb-note-count" id="tb-note-count"></span></summary>
               <ul id="tb-note-list" aria-label="Duyurular" data-i18n-label="tick.label"></ul>
@@ -494,31 +509,83 @@
         <p class="big" data-i18n="contact.big">Bağlantı kuralım.</p>
         <p class="sub" data-i18n="contact.lead"></p>
       </div>
-      <div class="cphone">
-        <span class="cp-notch" aria-hidden="true"></span>
+      <div class="cphone" lang="tr" data-theme="dark">
         <div class="cp-screen" id="cp-screen">
+          <span class="cp-notch" aria-hidden="true"></span>
           <div class="tb-status" aria-hidden="true"><span class="cp-time"></span><span class="tb-sys"><svg viewBox="0 0 20 14"><path d="M1 5a13 13 0 0 1 18 0M4 8a8.5 8.5 0 0 1 12 0M7 11a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i class="tb-bat"><i></i></i></span></div>
           <div class="lock cp-lock" id="cp-lock">
             <div class="lk-top"><b class="lk-clock"></b><span class="lk-date"></span></div>
-            <button class="lk-fp" type="button" data-i18n-label="lock.label" aria-label="Parmak iziyle kilidi aç"><svg class="fp" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg><span class="lk-scan" aria-hidden="true"></span></button>
-            <p class="lk-hint" data-i18n="lock.hint">Kilidi açmak için parmak izine dokun</p>
+            <div class="cp-unlock">
+            <button class="lk-fp" type="button" data-phone-label="lock.label" aria-label="Parmak iziyle kilidi aç"><svg class="fp" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg><span class="lk-scan" aria-hidden="true"></span></button>
+            <p class="lk-hint" data-phone-i18n="lock.hint" role="status">Kilidi açmak için parmak izine dokun</p>
+            </div>
+            <form class="cp-name" id="cp-name-form" aria-labelledby="cp-name-title" autocomplete="off" novalidate hidden>
+              <h3 id="cp-name-title" data-phone-i18n="contact.askName">Sana nasıl hitap edeyim?</h3>
+              <p id="cp-name-help" data-phone-i18n="contact.namePrivacy">Adın yalnızca bu sekmede kalır.</p>
+              <label class="cp-name-label" for="cp-name-input" data-phone-i18n="contact.nameLabel">Adın veya takma adın</label>
+              <input id="cp-name-input" type="text" maxlength="32" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="go" aria-describedby="cp-name-help cp-name-error" required>
+              <p id="cp-name-error" aria-live="polite"></p>
+              <div class="cp-name-actions">
+                <button class="mini cp-name-next" type="submit" data-phone-i18n="contact.nameNext">Devam et</button>
+                <button class="mini" id="cp-name-cancel" type="button" data-phone-i18n="contact.nameBack">Geri dön</button>
+              </div>
+            </form>
+            <div class="cp-welcome" id="cp-welcome" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 7-2.65m-3 11v2"/></svg>
+              <h3 id="cp-hello" tabindex="-1"></h3>
+            </div>
           </div>
-          <p class="cp-app" data-i18n="contact.call">Rehber</p>
+          <div class="cp-app-row"><p class="cp-app"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="3" width="15" height="18" rx="3"/><path d="M3 8h4m-4 8h4m3 1v-1c0-2 6-2 6 0v1"/><circle cx="13" cy="10" r="2.3"/></svg><span data-phone-i18n="contact.call">Rehber</span></p>
+            <button class="cp-home-lock" id="cp-home-lock" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg><span data-phone-i18n="contact.lock">Kilitle</span></button>
+          </div>
           <div class="cp-head">
-            <span class="cp-av" aria-hidden="true">GK</span>
+            <img class="cp-av" src="img/contact-profile.jpg" width="58" height="58" alt="" loading="lazy" decoding="async">
             <b>Geylani Karagenç</b>
-            <span class="cp-sub"><span class="dot" aria-hidden="true"></span><span data-i18n="top.status">Staja ve işe açık</span></span>
+            <span class="cp-sub"><span class="dot" aria-hidden="true"></span><span data-phone-i18n="top.status">Staja ve işe açık</span></span>
           </div>
           <div class="cp-acts">
             <a class="cp-act gh" href="https://github.com/geylanikaragenc" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.8 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.6 0 3.7-2.3 4.6-4.4 4.8.3.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z" fill="currentColor"/></svg><span>GitHub</span></a>
             <a class="cp-act li" href="https://www.linkedin.com/in/geylanikaragenc/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="2.2" height="7" fill="currentColor"/><circle cx="8.1" cy="7.3" r="1.3" fill="currentColor"/><path d="M11.5 17v-7h2.1v1c.5-.8 1.4-1.2 2.4-1.2 1.8 0 2.7 1.1 2.7 3.1V17h-2.2v-3.8c0-1-.4-1.6-1.3-1.6s-1.5.6-1.5 1.7V17z" fill="currentColor"/></svg><span>LinkedIn</span></a>
             <a class="cp-act ig" href="https://www.instagram.com/emre.maestro34/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a>
-          </div>
-          <div class="cgrid">
-            <div class="crow"><span class="cl" data-i18n="contact.email">E-posta</span><a href="mailto:geylani.karagenc34@gmail.com">geylani.karagenc34@gmail.com</a><button class="mini" type="button" data-copy="geylani.karagenc34@gmail.com" data-i18n="contact.copy">Kopyala</button></div>
-            <div class="crow"><span class="cl" data-i18n="contact.school">Okul e-postası</span><a href="mailto:geylanikaragenc@stu.aydin.edu.tr">geylanikaragenc@stu.aydin.edu.tr</a><button class="mini" type="button" data-copy="geylanikaragenc@stu.aydin.edu.tr" data-i18n="contact.copy">Kopyala</button></div>
-            <div class="crow"><span class="cl">CV</span><span><a href="cv/">Türkçe</a> · <a href="cv/en.html" hreflang="en">English</a> · <a href="cv/Geylani-Karagenc-CV.pdf" data-href-en="cv/Geylani-Karagenc-CV-EN.pdf" download>PDF</a></span></div>
-            <div class="crow"><span class="cl" data-i18n="contact.phone">Telefon</span><span id="phone-slot"><button class="mini" id="phone-btn" type="button" data-i18n="contact.phoneBtn">Numarayı göster</button></span></div>
+            <details class="cp-mail" id="cp-mail">
+              <summary class="cp-act mail"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span data-phone-i18n="contact.email">E-posta</span></summary>
+              <div class="cp-mail-panel">
+                <a href="mailto:geylani.karagenc34@gmail.com" data-phone-i18n="contact.mailPersonal">Kişisel</a>
+                <a href="mailto:geylanikaragenc@stu.aydin.edu.tr" data-phone-i18n="contact.mailSchool">Okul</a>
+              </div>
+            </details>
+            <details class="cp-mail" id="cp-dial">
+              <summary class="cp-act dial"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5c-1 0-2 1-2 2 0 9 7 16 16 16 1 0 2-1 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2z"/></svg><span data-phone-i18n="contact.phone">Telefon</span></summary>
+              <div class="cp-mail-panel cp-dial-panel"><span id="phone-slot"><button class="mini" id="phone-btn" type="button" data-phone-i18n="contact.phoneBtn">Numarayı göster</button></span></div>
+            </details>
+            <details class="cp-mail" id="cp-docs">
+              <summary class="cp-act docs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h6l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3zm6 0v6h5M9 13h6m-6 4h6"/></svg><span data-phone-i18n="contact.docs">Belgeler</span></summary>
+              <div class="cp-mail-panel">
+                <a href="cv/" hreflang="tr" data-phone-i18n="contact.cvTr">Türkçe CV</a>
+                <a href="cv/en.html" hreflang="en" data-phone-i18n="contact.cvEn">English CV</a>
+                <a href="cv/Geylani-Karagenc-CV.pdf" hreflang="tr" download data-phone-i18n="contact.pdfTr">Türkçe PDF</a>
+                <a href="cv/Geylani-Karagenc-CV-EN.pdf" hreflang="en" download data-phone-i18n="contact.pdfEn">English PDF</a>
+              </div>
+            </details>
+            <details class="cp-mail" id="cp-settings">
+              <summary class="cp-act settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span data-phone-i18n="contact.settings">Ayarlar</span></summary>
+              <div class="cp-mail-panel cp-settings-panel">
+                <fieldset>
+                  <legend data-phone-i18n="contact.theme">Tema</legend>
+                  <div class="cp-options">
+                    <label><input type="radio" name="cp-theme" value="dark" checked><span data-phone-i18n="contact.dark">Karanlık</span></label>
+                    <label><input type="radio" name="cp-theme" value="light"><span data-phone-i18n="contact.light">Aydınlık</span></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend data-phone-i18n="contact.language">Dil</legend>
+                  <div class="cp-options">
+                    <label><input type="radio" name="cp-lang" value="tr" checked><span data-phone-i18n="contact.tr">Türkçe</span></label>
+                    <label><input type="radio" name="cp-lang" value="en"><span data-phone-i18n="contact.en">İngilizce</span></label>
+                  </div>
+                </fieldset>
+              </div>
+            </details>
           </div>
           <p id="copy-status" class="sr" aria-live="polite"></p>
           <span class="cp-bar" aria-hidden="true"></span>
@@ -532,7 +599,6 @@
 
 <footer class="foot">
   <span>© <span id="year">2026</span> Geylani Karagenç. <span data-i18n="footer.rights">Tüm hakları saklıdır.</span></span>
-  <button class="foot-link" id="hareket-btn" type="button" aria-pressed="false" data-i18n="motion.off">Hareketi azalt</button>
   <button class="foot-link" id="kvkk-ac" type="button" aria-haspopup="dialog" data-i18n="footer.kvkk">KVKK Aydınlatma Metni</button>
   <nav aria-label="Alt bağlantılar">
     <a href="https://www.linkedin.com/in/geylanikaragenc/" target="_blank" rel="noopener">LinkedIn</a>
@@ -555,7 +621,7 @@
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=g35"></script>
+<script src="js/i18n.js?v=g40"></script>
 <script src="js/markdown.js?v=6"></script>
 <script src="js/blogstore.js?v=g11"></script>
 <script src="js/skills.js?v=g2"></script>
@@ -564,9 +630,10 @@
 <script src="js/games-core.js?v=g10"></script>
 <script src="js/games.js?v=g11"></script>
 <script src="js/network.js?v=g2"></script>
-<script src="js/achv.js?v=2"></script>
-<script src="js/settings.js?v=2"></script>
-<script src="js/main.js?v=g28"></script>
+<script src="js/achv.js?v=3"></script>
+<script src="js/settings.js?v=3"></script>
+<script src="js/main.js?v=g31"></script>
+<script src="js/contact-phone.js?v=3" defer></script>
 <script src="js/work.js?v=3"></script>
 </body>
 </html>

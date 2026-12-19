@@ -101,7 +101,7 @@
     if (kpos === KONAMI.length) {
       kpos = 0;
       const root = document.documentElement;
-      const calm = root.classList.contains('az') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!calm) { root.classList.add('ach-glitch'); setTimeout(() => root.classList.remove('ach-glitch'), 2400); }
       try { console.log('%c↑↑↓↓←→←→BA', 'font:700 18px monospace;color:#f5b638'); } catch (err) { /* konsol yok */ }
       unlock('konami');

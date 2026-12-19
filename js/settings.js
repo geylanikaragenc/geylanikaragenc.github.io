@@ -1,4 +1,4 @@
-/* Araçlar > Ayarlar: tema (koyu, açık, cihaza göre), hareketi azalt, dil ve bu tarayıcıdaki
+/* Araçlar > Ayarlar: tema (koyu, açık, cihaza göre), dil ve bu tarayıcıdaki
    oyun verilerini silme. Tercihler yalnızca bu tarayıcıda (localStorage) tutulur.
    Tema sınıfı sayfa çizilmeden önce early.js tarafından konur; burası değişiklikleri uygular. */
 (function () {
@@ -107,24 +107,7 @@
     gw.appendChild(choices('st-wall', WALLS.map(function (w) { return { v: w, l: t('st.wall.' + w), sw: true }; }), wall(), setWall));
     body.appendChild(gw);
 
-    var g2 = group(t('st.motion'), t('st.motionLead'));
-    var osRed = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var az = root.classList.contains('az');
-    g2.appendChild(choices('st-motion', [
-      { v: 'on', l: t('st.motionNormal') }, { v: 'off', l: t('st.motionLess') }
-    ], osRed || az ? 'off' : 'on', function (v) {
-      var btn = document.getElementById('hareket-btn');
-      var want = v === 'off';
-      if (want !== root.classList.contains('az') && btn && !btn.hidden) btn.click();
-      render();
-    }));
-    if (osRed) {
-      g2.querySelectorAll('input').forEach(function (i) { i.disabled = true; });
-      g2.appendChild(el('p', 'st-note', t('st.motionOs')));
-    }
-    body.appendChild(g2);
-
-    var g3 = group(t('st.lang'), null);
+      var g3 = group(t('st.lang'), null);
     g3.appendChild(choices('st-lang', [
       { v: 'tr', l: 'Türkçe' }, { v: 'en', l: 'English' }
     ], root.lang === 'en' ? 'en' : 'tr', function (v) {

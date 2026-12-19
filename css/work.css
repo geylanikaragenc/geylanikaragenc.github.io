@@ -15,7 +15,6 @@ html[lang=tr] .gk-new span[lang=en],html[lang=en] .gk-new span[lang=tr],.gk-new 
 .gk-pro nav:first-child{justify-content:space-between;margin-bottom:52px}
 @media(max-width:540px){.gk-new.ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gk-new.ctas a{font-size:14px;padding:10px;justify-content:center;text-align:center;min-height:46px}.gk-new.ctas #quick-cv{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.tick-set[aria-hidden]{display:none!important}}
-.az .tick-set[aria-hidden]{display:none!important}
 /* One set of headlines, scrollable by mouse, keyboard and touch. */
 #tick-view{overflow-x:auto;scrollbar-width:thin}
 #tick-track{animation:none}
@@ -32,3 +31,19 @@ html[lang=tr] .gk-new span[lang=en],html[lang=en] .gk-new span[lang=tr],.gk-new 
 .tb-fold.tb-web-app,.tb-fold.tb-web-app:hover{color:var(--ink);text-decoration:none}
 .tb-fold.tb-web-app .tb-glyph{width:clamp(56px,7vw,76px)}
 .tb-fold.tb-web-app:is(:hover,:focus-visible) .tb-glyph{transform:translateY(-3px) scale(1.04)}
+
+/* Local-only, simulated tablet sign-in. */
+#tb-name-prompt{justify-content:center;align-items:center;overflow:auto;padding:40px 14px 30px}
+.tb-name-card{display:grid;gap:11px;width:min(100%,430px);padding:clamp(17px,4vw,31px);text-align:left;color:#effaf7;background:#14272b;border:1px solid rgba(140,225,207,.36);border-radius:18px;box-shadow:0 20px 55px #0007}
+.tb-name-eyebrow{color:#8ce1cf;font:700 11px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.tb-name-card h3{margin:0;font:700 clamp(20px,3.5vw,30px)/1.1 var(--disp)}
+.tb-name-card p{margin:0;color:#c5d6d2;font:14px/1.4 var(--sans)}
+#tb-name-input{width:100%;min-height:44px;padding:8px 12px;color:#effaf7;background:#0c1d21;border:1px solid #749e97;border-radius:9px;font:500 16px var(--sans)}
+#tb-name-input[aria-invalid=true]{border-color:#fca493}
+.tb-name-card .tb-name-error{color:#fca493;font-size:13px}
+.tb-name-error:empty{display:none}
+.tb-name-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tb-name-card .btn{min-height:44px;height:auto;padding:8px 16px}
+#tb-hello-title{max-width:100%;color:var(--ink);font-size:clamp(21px,4.4vw,46px);line-height:1.12;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.tb-hello span{max-width:46ch}
+@media(max-height:440px){#tb-name-prompt{justify-content:flex-start;padding-top:44px}}

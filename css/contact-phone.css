@@ -1,0 +1,288 @@
+/* Contact device only: the tablet and the TablePay mockup keep their own styles. */
+#iletisim .cphone {
+  --cp-text:#f2f6ff;
+  --cp-muted:#b0bdce;
+  --cp-accent:#9cf1de;
+  --cp-line:#304050;
+  --cp-card:#151f2d;
+  position:relative;
+  width:min(100%,408px);
+  min-width:0;
+  padding:7px;
+  border:1px solid #576575;
+  border-radius:43px;
+  background:linear-gradient(145deg,#5a6775 0%,#242e3b 24%,#161d27 78%,#4d5a68);
+  color:var(--cp-text);
+  box-shadow:0 24px 55px -32px #000c,inset 0 0 0 2px #111820;
+}
+#iletisim .cphone::before,
+#iletisim .cphone::after {
+  content:"";
+  position:absolute;
+  width:3px;
+  border-radius:2px;
+  background:#687583;
+  pointer-events:none;
+}
+#iletisim .cphone::before {left:-4px;top:102px;height:47px}
+#iletisim .cphone::after {right:-4px;top:132px;height:35px}
+#iletisim .cp-screen {
+  isolation:isolate;
+  gap:12px;
+  min-height:clamp(475px,55vw,505px);
+  padding:9px clamp(10px,3vw,17px) 34px;
+  border:1px solid #080d16;
+  border-radius:35px;
+  background:#0c131e;
+}
+#iletisim .cp-screen:not(.unlocked)>.cp-notch,
+#iletisim .cp-screen:not(.unlocked)>.cp-bar {visibility:visible}
+#iletisim .cp-notch {
+  top:12px;
+  z-index:8;
+  width:64px;
+  height:19px;
+  margin-left:-32px;
+  background:#070a10;
+  box-shadow:0 0 0 1px #ffffff26;
+}
+#iletisim .cp-notch::after {
+  content:"";
+  position:absolute;
+  top:7px;
+  right:8px;
+  width:5px;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:#3b5075;
+}
+#iletisim .cp-screen>.tb-status {
+  position:relative;
+  z-index:7;
+  min-height:25px;
+  padding:4px 5px 2px;
+  color:var(--cp-text);
+  font-size:12px;
+}
+#iletisim .cp-screen.unlocked>:is(.tb-status,.cp-notch,.cp-bar) {animation:none}
+#iletisim .cp-lock {
+  justify-content:space-between;
+  gap:24px;
+  padding:clamp(70px,14vw,110px) 16px 50px;
+  border-radius:inherit;
+  background:
+    radial-gradient(ellipse at 92% 56%,#3b5482 0%,transparent 61%),
+    radial-gradient(ellipse at 7% 95%,#274d53 0%,transparent 58%),
+    linear-gradient(163deg,#0c1629 15%,#1b2641 48%,#0c161f 96%);
+}
+#iletisim .cp-lock[hidden] {display:none}
+#iletisim .cp-lock .lk-clock {
+  font-size:clamp(57px,15vw,82px);
+  text-shadow:none;
+}
+#iletisim .cp-lock .lk-date {color:#dce5f5;font-size:15px}
+#iletisim .cp-unlock {
+  position:relative;
+  display:grid;
+  justify-items:center;
+  gap:19px;
+}
+#iletisim .cp-lock .lk-fp {
+  width:76px;
+  height:76px;
+}
+#iletisim .cp-lock .fp {width:46px;height:46px}
+#iletisim .cp-lock .lk-hint {color:#e1ecf8;font:500 13px/1.45 var(--sans)}
+#iletisim .cp-app {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0;
+  color:var(--cp-muted);
+  font:650 12px/1.35 var(--sans);
+}
+#iletisim .cp-app svg {width:17px;height:17px;color:var(--cp-accent)}
+#iletisim .cp-head {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto auto;
+  column-gap:11px;
+  row-gap:4px;
+  align-items:center;
+  padding:15px 12px;
+  border:1px solid var(--cp-line);
+  border-radius:18px;
+  background:linear-gradient(120deg,#202f49,#172633 73%);
+  text-align:left;
+}
+#iletisim .cp-head b {
+  align-self:end;
+  font:700 clamp(16px,4.8vw,22px)/1.16 var(--disp);
+  overflow-wrap:anywhere;
+}
+#iletisim .cp-av {
+  grid-row:span 2;
+  width:clamp(41px,12vw,58px);
+  height:auto;
+  aspect-ratio:1;
+  margin:0;
+  border-radius:16px;
+  background:linear-gradient(145deg,#a2e4de,#9ebcfa);
+  color:#13243a;
+  box-shadow:none;
+  font-size:clamp(16px,4.5vw,22px);
+}
+#iletisim .cp-sub {align-self:start;color:var(--cp-accent);font-size:11px;line-height:1.35}
+#iletisim .cp-sub .dot {flex-shrink:0}
+#iletisim .cp-acts {gap:6px;margin:0}
+#iletisim .cp-act {
+  justify-content:center;
+  gap:4px;
+  min-height:59px;
+  padding:7px 2px;
+  border:1px solid var(--cp-line);
+  border-radius:12px;
+  background:var(--cp-card);
+  color:var(--cp-text);
+  font-size:11px;
+  line-height:1.2;
+}
+#iletisim .cp-act svg {width:19px;height:19px}
+#iletisim .cp-act.li svg {color:#a3c7ff}
+#iletisim .cp-act.ig svg {color:#f4b0d7}
+#iletisim .cp-act:hover {background:#202f43;transform:none}
+#iletisim .cphone #phone-slot {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px}
+#iletisim #phone-btn {grid-column:1/-1;justify-self:start}
+#iletisim .cp-bar {z-index:6;width:86px;height:4px;margin-left:-43px;background:#c8d8ed80}
+#iletisim .cphone :is(a,button):focus-visible {outline:2px solid var(--cp-accent);outline-offset:2px}
+@media (max-width:359px) {
+  #iletisim .cp-screen {padding-inline:8px}
+}
+
+/* Native disclosure keeps the single Email app usable with keyboard or touch. */
+#iletisim .cp-acts {position:relative;grid-template-columns:repeat(3,minmax(0,1fr))}
+#iletisim .cp-mail {min-width:0}
+#iletisim .cp-mail summary {list-style:none;cursor:pointer;text-align:center}
+#iletisim .cp-mail summary::-webkit-details-marker {display:none}
+#iletisim .cp-mail[open] summary {border-color:var(--cp-accent);background:#263b4a}
+#iletisim .cp-mail-panel {
+  position:absolute;
+  z-index:3;
+  inset:calc(100% + 6px) 0 auto;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  padding:8px;
+  border:1px solid #4b657e;
+  border-radius:13px;
+  background:#111c2b;
+  box-shadow:0 10px 22px #050913bc;
+}
+#iletisim .cp-mail-panel a {
+  display:grid;
+  place-items:center;
+  min-height:44px;
+  padding:4px;
+  border:1px solid var(--cp-line);
+  border-radius:8px;
+  background:#202e41;
+  color:var(--cp-text);
+  font-size:13px;
+  text-decoration:none;
+}
+#iletisim .cp-mail-panel a:hover {background:#2b4058}
+#iletisim .cphone summary:focus-visible {outline:2px solid var(--cp-accent);outline-offset:2px}
+#iletisim .cp-dial-panel {grid-template-columns:minmax(0,1fr)}
+#iletisim .cp-dial-panel #phone-slot {justify-items:start;align-items:center}
+#iletisim .cp-dial-panel :is(a,.mini) {
+  display:inline-flex;
+  align-items:center;
+  min-width:0;
+  min-height:44px;
+  color:var(--cp-text);
+  overflow-wrap:anywhere;
+}
+#iletisim .cp-dial-panel a {justify-self:stretch;text-decoration:underline;text-underline-offset:2px}
+#iletisim .cp-dial-panel .mini {
+  border:1px solid var(--cp-line);
+  background:#202e41;
+}
+#iletisim .cp-dial-panel .mini:hover {background:#2b4058}
+
+/* Settings belong to this phone, independent of the page and tablet. */
+#iletisim .cp-settings-panel {grid-template-columns:minmax(0,1fr);gap:8px}
+#iletisim .cp-settings-panel fieldset {min-width:0;margin:0;padding:0;border:0}
+#iletisim .cp-settings-panel legend {padding:0;color:var(--cp-muted);font:650 12px/1.4 var(--sans)}
+#iletisim .cp-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:3px}
+#iletisim .cp-options label {
+  display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 7px;
+  border:1px solid var(--cp-line);border-radius:8px;background:var(--cp-card);color:var(--cp-text);
+  font:600 12px/1.2 var(--sans);cursor:pointer;
+}
+#iletisim .cp-options input {margin:0;accent-color:var(--cp-accent)}
+#iletisim .cp-options label:has(input:checked) {border-color:var(--cp-accent)}
+#iletisim .cp-options input:focus-visible {outline:2px solid var(--cp-accent);outline-offset:2px}
+#iletisim .cphone[data-theme="light"] {
+  --cp-text:#142839;--cp-muted:#344e61;--cp-accent:#166860;--cp-line:#9bb3c6;--cp-card:#f6f9ff;
+  color-scheme:light;
+}
+#iletisim .cphone[data-theme="light"] .cp-screen {background:#e8eff8}
+#iletisim .cphone[data-theme="light"] .cp-head {background:linear-gradient(120deg,#dceafe,#d1eeea)}
+#iletisim .cphone[data-theme="light"] .cp-lock {background:linear-gradient(145deg,#d9e8fb 15%,#c3d3f4 50%,#cdf1e7 100%)}
+#iletisim .cphone[data-theme="light"] .cp-lock :is(.lk-clock,.lk-date,.lk-hint) {color:var(--cp-text)}
+#iletisim .cphone[data-theme="light"] .cp-lock .lk-fp {color:var(--cp-accent);background:#edf7fb;border-color:var(--cp-line)}
+#iletisim .cphone[data-theme="light"] .cp-bar {background:#536f86}
+#iletisim .cphone[data-theme="light"] :is(.cp-act:hover,.cp-mail[open] summary,.cp-mail-panel a:hover,.cp-dial-panel .mini:hover) {
+  background:#dceaf9;
+}
+#iletisim .cphone[data-theme="light"] :is(.cp-mail-panel,.cp-mail-panel a,.cp-dial-panel .mini) {background:#f4f8fd;border-color:var(--cp-line)}
+#iletisim .cphone[data-theme="light"] .cp-act.gh svg {color:#203445}
+#iletisim .cphone[data-theme="light"] .cp-act.li svg {color:#26568b}
+#iletisim .cphone[data-theme="light"] .cp-act.ig svg {color:#9b356a}
+#iletisim .cphone[data-theme="light"] .cp-act:is(.mail,.dial,.docs,.settings) svg {color:var(--cp-accent)}
+#iletisim .cp-av {display:block;object-fit:cover;object-position:center}
+#iletisim .cp-app-row {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#iletisim .cp-home-lock {
+  display:inline-flex;align-items:center;gap:5px;
+  min-height:44px;padding:4px 8px;border:1px solid var(--cp-line);border-radius:9px;
+  background:var(--cp-card);color:var(--cp-text);font:650 11px/1.2 var(--sans);cursor:pointer;
+}
+#iletisim .cp-home-lock svg {width:14px;height:14px;color:var(--cp-accent)}
+#iletisim .cp-home-lock:hover {border-color:var(--cp-accent)}
+#iletisim .cp-screen {min-height:clamp(575px,70vw,600px)}
+
+#iletisim .cp-lock[data-stage] {
+  display:grid;
+  place-items:center;
+  padding:38px 14px 28px;
+}
+#iletisim .cp-lock[data-stage] :is(.lk-top,.cp-unlock),
+#iletisim .cp-lock :is(.cp-name,.cp-welcome)[hidden] {display:none}
+#iletisim .cp-name {
+  position:relative;display:grid;gap:9px;width:min(100%,286px);
+  padding:16px;border:1px solid var(--cp-line);border-radius:16px;
+  background:var(--cp-card);color:var(--cp-text);text-align:left;
+}
+#iletisim .cp-name h3,#iletisim .cp-welcome h3 {margin:0;font:700 22px/1.2 var(--disp)}
+#iletisim .cp-name p {margin:0;font:500 13px/1.35 var(--sans);color:var(--cp-muted)}
+#iletisim .cp-name-label {margin-top:5px;font:650 13px/1.3 var(--sans)}
+#iletisim .cp-name input {
+  width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:8px;
+  border:1px solid var(--cp-line);border-radius:8px;background:transparent;
+  color:var(--cp-text);font:500 16px/1.25 var(--sans);
+}
+#iletisim .cp-name input:focus-visible {outline:2px solid var(--cp-accent);outline-offset:2px}
+#iletisim #cp-name-error:not(:empty) {color:var(--cp-text)}
+#iletisim #cp-name-error:empty {display:none}
+#iletisim .cp-name-actions {display:flex;flex-wrap:wrap;gap:6px}
+#iletisim .cp-name-actions .mini {border-color:var(--cp-line);color:var(--cp-text);padding-inline:9px}
+#iletisim .cp-name-actions .cp-name-next {background:var(--cp-accent);border-color:var(--cp-accent);color:#0c2530}
+#iletisim .cphone[data-theme="light"] .cp-name-actions .cp-name-next {color:#fff}
+#iletisim .cp-welcome {
+  display:grid;justify-items:center;gap:14px;width:100%;color:var(--cp-text);
+  animation:cp-arrive .37s cubic-bezier(.2,.8,.25,1) both;
+}
+#iletisim .cp-welcome svg {width:44px;height:44px;color:var(--cp-accent)}
+#iletisim .cp-welcome h3 {overflow-wrap:anywhere}
+#iletisim .cp-welcome h3:focus {outline:none}
+@keyframes cp-arrive {from {opacity:0;transform:translateY(10px) scale(.94)} to {opacity:1;transform:none}}

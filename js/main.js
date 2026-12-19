@@ -4,8 +4,8 @@
   const root = document.documentElement;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.prototype.slice.call((el || document).querySelectorAll(s));
-  const osReduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let reduced = osReduced || root.classList.contains('az');
+  const motionPreference = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = !!(motionPreference && motionPreference.matches);
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const sstore = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,10 +48,10 @@
   function updateClock() {
     try { clock.textContent = new Intl.DateTimeFormat(loc(), { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date()); }
     catch (e) { clock.textContent = ''; }
-    $$('#tb-time, .cp-time, .lk-clock').forEach(el => { el.textContent = clock.textContent; });
+    $$('#tb-time, #tb-lock .lk-clock').forEach(el => { el.textContent = clock.textContent; });
     let ds = '';
     try { ds = new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' }).format(new Date()); } catch (e) { /* yok */ }
-    $$('.lk-date').forEach(el => { el.textContent = ds; });
+    $$('#tb-lock .lk-date').forEach(el => { el.textContent = ds; });
   }
   setInterval(updateClock, 20000);
 
@@ -238,31 +238,98 @@
   }
   const focusQ = el => { if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* eski */ } };
 
-  /* kilit ekranı: parmak izine dokununca tarar ve açılır */
-  function setupLock(lock, screen, after) {
+  const namePrompt = $('#tb-name-prompt'), nameInput = $('#tb-name-input'), nameError = $('#tb-name-error');
+  const nameSessionKey = 'gk-tablet-name';
+  const cleanTabletName = value => value.replace(/[\u202A-\u202E\u2066-\u2069]/g, '').trim().replace(/\s+/g, ' ').slice(0, 32);
+  let tabletName = '';
+  try {
+    const navigation = performance.getEntriesByType?.('navigation')[0];
+    // A fresh navigation may have an opener's initial copy of session storage.
+    if (navigation?.type === 'reload') tabletName = cleanTabletName(sessionStorage.getItem(nameSessionKey) || '');
+    else sessionStorage.removeItem(nameSessionKey);
+  } catch (e) { /* Storage unavailable: keep the name in this document only. */ }
+  const lockScans = new WeakMap();
+  function paintTabletGreeting() {
+    const name = tbScreen.classList.contains('unlocked') ? tabletName : '';
+    $('#tb-hello-title').textContent = name ? t('tab.helloNamed').replace('{name}', () => name) : t('tab.hello');
+  }
+  function resetNamePrompt() {
+    nameInput.value = '';
+    nameInput.removeAttribute('aria-invalid');
+    nameError.textContent = '';
+  }
+  function hideNamePrompt() {
+    namePrompt.hidden = true;
+    resetNamePrompt();
+  }
+  /* The tablet fingerprint is a local animation, not a credential or an account. */
+  function clearLockScan(lock) {
+    const pending = lockScans.get(lock);
+    if (pending) pending.forEach(clearTimeout);
+    lockScans.delete(lock);
+    lock.classList.remove('scan', 'ok');
+    $('.lk-hint', lock).textContent = t('lock.hint');
+  }
+  function setupLock(lock, screen, after, onScan) {
     const fp = $('.lk-fp', lock);
     fp.addEventListener('click', () => {
-      if (lock.classList.contains('scan')) return;
+      if (lockScans.has(lock)) return;
       lock.classList.add('scan');
       $('.lk-hint', lock).textContent = t('lock.scanning');
-      setTimeout(() => { lock.classList.add('ok'); $('.lk-hint', lock).textContent = t('lock.ok'); }, reduced ? 60 : 950);
-      setTimeout(() => { unlock(lock, screen); if (after) after(); }, reduced ? 140 : 1500);
+      const tint = setTimeout(() => { lock.classList.add('ok'); $('.lk-hint', lock).textContent = t('lock.ok'); }, reduced ? 60 : 950);
+      const finish = setTimeout(() => {
+        if (onScan) { clearLockScan(lock); lock.hidden = true; onScan(); }
+        else { unlock(lock, screen); if (after) after(); }
+      }, reduced ? 140 : 1500);
+      lockScans.set(lock, [tint, finish]);
     });
   }
   function unlock(lock, screen) {
-    lock.hidden = true; lock.classList.remove('scan', 'ok'); $('.lk-hint', lock).textContent = t('lock.hint');
+    clearLockScan(lock); lock.hidden = true;
+    if (lock === tbLock) hideNamePrompt();
     screen.classList.add('unlocked');
+    if (lock === tbLock) paintTabletGreeting();
   }
-  setupLock(tbLock, tbScreen, () => focusQ($('.tb-fold', tbGrid)));
+  setupLock(tbLock, tbScreen, null, () => {
+    if (tabletName) { unlock(tbLock, tbScreen); focusQ($('#tb-hello-title')); return; }
+    resetNamePrompt();
+    namePrompt.hidden = false;
+    focusQ(nameInput);
+  });
+  $('#tb-name-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (namePrompt.hidden) return;
+    const entered = cleanTabletName(nameInput.value);
+    if (!entered) {
+      nameInput.setAttribute('aria-invalid', 'true');
+      nameError.textContent = t('tab.nameError');
+      focusQ(nameInput);
+      return;
+    }
+    tabletName = entered;
+    try { sessionStorage.setItem(nameSessionKey, tabletName); } catch (e) { /* In-memory fallback. */ }
+    unlock(tbLock, tbScreen);
+    focusQ($('#tb-hello-title'));
+  });
+  nameInput.addEventListener('input', () => { nameInput.removeAttribute('aria-invalid'); nameError.textContent = ''; });
+  namePrompt.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); lockTablet(); }
+    else trap(namePrompt, e);
+  });
+  $('#tb-name-cancel').addEventListener('click', lockTablet);
+  // Discard unfinished input; an existing document can keep its own chosen name in the back/forward cache.
+  window.addEventListener('pagehide', resetNamePrompt);
+
   /* tableti yeniden kilitle: ana ekrandaki Kilitle düğmesi ya da kasanın üstündeki kilit tuşu */
   function lockTablet() {
-    if (!tbScreen.classList.contains('unlocked')) { focusQ($('.lk-fp', tbLock)); return; }
+    if (!tbScreen.classList.contains('unlocked') && namePrompt.hidden && !lockScans.has(tbLock)) { focusQ($('.lk-fp', tbLock)); return; }
     const inside = tablet.contains(document.activeElement);
-    goHome();
+    hideNamePrompt(); goHome();
     tbScreen.classList.remove('unlocked');
-    tbLock.classList.remove('scan', 'ok', 'in'); void tbLock.offsetWidth;
+    paintTabletGreeting();
+    clearLockScan(tbLock);
+    tbLock.classList.remove('in'); void tbLock.offsetWidth;
     tbLock.hidden = false; tbLock.classList.add('in');
-    $('.lk-hint', tbLock).textContent = t('lock.hint');
     const h = decodeURIComponent(location.hash.slice(1));
     if (FOLDERS.includes(h.split('/')[0]) || isHomeApp(h) || h.indexOf('yazi-') === 0) setHash('tablet');
     if (inside) focusQ($('.lk-fp', tbLock));
@@ -270,9 +337,9 @@
   $('#tb-lockbtn').addEventListener('click', lockTablet);
   $('#tb-note-list').addEventListener('click', e => { if (e.target.closest('a')) $('#tb-announcements').open = false; });
   $('#tb-key').addEventListener('click', () => { const k = $('#tb-key'); k.classList.remove('press'); void k.offsetWidth; k.classList.add('press'); lockTablet(); });
-  setupLock($('#cp-lock'), $('#cp-screen'), () => focusQ($('#cp-screen .cp-act')));
 
   function renderHome() {
+    paintTabletGreeting();
     tbGrid.innerHTML = FOLDERS.map(f => {
       const apps = folderApps(f), n = f === 'blog' ? POSTS.filter(p => p.kind !== 'note').length : 0;
       return '<button class="tb-fold" type="button" data-folder="' + f + '" style="--g1:' + FCOL[f][0] + ';--g2:' + FCOL[f][1] + '">' +
@@ -941,24 +1008,6 @@
     $('#tl-fill').style.width = pct(now) + '%';
   }
 
-  /* ---------- iletişim ---------- */
-  const status = $('#copy-status');
-  function bindCopy(scope) {
-    $$('[data-copy]', scope).forEach(b => b.addEventListener('click', () => {
-      const show = msg => { b.textContent = msg; status.textContent = msg; setTimeout(() => { b.textContent = t('contact.copy'); }, 1800); };
-      try { navigator.clipboard.writeText(b.getAttribute('data-copy')).then(() => show(t('contact.copied')), () => show(t('contact.copyFail'))); }
-      catch (e) { show(t('contact.copyFail')); }
-    }));
-  }
-  bindCopy(document);
-  $('#phone-btn').addEventListener('click', () => {
-    const n = '51 94 477 3350'.split('').reverse().join('');
-    const slot = $('#phone-slot');
-    slot.innerHTML = '<a href="tel:+9' + n.replace(/\s/g, '') + '">' + n + '</a><button class="mini" type="button" data-copy="' + n + '" data-i18n="contact.copy">' + esc(t('contact.copy')) + '</button>';
-    bindCopy(slot);
-    $('a', slot).focus();
-  });
-
   /* ---------- hakkımda: büyüteç, Linux masaüstü, kurulum animasyonu ---------- */
   {
     const sahne = $('#ab-sahne'), app = $('#ab-app'), out = $('#ab-out'), kapat = $('#ab-kapat');
@@ -1076,30 +1125,13 @@
   const h0 = location.hash.slice(1);
   if (h0 && h0 !== 'terminal' && h0 !== 'tablet' && !isHomeApp(h0) && FOLDERS.indexOf(h0.split('/')[0]) < 0 && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
   boot(() => { decrypt(); });
-  const net = typeof initNetwork === 'function' ? initNetwork($('#net'), { reduced: reduced }) : null;
+  const networkOptions = { reduced };
+  const net = typeof initNetwork === 'function' ? initNetwork($('#net'), networkOptions) : null;
+  if (motionPreference && motionPreference.addEventListener) motionPreference.addEventListener('change', event => {
+    reduced = networkOptions.reduced = event.matches;
+    if (net) { if (reduced) net.stop(); else net.start(); }
+  });
 
-  /* ---------- hareketi azalt: cihaz ayarına ek olarak sitedeki düğme ---------- */
-  {
-    const btn = $('#hareket-btn');
-    const paint = () => {
-      const on = root.classList.contains('az');
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.setAttribute('data-i18n', on ? 'motion.on' : 'motion.off');
-      btn.textContent = t(on ? 'motion.on' : 'motion.off');
-    };
-    if (osReduced) btn.hidden = true;
-    else {
-      paint();
-      btn.addEventListener('click', () => {
-        const on = !root.classList.contains('az');
-        root.classList.toggle('az', on); store('gk_az', on ? '1' : '0');
-        reduced = on;
-        if (net) { if (on) net.stop(); else net.start(); }
-        paint();
-        if (window.Settings && curApp === 'ayarlar') Settings.show();
-      });
-    }
-  }
 }
 
 /* çevrimdışı destek: siteyi bir kez açan, bağlantı kopsa da açabilir */

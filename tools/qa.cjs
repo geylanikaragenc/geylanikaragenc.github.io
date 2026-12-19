@@ -41,9 +41,9 @@ async function exercise(browser, base, viewport) {
   await page.locator('#lang-btn').click();
   assert.equal(await page.title(),'Geylani Karagenç · Cybersecurity and Software');
   await same(page.locator('#quick-cv'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
-  await same(page.locator('#iletisim a[download]'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
+  await same(page.locator('#cp-docs a[download][hreflang=en]'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
   await page.locator('#lang-btn').click();
-  await same(page.locator('#iletisim a[download]'),'href','cv/Geylani-Karagenc-CV.pdf');
+  await same(page.locator('#cp-docs a[download][hreflang=tr]'),'href','cv/Geylani-Karagenc-CV.pdf');
   assert.equal(await page.locator('#work, #files, #fetch-projects, #ask').count(),0);
   assert.equal(await page.locator('.hero-in .ctas > a').count(),3);
   assert.equal(await page.locator('#projeler').count(),1);
@@ -189,6 +189,8 @@ async function notices(browser,base) {
   assert.equal(await screen.evaluate(e=>e.classList.contains('unlocked')),false);
   await lock.getByRole('button',{name:'Parmak iziyle kilidi aç'}).click();
   await lock.waitFor({state:'hidden'});
+  await page.locator('#tb-name-input').fill('Test');
+  await page.locator('#tb-name-form').getByRole('button',{name:'Devam et'}).click();
   await page.locator('#tb-announcements summary').click();
   const list=page.locator('#tb-note-list');
   assert.equal(await list.locator('li').count(),3);
@@ -213,6 +215,8 @@ async function shortcuts(browser,base,viewport) {
   const lock=page.locator('#tb-lock'),grid=page.locator('#tb-grid');
   await lock.getByRole('button',{name:'Parmak iziyle kilidi aç'}).click();
   await lock.waitFor({state:'hidden'});
+  await page.locator('#tb-name-input').fill('Test');
+  await page.locator('#tb-name-form').getByRole('button',{name:'Devam et'}).click();
   assert.equal(await grid.locator('[data-folder="araclar"]').count(),0);
   assert.equal(await grid.locator('[data-folder]').count(),5);
   assert.equal(await grid.locator('[data-home-app]').count(),2);
@@ -225,6 +229,7 @@ async function shortcuts(browser,base,viewport) {
   await grid.getByRole('button',{name:'Ayarlar'}).click();
   await page.waitForURL('**/#ayarlar');
   assert.ok(await page.locator('#st-body button').count()>0);
+  assert.equal(await page.getByText(/Hareketi azalt|Hareket azaltıldı|Reduce motion|Motion reduced/i).count(),0);
   await page.locator('#tb-back').click();
   await page.waitForURL('**/#tablet');
   assert.equal(await page.locator('#tq-in,#tq-res').count(),0);
@@ -381,6 +386,101 @@ async function skills(browser,base,viewport){
   console.log('PASS: four skill apps share one layout at '+viewport.width+' px');
   await ctx.close();
 }
+async function tabletName(browser,base){
+  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  const page=await ctx.newPage();
+  const sent=[];page.on('request',r=>sent.push([r.url(),r.postData()]));
+  const enter=async target=>target.locator('#tb-lock .lk-fp').click();
+  await page.goto(base+'/#tablet');
+  await enter(page);
+  const field=page.locator('#tb-name-input');
+  await field.fill('Mavi Misafir');
+  await field.press('Enter');
+  const title=page.locator('#tb-hello-title');
+  await page.getByText('Mavi Misafir, zihnime ve hayatıma hoş geldin.',{exact:true}).waitFor();
+  assert.equal(await field.inputValue(),'');
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('gk-tablet-name')),'Mavi Misafir');
+  assert.equal(await page.evaluate(()=>Object.values(localStorage).some(x=>x.includes('Mavi Misafir'))),false);
+
+  await page.locator('#tb-lockbtn').click();
+  assert.ok(!(await title.textContent()).includes('Misafir'));
+  await enter(page);
+  await title.waitFor({state:'visible'});
+  assert.equal(await field.isVisible(),false);
+  await page.reload();
+  await enter(page);
+  await title.waitFor();
+  assert.ok((await title.textContent()).startsWith('Mavi Misafir,'));
+
+  const other=await ctx.newPage();
+  await other.goto(base+'/#tablet');
+  await enter(other);
+  await other.locator('#tb-name-input').waitFor();
+  assert.equal(await other.locator('#tb-name-input').inputValue(),'');
+  await other.close();
+  const popupEvent=page.waitForEvent('popup');
+  await page.evaluate(url=>{window.open(url,'_blank');},base+'/#tablet');
+  const popup=await popupEvent;
+  await popup.waitForLoadState();
+  assert.deepEqual(await popup.evaluate(()=>[performance.getEntriesByType('navigation')[0]?.type,sessionStorage.getItem('gk-tablet-name'),!!window.opener]),['navigate',null,true]);
+  await enter(popup);
+  await popup.locator('#tb-name-input').waitFor();
+  assert.equal(await popup.evaluate(()=>sessionStorage.getItem('gk-tablet-name')),null);
+  await popup.close();
+  assert.ok((await title.textContent()).startsWith('Mavi Misafir,'));
+  assert.ok(!JSON.stringify(sent).includes('Mavi Misafir'));
+  assert.match(page.url(),/#tablet$/);
+  console.log('PASS: tab-only greeting across relock/reload, independent new tab, no server requests with the name');
+  await ctx.close();
+}
+async function contactPhone(browser,base,viewport){
+  const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  const page=await ctx.newPage();
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/#iletisim');
+  const phone=page.locator('.cphone'), lock=phone.locator('#cp-lock');
+  await lock.getByRole('button',{name:'Parmak iziyle kilidi aç'}).click();
+  const input=phone.locator('#cp-name-input');
+  await input.fill('Telefon Misafiri');
+  await input.press('Enter');
+  await phone.getByText('Hoş geldin, Telefon Misafiri.',{exact:true}).waitFor();
+  await lock.waitFor({state:'hidden'});
+  assert.equal(await phone.locator('.cp-acts > :is(a,details)').count(),7);
+  assert.equal(await phone.locator('.cgrid').count(),0);
+  await page.waitForFunction(()=>document.querySelector('.cphone img.cp-av')?.naturalWidth===256);
+  const mail=phone.locator('#cp-mail summary');
+  await mail.click();
+  assert.equal(await phone.locator('#cp-mail a[href^=mailto]').count(),2);
+  await phone.getByRole('link',{name:'Kişisel',exact:true}).waitFor();
+  await phone.getByRole('link',{name:'Okul',exact:true}).press('Escape');
+  assert.equal(await phone.locator('#cp-mail').evaluate(e=>e.open),false);
+  await phone.locator('#cp-dial summary').click();
+  await phone.locator('#phone-btn').click();
+  assert.equal(await phone.locator('#cp-dial a[href^="tel:"]').count(),1);
+  await phone.locator('#cp-docs summary').click();
+  assert.equal(await phone.locator('#cp-docs a[download]').count(),2);
+  await phone.locator('#cp-settings summary').click();
+  await phone.locator('[name=cp-theme][value=light]').check();
+  await phone.locator('[name=cp-lang][value=en]').check();
+  await same(phone,'data-theme','light');
+  await same(phone,'lang','en');
+  assert.equal(await page.locator('html').getAttribute('lang'),'tr');
+  await phone.getByText('Documents',{exact:true}).waitFor();
+  await phone.locator('#cp-home-lock').click();
+  await lock.getByRole('button',{name:'Unlock with fingerprint'}).waitFor();
+  assert.equal(await phone.locator('#cp-dial a[href^="tel:"]').count(),0);
+  await lock.getByRole('button',{name:'Unlock with fingerprint'}).click();
+  await phone.getByText('Welcome, Telefon Misafiri.',{exact:true}).waitFor();
+  await lock.waitFor({state:'hidden'});
+  assert.equal(await page.locator('#tablet-dev .tb-screen.unlocked').count(),0);
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('gk-tablet-name')),null);
+  await checkWidth(page);
+  assert.deepEqual(errors,[]);
+  console.log('PASS: independent phone apps, settings, greeting and photo at '+viewport.width+' px');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   const page=await ctx.newPage();
@@ -429,6 +529,9 @@ async function offline(browser,base) {
     await games(browser,base,{width:390,height:844},true);
     await skills(browser,base,{width:320,height:700});
     await skills(browser,base,{width:1366,height:900});
+    await tabletName(browser,base);
+    await contactPhone(browser,base,{width:320,height:700});
+    await contactPhone(browser,base,{width:1366,height:900});
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

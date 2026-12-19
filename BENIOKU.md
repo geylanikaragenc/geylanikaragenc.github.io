@@ -13,7 +13,7 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `js/blogstore.js`, `js/passkey.js` | Blog verisi; yazılar Supabase'de durur, yazma yalnızca site sahibinin girişiyle |
 | `data/posts.json` | Eski yazılar için yedek kaynak |
 | `js/achv.js` | Tablet ana ekranı > Başarımlar: açılınca köşede bildirim; Konami kodu sürprizi. Kayıt yalnızca tarayıcıda (`gk.achv`). Yeni başarım için `LIST`e ekle, `ac.<id>` ve `ac.<id>.d` metinlerini iki dile yaz, `Achv.unlock(id)` çağır |
-| `js/settings.js` | Tablet ana ekranı > Ayarlar: tema (koyu, açık, cihaza göre), tablet duvar kâğıdı (`gk_wall`), hareketi azalt, dil, bu tarayıcıdaki oyun verilerini silme. Tema `gk_theme` anahtarında; sınıfı sayfa çizilmeden `js/early.js` koyar |
+| `js/settings.js` | Tablet ana ekranı > Ayarlar: tema (koyu, açık, cihaza göre), tablet duvar kâğıdı (`gk_wall`), dil, bu tarayıcıdaki oyun verilerini silme. Tema `gk_theme` anahtarında; sınıfı sayfa çizilmeden `js/early.js` koyar |
 | `css/light.css` | Açık tema: `html.light` altında renk değişkenleri ve koyu yüzeylerin açık karşılıkları. Terminal, oyunlar, telefonlar ve kilit ekranı "koyu ada" olarak koyu kalır; yeni bir koyu ekran eklersen oradaki listeye ekle |
 | `.well-known/security.txt` | Güvenlik açığı bildirme iletişimi (RFC 9116); `Expires` tarihi dolmadan yenile |
 | `gizli/` | Mini CTF bayraklarından biri (robots.txt'de bilerek gizlenmiş) |
