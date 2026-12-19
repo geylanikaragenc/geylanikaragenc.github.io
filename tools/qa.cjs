@@ -227,14 +227,14 @@ async function shortcuts(browser,base,viewport) {
   assert.ok(await page.locator('#st-body button').count()>0);
   await page.locator('#tb-back').click();
   await page.waitForURL('**/#tablet');
-  const search=page.locator('#tq-in');
-  await search.fill('terminal');
-  assert.equal(await page.locator('#tq-res button').count(),0);
-  await search.fill('günün bulmacası');
-  assert.equal(await page.locator('#tq-res button').count(),0);
-  await search.fill('ayarlar');
-  await page.locator('#tq-res').getByRole('button',{name:/Ayarlar/}).click();
-  await page.waitForURL('**/#ayarlar');
+  assert.equal(await page.locator('#tq-in,#tq-res').count(),0);
+  const shortcut=grid.getByRole('link',{name:/QuaTro Studios/});
+  await same(shortcut,'href','https://quatrostudios.com/');
+  await same(shortcut,'target','_blank');
+  await grid.getByRole('button',{name:'Projeler',exact:true}).click();
+  assert.deepEqual(await page.locator('#tf-grid [data-app]').evaluateAll(a=>a.map(e=>e.dataset.app)),['quatro','codlab']);
+  await page.goto(base+'/#projeler/tablepay');
+  await page.locator('#tp-phone').waitFor();
   await page.goto(base+'/#araclar/basarim');
   await page.waitForURL('**/#basarim');
   await page.goto(base+'/#araclar/terminal');
@@ -243,7 +243,7 @@ async function shortcuts(browser,base,viewport) {
   assert.equal(await page.locator('#term[role=dialog]').count(),1);
   assert.deepEqual(errors,[]);
   await checkWidth(page);
-  console.log('PASS: standalone shortcuts, preserving badges, search, shortcuts at '+viewport.width+' px');
+  console.log('PASS: standalone shortcuts, preserving badges, trimmed project folders, shortcuts at '+viewport.width+' px');
   await ctx.close();
 }
 async function games(browser,base,viewport,full) {

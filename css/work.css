@@ -27,3 +27,8 @@ html[lang=tr] .gk-new span[lang=en],html[lang=en] .gk-new span[lang=tr],.gk-new 
   .bar.open .ticker{visibility:hidden}
   .bar.open .links{max-height:calc(100dvh - 60px);overflow-y:auto}
 }
+
+/* Tablet launcher: standalone website shortcut. */
+.tb-fold.tb-web-app,.tb-fold.tb-web-app:hover{color:var(--ink);text-decoration:none}
+.tb-fold.tb-web-app .tb-glyph{width:clamp(56px,7vw,76px)}
+.tb-fold.tb-web-app:is(:hover,:focus-visible) .tb-glyph{transform:translateY(-3px) scale(1.04)}

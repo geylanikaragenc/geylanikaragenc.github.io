@@ -133,28 +133,7 @@
 .st-clear.st-armed{border-color:var(--coral);color:var(--coral)}
 .light .st-group{background:#fff}
 
-/* tablette arama */
 .tb-home{min-height:0}
-.tb-home.tq-on{justify-content:flex-start}
-.tb-home.tq-on .tb-hello b{font-size:clamp(28px,4vw,44px)}
-.tq{position:relative;width:100%;max-width:460px;margin:0 auto}
-.tq-ic{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mut);pointer-events:none}
-.tq-in{width:100%;box-sizing:border-box;padding:12px 16px 12px 44px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.07);color:var(--ink);font:500 15px/1.3 var(--sans);backdrop-filter:blur(8px);-webkit-appearance:none;appearance:none}
-.tq-in::placeholder{color:var(--mut);opacity:1}
-.tq-in:focus{outline:none;border-color:var(--aqua);box-shadow:0 0 0 3px rgba(86,224,203,.22)}
-.tq-res{display:grid;gap:6px;width:100%;max-width:560px;min-height:0;margin:0 auto;padding:2px;list-style:none;overflow:auto}
-.tq-res[hidden]{display:none}
-.tq-hit{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:1px solid transparent;border-radius:14px;background:rgba(255,255,255,.05);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.tq-hit:hover,.tq-hit:focus-visible{background:rgba(86,224,203,.12);border-color:rgba(86,224,203,.45)}
-.tq-glyph{--g1:#56e0cb;--g2:#2b7fff;position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:26%;color:#fff;background:linear-gradient(145deg,var(--g1),var(--g2))}
-.tq-glyph svg{width:50%;height:50%}
-.tq-glyph .ic-q{font-size:18px}
-.tq-txt{display:flex;flex-direction:column;min-width:0}
-.tq-txt b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tq-txt small{color:var(--mut);font-size:12.5px}
-.tq-none{padding:18px;text-align:center;color:var(--mut)}
-.tq-glyph .ic-lock{width:16px;height:16px;right:-3px;bottom:-3px}
-.tq-ic{z-index:1}
 
 /* tablet duvar kâğıtları (Ayarlar). Aurora varsayılan, style.css'te */
 html[data-wall=gece] .tb-screen{background:radial-gradient(70% 60% at 20% 12%,rgba(99,102,241,.38),transparent 60%),radial-gradient(60% 60% at 88% 88%,rgba(236,72,153,.22),transparent 60%),radial-gradient(40% 40% at 70% 20%,rgba(56,189,248,.14),transparent 60%),#070a1c}

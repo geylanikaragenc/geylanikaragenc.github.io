@@ -203,9 +203,8 @@
     const line = String(p.text || '').split('\n').map(s => s.replace(/[#*_`>\[\]()!-]/g, '').trim()).find(Boolean) || '';
     return line.length > 24 ? line.slice(0, 23).trim() + '…' : line;
   };
-  function folderApps(f) {
-    if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: t('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] })).concat([{ id: 'soft', name: t('skills.soft'), ic: IC.soft, c: PAL[4] }]);
-    if (f === 'projeler') return [
+  // Keep the old project routes available to inbound links, without listing them in the tablet.
+  const projectApps = () => [
       { id: 'studio', name: 'QuaTro Studios', ic: IC.studio, c: ['#7c3aed', '#facc15'] },
       { id: 'quatro', name: 'Cyber Simulator', ic: IC.quatro, c: ['#0ea5a4', '#1e3a8a'] },
       { id: 'codlab', name: 'QuaTro Codlab', ic: IC.codlab, c: ['#8b5cf6', '#ec4899'] },
@@ -213,6 +212,9 @@
       { id: 'tablepay', name: 'TablePay', ic: IC.tablepay, c: ['#c8693f', '#7c2d12'] },
       { id: 'rs', name: t('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] },
       { id: 'demolar', name: t('app.demos'), ic: IC.demolar, c: ['#64748b', '#0ea5e9'] }];
+  function folderApps(f) {
+    if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: t('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] })).concat([{ id: 'soft', name: t('skills.soft'), ic: IC.soft, c: PAL[4] }]);
+    if (f === 'projeler') return projectApps().filter(a => a.id === 'quatro' || a.id === 'codlab');
     if (f === 'egitim') return [
       { id: 'okul', name: t('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: t('app.courses'), ic: IC.dersler, c: PAL[0] },
       { id: 'sertifika', name: t('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: t('edu.langs'), ic: IC.diller, c: PAL[4] }];
@@ -221,6 +223,7 @@
     if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: t('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
     return [];
   }
+  const studioShortcut = { id: 'studio', name: 'QuaTro Studios', ic: IC.studio, c: ['#7c3aed', '#facc15'] };
   const HOME_APP_IDS = ['basarim', 'ayarlar'];
   const homeApps = () => [
     { id: 'basarim', name: t('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] },
@@ -262,7 +265,7 @@
   function lockTablet() {
     if (!tbScreen.classList.contains('unlocked')) { focusQ($('.lk-fp', tbLock)); return; }
     const inside = tablet.contains(document.activeElement);
-    goHome(); tqClear();
+    goHome();
     tbScreen.classList.remove('unlocked');
     tbLock.classList.remove('scan', 'ok', 'in'); void tbLock.offsetWidth;
     tbLock.hidden = false; tbLock.classList.add('in');
@@ -285,7 +288,8 @@
     }).join('') + homeApps().map(a =>
       '<button class="tb-fold" type="button" data-home-app="' + a.id + '">' +
       glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>'
-    ).join('');
+    ).join('') + '<a class="tb-fold tb-web-app" href="https://quatrostudios.com/" target="_blank" rel="noopener noreferrer">' +
+      glyph(studioShortcut, 'tb-glyph') + '<span class="tb-name">' + studioShortcut.name + ' <span aria-hidden="true">↗</span></span></a>';
   }
   function renderFolder() {
     tfTitle.textContent = t(FNAME[curFolder]);
@@ -310,7 +314,7 @@
     $$('[data-part]', sec).forEach(el => { const p = el.getAttribute('data-part').split(' '); el.hidden = !(p.indexOf('*') >= 0 || p.indexOf(part) >= 0); });
     $$('.wrap > *', sec).forEach(el => { if (!el.hasAttribute('data-part')) el.hidden = true; });
   }
-  function appName(f, id) { const a = (isHomeApp(f) ? homeApps() : folderApps(f)).find(x => x.id === id); return a ? a.name : t(FNAME[f]); }
+  function appName(f, id) { const a = (isHomeApp(f) ? homeApps() : f === 'projeler' ? projectApps() : folderApps(f)).find(x => x.id === id); return a ? a.name : t(FNAME[f]); }
   function openApp(f, id, scroll) {
     if (f === 'blog' && id === 'giris') { openFolder('blog', false); location.hash = 'terminal'; return; }
     if (curApp && curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
@@ -350,7 +354,6 @@
   }
   function tbRefresh() {
     renderHome();
-    if (typeof tqIn !== 'undefined' && tqIn) { tqIn.placeholder = t('tq.ph'); tqRender(); }
     if (curApp) {
       tbTitle.textContent = appName(curFolder, curApp);
       tbBackLbl.textContent = t(isHomeApp(curFolder) ? 'tab.home' : FNAME[curFolder]);
@@ -391,96 +394,6 @@
   });
   arrowNav(tbGrid, '.tb-fold'); arrowNav(tfGrid, '.tf-app');
   renderHome();
-
-  /* ---------- tablette arama: uygulama, klasör, oyun, ders, yetenek, yazı ---------- */
-  const tqIn = $('#tq-in'), tqRes = $('#tq-res'), tqStat = $('#tq-stat');
-  const TQ_FOLD = SV('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>');
-  /* uygulamaların adında geçmeyen ama aranabilecek sözcükler */
-  const TQ_ALIAS = {
-    'ayarlar': 'tema theme açık koyu karanlık light dark dil language hareket motion settings veri',
-    'basarim': 'rozet badge achievement ödül',
-    'egitim/sertifika': 'btk certificate belge',
-    'egitim/diller': 'ingilizce english türkçe turkish b2 language',
-    'egitim/okul': 'üniversite university school kampüs',
-    'egitim/dersler': 'course ders kurs',
-    'blog/hepsi': 'yazılar posts notlar notes',
-    'blog/giris': 'login yönetici admin',
-    'projeler/demolar': 'demo örnek',
-    'projeler/rs': 'restoran restaurant'
-  };
-  const TQ_MAP = { 'ı': 'i', 'İ': 'i', 'ş': 's', 'ğ': 'g', 'ü': 'u', 'ö': 'o', 'ç': 'c', 'â': 'a', 'î': 'i', 'û': 'u' };
-  const tqNorm = s => String(s || '').toLocaleLowerCase('tr').replace(/[ıİşğüöçâîû]/g, c => TQ_MAP[c]);
-  function tqIndex() {
-    const out = [];
-    FOLDERS.forEach(f => {
-      const fname = t(FNAME[f]);
-      out.push({ f: f, id: '', name: fname, sub: t('tq.folder'), ic: TQ_FOLD, c: FCOL[f], keys: '' });
-      folderApps(f).forEach(a => out.push({ f: f, id: a.id, name: a.name, sub: fname, ic: a.ic, c: a.c, lock: a.lock, keys: TQ_ALIAS[f + '/' + a.id] || '' }));
-    });
-    homeApps().forEach(a => out.push({ f: a.id, id: a.id, name: a.name, sub: t('tab.home'), ic: a.ic, c: a.c, keys: TQ_ALIAS[a.id] || '' }));
-    const ySub = t(FNAME.yetenekler);
-    SKILLS.forEach((g, i) => g.items.forEach(it => out.push({ f: 'yetenekler', id: g.cat, name: pick(it.n), sub: ySub + ' · ' + t('cat.' + g.cat), ic: IC[g.cat], c: PAL[i], keys: (it.n.tr || '') + ' ' + (it.n.en || '') })));
-    const dSub = t(FNAME.egitim) + ' · ' + t('app.courses');
-    if (typeof COURSES !== 'undefined') Object.keys(COURSES).forEach(k => (COURSES[k] || []).forEach(c => {
-      const str = typeof c === 'string';
-      const nm = str ? c : (c.c ? c.c + ' ' : '') + pick(c);
-      out.push({ f: 'egitim', id: 'dersler', name: nm, sub: dSub, ic: IC.dersler, c: PAL[0], keys: str ? '' : (c.tr || '') + ' ' + (c.en || '') });
-    }));
-    return out;
-  }
-  function tqSearch(q) {
-    const nq = tqNorm(q).trim(); if (!nq) return [];
-    const words = nq.split(/\s+/), seen = {}, hits = [];
-    tqIndex().forEach((r, i) => {
-      const nn = tqNorm(r.name), nk = tqNorm(r.keys), hay = nn + ' ' + tqNorm(r.sub) + ' ' + nk;
-      if (!words.every(w => hay.indexOf(w) >= 0)) return;
-      let sc = 4;
-      if (nn.indexOf(nq) === 0) sc = 0;
-      else if ((' ' + nn).indexOf(' ' + words[0]) >= 0) sc = 1;
-      else if (nn.indexOf(words[0]) >= 0) sc = 2;
-      else if ((' ' + nk).indexOf(' ' + words[0]) >= 0) sc = 3;
-      const key = r.f + '/' + r.id + '/' + nn; if (seen[key]) return; seen[key] = 1;
-      hits.push({ r: r, sc: sc, i: i });
-    });
-    hits.sort((a, b) => a.sc - b.sc || a.i - b.i);
-    return hits.slice(0, 12).map(h => h.r);
-  }
-  function tqRender() {
-    const q = tqIn.value, on = !!q.trim();
-    tbHome.classList.toggle('tq-on', on);
-    tbGrid.hidden = on; tqRes.hidden = !on;
-    if (!on) { tqRes.innerHTML = ''; tqStat.textContent = ''; return; }
-    const hits = tqSearch(q);
-    tqRes.innerHTML = hits.length ? hits.map(r => '<li><button class="tq-hit" type="button" data-f="' + r.f + '" data-id="' + esc(r.id) + '">' + glyph(r, 'tq-glyph') +
-      '<span class="tq-txt"><b>' + esc(r.name) + '</b><small>' + esc(r.sub) + '</small></span></button></li>').join('')
-      : '<li class="tq-none">' + esc(t('tq.none')) + '</li>';
-    tqStat.textContent = hits.length ? t('tq.count').replace('{n}', hits.length) : t('tq.none');
-  }
-  function tqClear() { tqIn.value = ''; tqRender(); }
-  function tqOpen(b) {
-    const f = b.getAttribute('data-f'), id = b.getAttribute('data-id');
-    tqClear(); target = null;
-    if (isHomeApp(f)) { setHash(f); openApp(f, f); return; }
-    if (!id) { setHash(f); openFolder(f); return; }
-    if (f === 'blog' && id === 'giris') { openFolder('blog', false); location.hash = 'terminal'; return; }
-    setHash(f + '/' + id); openApp(f, id);
-  }
-  tqIn.placeholder = t('tq.ph');
-  tqIn.addEventListener('input', tqRender);
-  tqIn.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { const b = $('.tq-hit', tqRes); if (b) { e.preventDefault(); b.focus(); } }
-    else if (e.key === 'Enter') { const b = $('.tq-hit', tqRes); if (b) { e.preventDefault(); tqOpen(b); } }
-    else if (e.key === 'Escape' && tqIn.value) { e.preventDefault(); e.stopPropagation(); tqClear(); }
-  });
-  tqRes.addEventListener('click', e => { const b = e.target.closest('.tq-hit'); if (b) tqOpen(b); });
-  tqRes.addEventListener('keydown', e => {
-    const items = $$('.tq-hit', tqRes), i = items.indexOf(document.activeElement); if (i < 0) return;
-    if (e.key === 'ArrowDown' && i < items.length - 1) { e.preventDefault(); items[i + 1].focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) items[i - 1].focus(); else tqIn.focus(); }
-    else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
-    else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tqClear(); tqIn.focus(); }
-  });
 
   /* ---------- blog (tablette) ---------- */
   function renderBlog() {
