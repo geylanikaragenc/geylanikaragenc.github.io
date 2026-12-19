@@ -1,0 +1,1 @@
+{"name":"gk-community-draft","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node --test"},"dependencies":{"@supabase/supabase-js":"2.120.1"},"devDependencies":{"playwright":"1.66.1","vite":"8.4.4"}}
