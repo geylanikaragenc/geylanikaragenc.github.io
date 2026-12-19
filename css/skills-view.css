@@ -1,0 +1,26 @@
+/* All four tablet skill apps share this category and skill-card layout. */
+#yetenekler #sk-grid{margin:0}
+#yetenekler .ska{--skill-accent:var(--aqua);--skill-second:#497eff;container-type:inline-size}
+#yetenekler .ska[data-skill-theme="dev"]{--skill-accent:#b8a6ff;--skill-second:#8e67df}
+#yetenekler .ska[data-skill-theme="ops"]{--skill-accent:#92cbff;--skill-second:#3086bd}
+#yetenekler .ska[data-skill-theme="soft"]{--skill-accent:#a5e2a6;--skill-second:#358a62}
+.light #yetenekler .ska[data-skill-theme="dev"]{--skill-accent:#6842a8}
+.light #yetenekler .ska[data-skill-theme="ops"]{--skill-accent:#275b94}
+.light #yetenekler .ska[data-skill-theme="soft"]{--skill-accent:#246348}
+#yetenekler .ska-head{gap:14px;margin-bottom:14px;padding:clamp(14px,3cqi,24px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,color-mix(in srgb,var(--skill-accent) 11%,transparent),transparent 60%),var(--bg2)}
+#yetenekler .ska-head>div{min-width:0}
+#yetenekler .ska-head h2{margin:0;font:700 clamp(19px,3.3cqi,29px)/1.15 var(--disp);color:var(--ink);overflow-wrap:anywhere}
+#yetenekler .ska-head p{font:400 14px/1.5 var(--sans);margin-top:5px;overflow-wrap:anywhere}
+#yetenekler .ska-ic{width:clamp(42px,9cqi,54px);height:clamp(42px,9cqi,54px);border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--skill-accent) 20%,var(--bg2)),var(--bg3));color:var(--skill-accent);border:1px solid color-mix(in srgb,var(--skill-second) 45%,var(--line))}
+#yetenekler .ska-ic svg{width:56%;height:56%}
+#yetenekler .ska-stats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:0;list-style:none}
+#yetenekler .ska-stats li{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--mut);font:500 12px/1.35 var(--sans)}
+#yetenekler .ska-stats span{display:inline;color:var(--ink);padding:0;border:0;background:none;font:700 13px/1 var(--mono);font-variant-numeric:tabular-nums}
+#yetenekler .ska-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:9px}
+#yetenekler .ska-it{min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg2);animation:none}
+#yetenekler .ska-it:hover{transform:none;border-color:color-mix(in srgb,var(--skill-accent) 65%,var(--line))}
+#yetenekler .ska-n{align-items:center;flex-wrap:wrap;gap:5px 9px}
+#yetenekler .ska-n h3{margin:0;font:650 16px/1.3 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+#yetenekler .ska-n .ska-badge{flex:0 1 auto;white-space:normal;font:600 11px/1.35 var(--sans)}
+#yetenekler .ska-it.personal .ska-badge{background:color-mix(in srgb,var(--skill-accent) 17%,transparent);color:var(--skill-accent)}
+#yetenekler .ska-it p{margin:7px 0 0;font:400 14px/1.5 var(--sans);overflow-wrap:anywhere}

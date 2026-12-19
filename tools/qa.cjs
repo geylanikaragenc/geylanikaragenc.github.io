@@ -355,6 +355,32 @@ async function games(browser,base,viewport,full) {
   console.log('PASS: all ten games and nine completion flows, keyboard, replay and scores');
   await ctx.close();
 }
+async function skills(browser,base,viewport){
+  const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  const page=await ctx.newPage();
+  await page.goto(base+'/#yetenekler');
+  const choices=page.locator('#tf-grid [data-app]');
+  assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(e=>e.dataset.app)),['sec','dev','ops','soft']);
+  for(const id of ['sec','dev','ops','soft']){
+    await choices.first().waitFor();
+    await page.locator('#tf-grid [data-app="'+id+'"]').click();
+    const panel=page.locator('#sk-grid article:visible');
+    await panel.waitFor();
+    await same(panel,'data-skill-theme',id);
+    assert.ok(await panel.locator('.ska-list li').count()>0);
+    assert.ok(await panel.locator('.ska-stats li').count()>0);
+    if(id==='soft'){
+      assert.equal(await panel.locator('.ska-n h3').count(),4);
+      assert.equal(await panel.locator('.ska-n .ska-badge').filter({hasText:'Kişisel beceri'}).count(),4);
+    }
+    await checkWidth(page);
+    await page.locator('#tb-back').click();
+    await page.waitForURL('**/#yetenekler');
+  }
+  console.log('PASS: four skill apps share one layout at '+viewport.width+' px');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   const page=await ctx.newPage();
@@ -401,6 +427,8 @@ async function offline(browser,base) {
     await shortcuts(browser,base,{width:1366,height:900});
     await games(browser,base,{width:320,height:700},false);
     await games(browser,base,{width:390,height:844},true);
+    await skills(browser,base,{width:320,height:700});
+    await skills(browser,base,{width:1366,height:900});
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

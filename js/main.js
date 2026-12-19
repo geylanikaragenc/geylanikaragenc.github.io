@@ -111,30 +111,23 @@
     stack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>'
   };
   const grid = $('#sk-grid');
-  const hintHTML = () => '<span class="pr" aria-hidden="true">$</span><span>' + esc(t('skills.hint')) + '</span>';
+  const skillStates = { used: 'skills.used', learning: 'skills.learning', personal: 'skills.personal' };
   function renderSkills() {
     grid.innerHTML = SKILLS.map(g => {
-      const used = g.items.filter(x => x.s === 'used').length, learn = g.items.length - used;
-      return '<article class="ska" data-part="' + g.cat + '"><header class="ska-head"><span class="ska-ic">' + ICONS[g.icon] + '</span><div><h3>' + esc(t('cat.' + g.cat)) + '</h3><p>' + esc(t('cat.' + g.cat + 'd')) + '</p></div></header>' +
-        '<div class="ska-stats"><span class="used"><b>' + used + '</b>' + esc(t('skills.used')) + '</span><span class="learning"><b>' + learn + '</b>' + esc(t('skills.learning')) + '</span></div>' +
-        '<ul class="ska-list">' + g.items.map(x => '<li class="ska-it ' + x.s + '"><div class="ska-n"><b>' + esc(pick(x.n)) + '</b><span class="ska-badge">' + esc(t(x.s === 'used' ? 'skills.used' : 'skills.learning')) + '</span></div><p>' + esc(pick(x.note)) + '</p></li>').join('') + '</ul></article>';
+      const states = Object.keys(skillStates).map(state => {
+        const count = g.items.filter(x => x.s === state).length;
+        return count ? '<li class="' + state + '"><span>' + count + '</span> ' + esc(t(skillStates[state])) + '</li>' : '';
+      }).join('');
+      return '<article class="ska" data-part="' + g.cat + '" data-skill-theme="' + g.cat + '" aria-labelledby="ska-title-' + g.cat + '">' +
+        '<header class="ska-head"><span class="ska-ic" aria-hidden="true">' + (ICONS[g.icon] || IC[g.cat]) + '</span><div>' +
+        '<h2 id="ska-title-' + g.cat + '">' + esc(t('cat.' + g.cat)) + '</h2><p>' + esc(t('cat.' + g.cat + 'd')) + '</p></div></header>' +
+        '<ul class="ska-stats" aria-label="' + esc(t('skills.status')) + '">' + states + '</ul>' +
+        '<ul class="ska-list">' + g.items.map(x => '<li class="ska-it ' + x.s + '"><div class="ska-n"><h3>' + esc(pick(x.n)) +
+          '</h3><span class="ska-badge">' + esc(t(skillStates[x.s])) + '</span></div><p>' + esc(pick(x.note)) + '</p></li>').join('') +
+        '</ul></article>';
     }).join('');
-    if (typeof curFolder !== 'undefined' && curFolder === 'yetenekler' && curApp) showPart($('#yetenekler'), curApp);
+    if (curFolder === 'yetenekler' && curApp) showPart($('#yetenekler'), curApp);
   }
-  function showSkill(btn) {
-    const card = btn.closest('.sk-card');
-    const s = SKILLS[+card.getAttribute('data-g')].items[+btn.getAttribute('data-i')];
-    $$('.sk.on', card).forEach(b => b.classList.remove('on'));
-    btn.classList.add('on');
-    $('.sk-detail', card).innerHTML = '<span class="pr" aria-hidden="true">›</span><span><b>' + esc(pick(s.n)) + '</b> (' +
-      esc(t(s.s === 'used' ? 'skills.used' : 'skills.learning')) + ')<br>' + esc(pick(s.note)) + '</span>';
-  }
-  ['pointerover', 'focusin', 'click'].forEach(ev => grid.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('.sk'); if (b) showSkill(b); }));
-  grid.addEventListener('pointermove', e => {
-    const c = e.target.closest && e.target.closest('.sk-card'); if (!c) return;
-    const r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  });
 
   /* ---------- blog verisi ---------- */
   let POSTS = [], postsState = 'loading', postsReq = null;
@@ -213,7 +206,7 @@
       { id: 'rs', name: t('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] },
       { id: 'demolar', name: t('app.demos'), ic: IC.demolar, c: ['#64748b', '#0ea5e9'] }];
   function folderApps(f) {
-    if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: t('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] })).concat([{ id: 'soft', name: t('skills.soft'), ic: IC.soft, c: PAL[4] }]);
+    if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: t('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] }));
     if (f === 'projeler') return projectApps().filter(a => a.id === 'quatro' || a.id === 'codlab');
     if (f === 'egitim') return [
       { id: 'okul', name: t('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: t('app.courses'), ic: IC.dersler, c: PAL[0] },

@@ -69,7 +69,7 @@
 .tb-announcements{position:relative;z-index:2;width:min(100%,440px);margin:0 auto}
 .tb-announcements summary{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);cursor:pointer;font:600 14px/1.45 var(--sans)}
 .tb-note-count{float:right;min-width:1.5em;text-align:center;border-radius:20px;background:rgba(86,224,203,.16);color:var(--aqua)}
-.tb-announcements ul{position:absolute;bottom:calc(100% + 5px);left:0;right:0;max-height:min(34vh,265px);overflow:auto;overscroll-behavior:contain;margin:0;padding:5px 10px;list-style:none;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);box-shadow:0 12px 28px #0007}
+.tb-announcements ul{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:min(34vh,265px);overflow:auto;overscroll-behavior:contain;margin:0;padding:5px 10px;list-style:none;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);box-shadow:0 12px 28px #0007}
 .tb-announcements li+li{border-top:1px solid var(--line)}
 .tb-announcements li :is(a,span){display:block;padding:8px 2px;font-size:13px;overflow-wrap:anywhere}
 @media(max-width:640px){.lk-note{padding:8px 12px;font-size:13px}}
