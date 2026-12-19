@@ -1032,3 +1032,10 @@ html.az{scroll-behavior:auto}
 #tp-amount{width:100%;min-width:0;box-sizing:border-box;border:1px solid #826d5d;border-radius:10px;background:#fff;color:#1e1612;padding:10px;font-size:16px}
 #tp-error{margin:0;color:#8a231f;font-size:13px}
 #tp-phone .ph-btn.ghost{margin-top:8px}
+
+/* Tablet ana ekranında klasör olmayan iki kısayol. */
+.tb-fold[data-home-app] .tb-glyph{width:clamp(56px,7vw,76px)}
+.tb-fold[data-home-app]:hover .tb-glyph,.tb-fold[data-home-app]:focus-visible .tb-glyph{transform:translateY(-3px) scale(1.04)}
+@media(max-width:760px){
+  .tb-home{min-height:0;overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start;gap:clamp(14px,3vh,28px)}
+}

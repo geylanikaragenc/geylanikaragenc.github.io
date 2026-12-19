@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css?v=5281fa6739">
-<link rel="stylesheet" href="css/style.css?v=g14">
+<link rel="stylesheet" href="css/style.css?v=g15">
 <link rel="stylesheet" href="css/extras.css?v=g28">
 <link rel="stylesheet" href="css/light.css?v=5">
 <script src="js/early.js?v=g14"></script>
@@ -56,7 +56,6 @@
     <nav id="nav-links" class="links" aria-label="Bölümler">
       <a href="#hakkimda" data-i18n="nav.about">Hakkımda</a>
       <a href="#tablet" data-i18n="tab.title">Tablet</a>
-      <a href="#araclar/ozet" data-i18n="nav.quick">Özet</a>
       <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
     </nav>
     <div class="bar-r">
@@ -473,17 +472,16 @@
       <div class="bl-list" id="post-list" data-part="*"></div>
     </div>
   </section>
-  <section id="araclar" class="tapp band tools" hidden>
+  <section id="basarim" class="tapp band tools" hidden>
     <div class="wrap">
-      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="nav.tools">Araçlar</span></h2>
-      <div data-part="ozet"><p class="sub" data-i18n="q.lead">Her şey tek ekranda. İstersen PDF olarak kaydedebilirsin.</p><div id="qk-body"></div></div>
-      <div data-part="gunluk"><p class="sub" data-i18n="dc.lead">Her gün herkese aynı kısa bir siber güvenlik bulmacası. Gece yarısı yenilenir; serin bu tarayıcıda saklanır.</p><div id="dc-body"></div></div>
-      <div data-part="basarim"><p class="sub" data-i18n="ac.lead">Siteyi gezdikçe rozetler açılır. Birkaçı gizli; ipucu vermiyorum. Hepsi yalnızca bu tarayıcıda saklanır.</p><div id="ac-body"></div></div>
-      <div data-part="ayarlar"><p class="sub" data-i18n="st.lead">Siteyi kendine göre ayarla. Seçimlerin yalnızca bu tarayıcıda saklanır.</p><div id="st-body"></div></div>
-      <div data-part="terminal"><p class="sub" data-i18n="sh.lead">Gerçek bir terminal gibi: help yaz. Sitede altı gizli bayrak var, bulabilir misin?</p><div id="sh-body"></div></div>
+      <div data-part="*"><p class="sub" data-i18n="ac.lead">Siteyi gezdikçe rozetler açılır. Hepsi bu tarayıcıda saklanır.</p><div id="ac-body"></div></div>
     </div>
   </section>
-  <!-- Kaynak koduna bakmak iyi bir alışkanlık. Bayrak: GK{kaynak_kodu_okuyan_kazanir} (terminalde: flag GK{...}) -->
+  <section id="ayarlar" class="tapp band tools" hidden>
+    <div class="wrap">
+      <div data-part="*"><p class="sub" data-i18n="st.lead">Siteyi kendine göre ayarla. Seçimlerin bu tarayıcıda saklanır.</p><div id="st-body"></div></div>
+    </div>
+  </section>
   <section id="oyunlar" class="tapp band" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="games.title">Oyunlar</span></h2>
@@ -566,7 +564,7 @@
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=g31"></script>
+<script src="js/i18n.js?v=g32"></script>
 <script src="js/markdown.js?v=6"></script>
 <script src="js/blogstore.js?v=g11"></script>
 <script src="js/skills.js?v=5281fa6739"></script>
@@ -575,11 +573,9 @@
 <script src="js/games-core.js?v=g10"></script>
 <script src="js/games.js?v=g10"></script>
 <script src="js/network.js?v=g2"></script>
-<script src="js/achv.js?v=1"></script>
+<script src="js/achv.js?v=2"></script>
 <script src="js/settings.js?v=2"></script>
-<script src="js/shell.js?v=g20"></script>
-<script src="js/daily.js?v=2"></script>
-<script src="js/main.js?v=g24"></script>
+<script src="js/main.js?v=g25"></script>
 <script src="js/work.js?v=3"></script>
 </body>
 </html>

@@ -12,11 +12,9 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `js/i18n.js` | Türkçe ve İngilizce bütün metinler |
 | `js/blogstore.js`, `js/passkey.js` | Blog verisi; yazılar Supabase'de durur, yazma yalnızca site sahibinin girişiyle |
 | `data/posts.json` | Eski yazılar için yedek kaynak |
-| `js/shell.js` | Araçlar klasörü: herkese açık terminal, mini CTF ve hızlı bakış |
-| `js/daily.js` | Araçlar > Günün bulmacası: tarihten üretilen günlük bulmaca (Sezar, Base64, hex, ikilik, Mors, soru); seri tarayıcıda saklanır. Kelime ve soru eklemek için `WORDS` ve `TRIVIA` listeleri |
-| `js/achv.js` | Araçlar > Başarımlar: 14 rozet (4 gizli), açılınca köşede bildirim; Konami kodu sürprizi. Kayıt yalnızca tarayıcıda (`gk.achv`). Yeni başarım için `LIST`e ekle, `ac.<id>` ve `ac.<id>.d` metinlerini iki dile yaz, `Achv.unlock(id)` çağır |
+| `js/achv.js` | Tablet ana ekranı > Başarımlar: açılınca köşede bildirim; Konami kodu sürprizi. Kayıt yalnızca tarayıcıda (`gk.achv`). Yeni başarım için `LIST`e ekle, `ac.<id>` ve `ac.<id>.d` metinlerini iki dile yaz, `Achv.unlock(id)` çağır |
 | `js/main.js` (tablet araması) | Tabletin ana ekranındaki arama kutusu: klasör, uygulama, oyun, ders, yetenek ve yazı adlarında arar; Türkçe harfler şapkasız da bulunur, ok tuşları ve Enter ile kullanılır. Eş anlamlılar `TQ_ALIAS` içinde |
-| `js/settings.js` | Araçlar > Ayarlar: tema (koyu, açık, cihaza göre), tablet duvar kâğıdı (`gk_wall`, terminalde `wallpaper`), hareketi azalt, dil, bu tarayıcıdaki oyun verilerini silme. Tema `gk_theme` anahtarında; sınıfı sayfa çizilmeden `js/early.js` koyar |
+| `js/settings.js` | Tablet ana ekranı > Ayarlar: tema (koyu, açık, cihaza göre), tablet duvar kâğıdı (`gk_wall`), hareketi azalt, dil, bu tarayıcıdaki oyun verilerini silme. Tema `gk_theme` anahtarında; sınıfı sayfa çizilmeden `js/early.js` koyar |
 | `css/light.css` | Açık tema: `html.light` altında renk değişkenleri ve koyu yüzeylerin açık karşılıkları. Terminal, oyunlar, telefonlar ve kilit ekranı "koyu ada" olarak koyu kalır; yeni bir koyu ekran eklersen oradaki listeye ekle |
 | `.well-known/security.txt` | Güvenlik açığı bildirme iletişimi (RFC 9116); `Expires` tarihi dolmadan yenile |
 | `gizli/` | Mini CTF bayraklarından biri (robots.txt'de bilerek gizlenmiş) |
@@ -44,10 +42,6 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 4. Yazı hemen görünür. Eski paylaşımları aynı ekrandan silebilirsin.
 
 Şifreni kimseyle paylaşma.
-
-## Mini CTF
-
-Sitede `GK{...}` biçiminde altı bayrak saklı. Ziyaretçiler Araçlar klasöründeki terminalde `flag GK{...}` yazarak gönderir. `js/shell.js` bayrakları düz yazı olarak değil, SHA-256 özeti olarak tutar. Yeni bayrak eklemek için özetini `FLAGS` listesine ekle.
 
 ## Ziyaretçi testleri
 

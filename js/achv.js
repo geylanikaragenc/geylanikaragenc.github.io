@@ -25,6 +25,8 @@
     { id: 'konami', hidden: true, ic: 'M12 4v16M4 12h16M7 7l10 10M17 7L7 17' }
   ];
   const IDS = LIST.map(a => a.id);
+  // Retired tools cannot earn new badges. Already earned badges remain in the collection.
+  const RETIRED = new Set(['first_flag', 'all_flags', 'daily', 'streak3', 'streak7', 'sudo', 'rm']);
   const KEY = 'gk.achv';
   function load() {
     try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object') return { got: o.got && typeof o.got === 'object' ? o.got : {}, sets: o.sets && typeof o.sets === 'object' ? o.sets : {} }; } catch (e) { /* bozuk kayıt */ }
@@ -43,7 +45,7 @@
     if (!queue.length) return;
     if (!toastEl) {
       toastEl = document.createElement('a');
-      toastEl.className = 'ach-toast'; toastEl.href = '#araclar/basarim';
+      toastEl.className = 'ach-toast'; toastEl.href = '#basarim';
       toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
       toastEl.hidden = true;
       document.body.appendChild(toastEl);
@@ -70,9 +72,11 @@
     if (el && !el.closest('[hidden]')) render(el);
     return true;
   }
-  function track(set, value, need, id) {
-    const st = load(), a = Array.isArray(st.sets[set]) ? st.sets[set] : [];
-    if (a.indexOf(value) < 0) { a.push(value); st.sets[set] = a; save(st); }
+  function track(set, value, need, id, allowed) {
+    const st = load(), old = Array.isArray(st.sets[set]) ? st.sets[set] : [];
+    const a = allowed ? old.filter(v => allowed.includes(v)) : old.slice();
+    if (!a.includes(value)) a.push(value);
+    if (a.length !== old.length || a.some((v,i) => v !== old[i])) { st.sets[set] = a; save(st); }
     if (a.length >= need) unlock(id);
   }
 
@@ -111,12 +115,12 @@
 
   /* ---------- görünüm ---------- */
   function render(el) {
-    const st = load(), n = IDS.filter(id => st.got[id]).length;
+    const st = load(), shown = LIST.filter(a => !RETIRED.has(a.id) || st.got[a.id]), n = shown.filter(a => st.got[a.id]).length;
     const fmt = ms => { try { return new Date(ms).toLocaleDateString(L() === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
     el.innerHTML =
-      '<p class="ac-prog"><b>' + n + ' / ' + LIST.length + '</b> ' + esc(T('ac.progress')) + '</p>' +
-      '<progress class="ac-bar" max="' + LIST.length + '" value="' + n + '"></progress>' +
-      '<ul class="ac-grid">' + LIST.map(a => {
+      '<p class="ac-prog"><b>' + n + ' / ' + shown.length + '</b> ' + esc(T('ac.progress')) + '</p>' +
+      '<progress class="ac-bar" max="' + shown.length + '" value="' + n + '"></progress>' +
+      '<ul class="ac-grid">' + shown.map(a => {
         const got = !!st.got[a.id], secret = a.hidden && !got;
         return '<li class="ac-item' + (got ? ' got' : '') + '">' +
           '<span class="ac-ic">' + svg(secret ? 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01' : a.ic) + '</span>' +

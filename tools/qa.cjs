@@ -203,6 +203,49 @@ async function notices(browser,base) {
   console.log('PASS: tablet notice is noninteractive while locked and opens after fingerprint');
   await ctx.close();
 }
+async function shortcuts(browser,base,viewport) {
+  const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  const page=await ctx.newPage();
+  await page.addInitScript(()=>localStorage.setItem('gk.achv', JSON.stringify({got:{first_flag:Date.now()},sets:{folders:['araclar']}})));
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/#tablet');
+  const lock=page.locator('#tb-lock'),grid=page.locator('#tb-grid');
+  await lock.getByRole('button',{name:'Parmak iziyle kilidi aç'}).click();
+  await lock.waitFor({state:'hidden'});
+  assert.equal(await grid.locator('[data-folder="araclar"]').count(),0);
+  assert.equal(await grid.locator('[data-folder]').count(),5);
+  assert.equal(await grid.locator('[data-home-app]').count(),2);
+  await grid.getByRole('button',{name:'Başarımlar'}).click();
+  await page.waitForURL('**/#basarim');
+  await page.locator('#ac-body').getByText('İlk bayrak',{exact:true}).waitFor();
+  assert.equal(await page.locator('#ac-body').getByText('Bulmacacı',{exact:true}).count(),0);
+  await page.locator('#tb-back').click();
+  await page.waitForURL('**/#tablet');
+  await grid.getByRole('button',{name:'Ayarlar'}).click();
+  await page.waitForURL('**/#ayarlar');
+  assert.ok(await page.locator('#st-body button').count()>0);
+  await page.locator('#tb-back').click();
+  await page.waitForURL('**/#tablet');
+  const search=page.locator('#tq-in');
+  await search.fill('terminal');
+  assert.equal(await page.locator('#tq-res button').count(),0);
+  await search.fill('günün bulmacası');
+  assert.equal(await page.locator('#tq-res button').count(),0);
+  await search.fill('ayarlar');
+  await page.locator('#tq-res').getByRole('button',{name:/Ayarlar/}).click();
+  await page.waitForURL('**/#ayarlar');
+  await page.goto(base+'/#araclar/basarim');
+  await page.waitForURL('**/#basarim');
+  await page.goto(base+'/#araclar/terminal');
+  await page.waitForURL('**/#tablet');
+  assert.equal(await page.locator('#sh-body, #dc-body, #qk-body').count(),0);
+  assert.equal(await page.locator('#term[role=dialog]').count(),1);
+  assert.deepEqual(errors,[]);
+  await checkWidth(page);
+  console.log('PASS: standalone shortcuts, preserving badges, search, shortcuts at '+viewport.width+' px');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   const page=await ctx.newPage();
@@ -245,6 +288,8 @@ async function offline(browser,base) {
     await exercise(browser,base,{width:390,height:844});
     for(const width of [320,390,1366]) await about(browser,base,{width,height:900});
     await notices(browser,base);
+    await shortcuts(browser,base,{width:320,height:568});
+    await shortcuts(browser,base,{width:1366,height:900});
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
