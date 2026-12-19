@@ -48,33 +48,39 @@
   function notify() {
     document.dispatchEvent(new CustomEvent('gk:device-consent', { detail: { allowed: window.GKDeviceConsent.allowed } }));
   }
-  let openedFromFooter = false;
+  let opener = null;
+  const restore = () => { if (opener) opener.focus({ preventScroll: true }); opener = null; };
   function choose(next) {
     choice = next;
     try { localStorage.setItem(KEY, choice); } catch (e) { /* Current page still observes the choice. */ }
-    show(false, openedFromFooter);
-    openedFromFooter = false;
+    show(false, false);
+    restore();
     paint();
     notify();
   }
   allow.addEventListener('click', () => choose('yes'));
   decline.addEventListener('click', () => choose('no'));
   launcher.addEventListener('click', () => {
-    openedFromFooter = panel.hidden;
-    show(openedFromFooter, true);
+    if (!panel.hidden && opener === launcher) { show(false, false); restore(); return; }
+    opener = launcher;
+    show(true, true);
+  });
+  document.addEventListener('gk:open-device-preferences', event => {
+    opener = event.detail?.returnTo instanceof HTMLElement ? event.detail.returnTo : launcher;
+    show(true, true);
   });
   panel.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     event.stopPropagation();
-    show(false, openedFromFooter);
-    openedFromFooter = false;
+    show(false, false);
+    restore();
   });
   window.addEventListener('storage', event => {
     if (event.key !== KEY && event.key !== null) return;
     try { if (event.storageArea !== localStorage) return; } catch (e) { return; }
     choice = normalize(event.newValue);
     paint();
-    if (!openedFromFooter && !panel.contains(document.activeElement)) show(choice === null, false);
+    if (!opener && !panel.contains(document.activeElement)) show(choice === null, false);
     notify();
   });
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['lang'] });

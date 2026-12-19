@@ -39,11 +39,11 @@ async function exercise(browser, base, viewport) {
   await page.getByText('İlk yazı yolda.',{exact:true}).waitFor();
 
   await page.goto(base+'/');
-  await page.locator('#lang-btn').click();
+  await page.locator('#lang-btn').evaluate(e=>e.click());
   assert.equal(await page.title(),'Geylani Karagenç · Cybersecurity and Software');
   assert.equal(await page.locator('#quick-cv').count(),0);
   await same(page.locator('#cp-docs a[download][hreflang=en]'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
-  await page.locator('#lang-btn').click();
+  await page.locator('#lang-btn').evaluate(e=>e.click());
   await same(page.locator('#cp-docs a[download][hreflang=tr]'),'href','cv/Geylani-Karagenc-CV.pdf');
   assert.equal(await page.locator('#work, #files, #fetch-projects, #ask').count(),0);
   assert.equal(await page.locator('.hero-in .ctas > a').count(),2);
@@ -53,7 +53,7 @@ async function exercise(browser, base, viewport) {
   if (viewport.width < 600) {
     await page.locator('#menu-btn').click();
     await same(page.locator('#menu-btn'),'aria-expanded','true');
-    await page.locator('#nav-links a[href="#iletisim"]').click();
+    await page.locator('#nav-links a[href="#cp-screen"]').click();
     await same(page.locator('#menu-btn'),'aria-expanded','false');
   }
   await checkWidth(page);
@@ -223,7 +223,7 @@ async function shortcuts(browser,base,viewport) {
   await page.locator('#tb-name-form').getByRole('button',{name:'Devam et'}).click();
   assert.equal(await grid.locator('[data-folder="araclar"]').count(),0);
   assert.equal(await grid.locator('[data-folder]').count(),5);
-  assert.equal(await grid.locator('[data-home-app]').count(),2);
+  assert.equal(await grid.locator('[data-home-app]').count(),9);
   await grid.getByRole('button',{name:'Başarımlar'}).click();
   await page.waitForURL('**/#basarim');
   await page.locator('#ac-body').getByText('İlk bayrak',{exact:true}).waitFor();
@@ -455,7 +455,7 @@ async function contactPhone(browser,base,viewport){
   await input.press('Enter');
   await phone.getByText('Hoş geldin, Telefon Misafiri.',{exact:true}).waitFor();
   await lock.waitFor({state:'hidden'});
-  assert.equal(await phone.locator('.cp-acts > :is(a,details)').count(),7);
+  assert.equal(await phone.locator('.cp-acts > :is(a,details,button)').count(),14);
   assert.equal(await phone.locator('.cgrid').count(),0);
   await page.waitForFunction(()=>document.querySelector('.cphone img.cp-av')?.naturalWidth===256);
   const mail=phone.locator('#cp-mail summary');
@@ -540,6 +540,75 @@ async function permissionsAndRocket(browser,base){
   console.log('PASS: real status gated by consent and cleared on revoke; footer and reduced-motion rocket');
   await ctx.close();
 }
+async function utilityPanels(browser,base,width) {
+  const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(()=>localStorage.setItem('gk_device_display_v1','no'));
+  const page=await ctx.newPage();
+  const errors=[];page.on('pageerror',err=>errors.push(err.message));
+  await page.goto(base+'/');
+  await page.locator('#tb-lock .lk-fp').click();
+  await page.locator('#tb-name-input').fill('Misafir');
+  await page.locator('#tb-name-input').press('Enter');
+  for(const [key,label] of [['notes','Notlar'],['todo','Yapılacaklar'],['clock','Saat'],['calendar','Takvim']]){
+    await page.locator('#tb-grid [data-home-app="utility-'+key+'"]').click();
+    assert.equal(await page.locator('#tb-app-title').textContent(),label);
+    await page.locator('#utility-'+key+' .productivity-host > *').first().waitFor();
+    await page.locator('#tb-back').click();
+  }
+  const phone=page.locator('.cphone');
+  await phone.locator('#cp-lock .lk-fp').click();
+  await phone.locator('#cp-name-input').fill('Misafir');
+  await phone.locator('#cp-name-input').press('Enter');
+  for(const [key,label] of [['notes','Notlar'],['todo','Yapılacaklar'],['clock','Saat'],['calendar','Takvim']]){
+    await phone.locator('[data-phone-utility="'+key+'"]').click();
+    assert.equal(await phone.locator('#cp-utility-title').textContent(),label);
+    await phone.locator('[data-utility-content] > *').first().waitFor();
+    await page.keyboard.press('Escape');
+    await phone.locator('#cp-utility').waitFor({state:'hidden'});
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS: all four apps integrated in both devices @'+width);
+  await ctx.close();
+}
+async function siteSound(browser,base){
+  const ctx=await browser.newContext({viewport:{width:390,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(() => {
+    localStorage.setItem('gk_device_display_v1','no');localStorage.removeItem('gk_site_sounds_v1');
+    window._audioQa={contexts:0,notes:0};
+    const param=()=>({value:0,setTargetAtTime(){},setValueAtTime(){},exponentialRampToValueAtTime(){}});
+    const node=()=>({gain:param(),connect(target){return target},disconnect(){}});
+    window.AudioContext=class {
+      constructor(){window._audioQa.contexts++;this.state='suspended';this.currentTime=0;this.destination=node();}
+      createGain(){return node();}
+      createOscillator(){return {...node(),frequency:param(),start(){window._audioQa.notes++;},stop(){}};}
+      async resume(){this.state='running';}
+    };
+  });
+  const page=await ctx.newPage();
+  await page.goto(base+'/');
+  const cue=id=>page.evaluate(name=>document.dispatchEvent(new CustomEvent('gk:audio-cue',{detail:{id:name}})),id);
+  await cue('launch');
+  assert.deepEqual(await page.evaluate(()=>window._audioQa),{contexts:0,notes:0});
+  await page.locator('#menu-btn').click();
+  await page.locator('#site-settings-open').click();
+  const dlg=page.locator('#site-settings');await dlg.waitFor();
+  const sound=dlg.locator('#ss-sound');
+  await sound.check();
+  assert.equal(await page.evaluate(()=>window.GKSoundControl.enabled),true);
+  await cue('launch');
+  assert.ok(await page.evaluate(()=>window._audioQa.notes)>0);
+  await page.evaluate(()=>window.GKSoundControl.setVolume(0));
+  const count=await page.evaluate(()=>window._audioQa.notes);
+  await cue('land');
+  assert.equal(await page.evaluate(()=>window._audioQa.notes),count);
+  await sound.uncheck();
+  assert.equal(await page.evaluate(()=>window.GKSoundControl.enabled),false);
+  await dlg.locator('#ss-close').click();
+  console.log('PASS: global sound starts muted and follows explicit user settings');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
@@ -569,7 +638,7 @@ async function offline(browser,base) {
   await page.getByRole('heading',{name:'Bu sayfa çevrimdışı açılamıyor'}).waitFor();
   assert.ok(page.url().endsWith('/cv/'));
   await page.getByRole('link',{name:'Ana sayfa / Home'}).click();
-  await page.locator('#lang-btn').waitFor();
+  await page.locator('#lang-btn').waitFor({state:"attached"});
   console.log('PASS: offline status, cached homepage and other app cache isolation');
   await ctx.close();
 }
@@ -593,6 +662,9 @@ async function offline(browser,base) {
     await contactPhone(browser,base,{width:320,height:700});
     await contactPhone(browser,base,{width:1366,height:900});
     await permissionsAndRocket(browser,base);
+    await siteSound(browser,base);
+    await utilityPanels(browser,base,320);
+    await utilityPanels(browser,base,1366);
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

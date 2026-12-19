@@ -1,0 +1,25 @@
+#lang-btn[hidden],#site-settings-open[hidden],#tb-lock .lk-notes[hidden],#tb-announcements[hidden]{display:none!important}
+#site-settings-open{appearance:none;background:none;border:0;color:var(--mut);text-align:left;font:inherit;font-size:15px;padding:11px 12px;border-radius:8px;cursor:pointer}
+#site-settings-open:hover{color:var(--ink);background:var(--bg3)}
+#site-settings{box-sizing:border-box;width:min(590px,calc(100% - 26px));max-height:min(85dvh,760px);padding:0;border:1px solid var(--line);border-radius:21px;background:var(--bg2);color:var(--ink);box-shadow:0 20px 85px #0106079c}
+#site-settings[open]{display:flex;flex-direction:column}
+#site-settings::backdrop{background:#030911ab}
+.ss-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px clamp(12px,4vw,25px);border-bottom:1px solid var(--line)}
+.ss-header h2{margin:0;font:700 clamp(21px,5vw,28px)/1.15 var(--disp)}
+.ss-body{overflow:auto;overscroll-behavior:contain;padding:14px clamp(10px,3vw,22px) 19px}
+.ss-group{margin:0 0 9px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ss-group:last-child{margin-bottom:0}
+.ss-group h3{font:650 16px/1.3 var(--sans);margin:0 0 6px}
+.ss-group p{font-size:13px;line-height:1.42;color:var(--mut);margin:4px 0 5px}
+.ss-group p:empty{display:none}
+.ss-row,.ss-check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.ss-row select,.ss-row input[type=range]{margin-left:auto;min-width:0}
+.ss-row input[type=range]{width:min(46%,200px)}
+.ss-row output{min-width:4ch;text-align:end}
+.ss-check input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
+.ss-group input{accent-color:var(--aqua2)}
+#site-settings button,#site-settings select{background:var(--bg3);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:7px 10px;font:650 13px/1.25 var(--sans)}
+#site-settings button{cursor:pointer}
+#site-settings :focus-visible,#site-settings-open:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+#site-settings #ss-message{color:var(--ink)}
+@media(max-width:720px){#site-settings-open{padding:13px 12px;font-size:17px}}

@@ -65,7 +65,9 @@
     const startScroll = window.scrollY;
     const travel = Math.min(1120, 740 + startScroll * .20);
     const start = performance.now();
+    let landingSound = false;
     scene.hidden = false;
+    document.dispatchEvent(new CustomEvent('gk:audio-cue', {detail:{id:'launch'}}));
     const landingY = cy - moon.getBoundingClientRect().height * .37 - 31;
     link.setAttribute('data-flight', '');
     function frame(now) {
@@ -88,6 +90,10 @@
       moon.style.opacity = String(reveal);
       moon.style.transform = 'translate(-50%,-50%) scale(' + (.72 + .28 * reveal) + ')';
       jump(startScroll * (1 - course));
+      if (onward === 1 && !landingSound) {
+        landingSound = true;
+        document.dispatchEvent(new CustomEvent('gk:audio-cue', {detail:{id:'land'}}));
+      }
       if (settle < 1) flight = requestAnimationFrame(frame);
       else {
         flight = 0;

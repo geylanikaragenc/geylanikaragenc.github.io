@@ -217,10 +217,11 @@
     return [];
   }
   const studioShortcut = { id: 'studio', name: 'QuaTro Studios', ic: IC.studio, c: ['#7c3aed', '#facc15'] };
-  const HOME_APP_IDS = ['basarim', 'ayarlar'];
+  const HOME_APP_IDS = ['basarim', 'ayarlar', ...MediaApps.tabletEntries.map(a => a.id), ...Productivity.keys.map(key => 'utility-' + key)];
   const homeApps = () => [
     { id: 'basarim', name: t('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] },
-    { id: 'ayarlar', name: t('app.settings'), ic: IC.ayarlar, c: ['#94a3b8', '#475569'] }
+    { id: 'ayarlar', name: t('app.settings'), ic: IC.ayarlar, c: ['#94a3b8', '#475569'] },
+    ...MediaApps.tabletEntries, ...Productivity.tabletEntries(lang)
   ];
   const isHomeApp = id => HOME_APP_IDS.includes(id);
   const glyph = (a, cls) => '<span class="' + cls + '" style="--g1:' + a.c[0] + ';--g2:' + a.c[1] + '">' + a.ic + (a.lock ? '<i class="ic-lock" aria-hidden="true"></i>' : '') + '</span>';
@@ -334,6 +335,11 @@
     if (FOLDERS.includes(h.split('/')[0]) || isHomeApp(h) || h.indexOf('yazi-') === 0) setHash('tablet');
     if (inside) focusQ($('.lk-fp', tbLock));
   }
+  document.addEventListener('gk:end-guest', () => {
+    tabletName = '';
+    try { sessionStorage.removeItem(nameSessionKey); } catch (e) { /* in-memory guest cleared */ }
+    lockTablet();
+  });
   $('#tb-lockbtn').addEventListener('click', lockTablet);
   $('#tb-note-list').addEventListener('click', e => { if (e.target.closest('a')) $('#tb-announcements').open = false; });
   $('#tb-key').addEventListener('click', () => { const k = $('#tb-key'); k.classList.remove('press'); void k.offsetWidth; k.classList.add('press'); lockTablet(); });

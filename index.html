@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://mixgxpbhrvtqsrhiyivx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://mixgxpbhrvtqsrhiyivx.supabase.co; frame-src https://www.youtube-nocookie.com https://open.spotify.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Geylani Karagenç · Siber Güvenlik ve Yazılım</title>
 <meta name="description" content="İstanbul Aydın Üniversitesi siber güvenlik öğrencisi Geylani Karagenç'in kişisel sitesi: QuaTro Cyber Simulator, QuaTro Codlab ve diğer projeler, yetenekler, dersler ve sertifikalar.">
 <meta name="theme-color" content="#061215">
@@ -43,8 +43,14 @@
 <link rel="stylesheet" href="css/skills-view.css?v=1">
 <link rel="stylesheet" href="css/contact-phone.css?v=3">
 <link rel="stylesheet" href="css/rocket.css?v=1">
+<link rel="stylesheet" href="css/site-settings.css?v=1">
 <link rel="stylesheet" href="css/device-status.css?v=2">
 <link rel="stylesheet" href="css/device-consent.css?v=1">
+<link rel="stylesheet" href="css/media-apps.css?v=2">
+<link rel="stylesheet" href="css/productivity.css?v=1">
+<link rel="stylesheet" href="css/productivity-notes.css?v=1">
+<link rel="stylesheet" href="css/productivity-time.css?v=1">
+<link rel="stylesheet" href="css/portfolio-theme.css?v=1">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -62,10 +68,11 @@
     <nav id="nav-links" class="links" aria-label="Bölümler">
       <a href="#hakkimda" data-i18n="nav.about">Hakkımda</a>
       <a href="#tablet" data-i18n="tab.title">Tablet</a>
-      <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
+      <a href="#cp-screen" data-i18n="nav.contact">İletişim</a>
+      <button id="site-settings-open" type="button" aria-haspopup="dialog" hidden>Ayarlar</button>
     </nav>
     <div class="bar-r">
-      <button id="lang-btn" class="chip" type="button" lang="en" data-i18n="nav.lang">English</button>
+      <button id="lang-btn" class="chip" hidden type="button" lang="en" data-i18n="nav.lang">English</button>
       <button id="menu-btn" class="chip menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" data-i18n="nav.menu">Menü</button>
     </div>
   </div>
@@ -79,6 +86,7 @@
   <h2 id="device-consent-title" tabindex="-1">İsteğe bağlı: Cihaz durumu</h2>
   <p id="device-consent-info">İzin verirsen, tarayıcın desteklediğinde pil yüzdesi, şarj durumu ve çevrimiçi olup olmadığın veya bağlantı türün yalnızca bu sitedeki cihaz göstergelerinde görünür. Bu özellik IP adresini veya ağ adını okumaz.</p>
   <p id="device-consent-note">Bu bilgiler gönderilmez veya kaydedilmez. Tarayıcında yalnızca seçimin hatırlanır. İzin vermezsen göstergelerde yalnızca sanal örnek değerler görünür. Seçimini Gizlilik tercihleri’nden değiştirebilirsin.</p>
+  <p><a href="yasal/cihaz-tercihleri/" data-i18n="kvkk.full">Aydınlatma ve gizlilik tercihleri</a></p>
   <div class="device-consent-actions">
     <button id="device-decline" type="button">İzin vermeden devam et</button>
     <button id="device-allow" type="button">Cihaz durumunu göster</button>
@@ -88,15 +96,56 @@
 <main id="home">
   <section id="top" class="hero">
     <canvas id="net" aria-hidden="true"></canvas>
-    <p class="hint" data-i18n="hero.hint">Ağ canlı: imleci gezdir, bir yere tıkla.</p>
     <div class="hero-in">
-      <p class="status"><span class="dot" aria-hidden="true"></span><b data-i18n="top.status">Staja ve işe açık</b><span data-i18n="top.city">İstanbul</span><time id="clock"></time></p>
-      <p class="kicker" data-i18n="hero.kicker">Siber güvenlik öğrencisi, İstanbul Aydın Üniversitesi</p>
-      <h1 id="name" aria-label="Geylani Karagenç"><span class="l1" aria-hidden="true">Geylani</span><span class="l2" aria-hidden="true">Karagenç</span></h1>
-      <p class="lead" data-i18n="hero.lead">Ağları dinliyor, paketleri inceliyor, güvenli ve kullanışlı web uygulamaları geliştiriyorum.</p>
-      <div class="ctas gk-new">
-        <a class="btn" href="#tablet" data-i18n="hero.cta1">Tablete bak</a>
-        <a class="btn" href="mailto:geylani.karagenc34@gmail.com" data-i18n="hero.cta2">İletişime geç</a>
+      <div class="hero-copy">
+        <p class="status"><span class="dot" aria-hidden="true"></span><b data-i18n="top.status">Staja ve işe açık</b><span data-i18n="top.city">İstanbul</span><time id="clock"></time></p>
+        <p class="kicker" data-i18n="hero.kicker">Siber güvenlik öğrencisi, İstanbul Aydın Üniversitesi</p>
+        <h1 id="name" aria-label="Geylani Karagenç"><span class="l1" aria-hidden="true">Geylani</span><span class="l2" aria-hidden="true">Karagenç</span></h1>
+        <p class="lead" data-i18n="hero.lead">Ağları dinliyor, paketleri inceliyor, güvenli ve kullanışlı web uygulamaları geliştiriyorum.</p>
+        <div class="ctas gk-new">
+          <a class="btn" href="#tablet"><span data-i18n="tab.title">Tablet</span><span class="hero-arrow" aria-hidden="true">↓</span></a>
+          <a class="btn" href="#iletisim"><span data-i18n="nav.contact">İletişim</span><span class="hero-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-art-top"><b>GK<span>.SYS</span></b><span>41° N / 29° E</span></div>
+        <svg class="hero-plate" viewBox="0 0 496 348" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="gk-plate" x1="84" y1="37" x2="400" y2="312" gradientUnits="userSpaceOnUse"><stop stop-color="var(--art-top)"/><stop offset="1" stop-color="var(--art-bottom)"/></linearGradient>
+            <linearGradient id="gk-edge" x1="76" y1="54" x2="409" y2="279" gradientUnits="userSpaceOnUse"><stop stop-color="var(--art-line)"/><stop offset="1" stop-color="var(--art-pop)"/></linearGradient>
+            <pattern id="gk-pcb-grid" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M11 0H0V11" stroke="var(--art-line)" stroke-opacity=".29" stroke-width="1"/></pattern>
+          </defs>
+          <g class="plate-guides" stroke="var(--art-line)" stroke-width="1">
+            <path opacity=".6" d="M21 26H66M21 26V71M475 26H430M475 26v45M21 322h45m-45 0v-45m454 45h-45m45 0v-45M248 22v304M17 174h462" stroke-dasharray="2 4"/>
+            <path d="M42 59h16m-8-8v16m385 230h16m-8-8v16M435 60h16m-8-8v16M42 297h16m-8-8v16"/>
+            <ellipse cx="248" cy="271" rx="150" ry="45" stroke-dasharray="3 6"/>
+          </g>
+          <g class="plate-board">
+            <path d="M76 188 246 90l174 98v15L246 304 76 204Z" fill="var(--art-bottom)" stroke="url(#gk-edge)" stroke-width="1.5"/>
+            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-plate)" stroke="url(#gk-edge)" stroke-width="1.5"/>
+            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-pcb-grid)" />
+            <path d="M112 188 246 112l135 76-135 79Z" stroke="var(--art-line)" stroke-width="1" stroke-dasharray="3 5"/>
+          </g>
+          <g class="plate-board" transform="translate(0 -43)">
+            <path d="M76 188 246 90l174 98v15L246 304 76 204Z" fill="var(--art-bottom)" stroke="url(#gk-edge)" stroke-width="1.5"/>
+            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-plate)" stroke="url(#gk-edge)" stroke-width="1.5"/>
+            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-pcb-grid)"/>
+            <path d="M112 188 246 112l135 76-135 79Z" stroke="var(--art-line)" stroke-width="1"/>
+            <path d="m95 189 52-1 70-41 57 0 77 44 49 1M120 209l57-3 23-14m163-39-55-1-35 21m52 32-18 11h-88l-43 25m69 26v-25l-48-27m5-75 44-24 34 20" stroke="var(--art-pop)" stroke-width="1.25" opacity=".72"/>
+            <g fill="var(--art-bright)">
+              <circle cx="121" cy="209" r="3"/><circle cx="325" cy="205" r="3"/><circle cx="351" cy="191" r="3"/><circle cx="274" cy="147" r="3"/><circle cx="146" cy="188" r="3"/><circle cx="246" cy="267" r="3"/>
+            </g>
+          </g>
+          <g class="plate-core">
+            <path d="M163 136l84-47 85 47v14l-85 49-84-48Z" fill="var(--art-core-side)" stroke="var(--art-pop)" stroke-width="1.5"/>
+            <path d="M163 136l84-47 85 47-85 49Z" fill="var(--art-core)" stroke="var(--art-bright)" stroke-width="1.5"/>
+            <path d="M181 136l66-37 66 37-66 38Z" stroke="var(--art-white)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 3"/>
+            <path d="m219 130-17 10 17 10m59-20 17 10-17 10m-37 4 14-28" stroke="var(--art-white)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M247 43v46m-58-20 38 25m78-25-39 25M247 199v30" stroke="var(--art-line)" stroke-dasharray="3 4"/>
+            <circle cx="247" cy="43" r="4" fill="var(--art-bright)"/><circle cx="189" cy="69" r="3" fill="var(--art-pop)"/><circle cx="305" cy="69" r="3" fill="var(--art-pop)"/>
+          </g>
+        </svg>
+        <div class="hero-art-bottom"><span>01 / 03</span><i></i><span>[ &lt;/&gt; ]</span></div>
       </div>
       <dl class="meta">
         <div><dt data-i18n="hero.m.field">Alan</dt><dd data-i18n="hero.m.fieldv">Siber güvenlik ve yazılım</dd></div>
@@ -228,6 +277,13 @@
           <div class="tb-app" id="tb-app" hidden>
             <div class="tb-appbar"><button class="tb-back" id="tb-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="tab.home">Ana ekran</span></button><b id="tb-app-title"></b></div>
             <div class="tb-view" id="tb-view">
+  <section id="utility-notes" class="tapp utility-tablet" hidden><div class="wrap"><div class="productivity-host" data-part="*" data-utility-mount="notes"></div></div></section>
+  <section id="utility-todo" class="tapp utility-tablet" hidden><div class="wrap"><div class="productivity-host" data-part="*" data-utility-mount="todo"></div></div></section>
+  <section id="utility-clock" class="tapp utility-tablet" hidden><div class="wrap"><div class="productivity-host" data-part="*" data-utility-mount="clock"></div></div></section>
+  <section id="utility-calendar" class="tapp utility-tablet" hidden><div class="wrap"><div class="productivity-host" data-part="*" data-utility-mount="calendar"></div></div></section>
+  <section id="media-google" class="tapp media-tablet" hidden><div class="wrap"><div data-part="*" data-media-mount="google"></div></div></section>
+  <section id="media-youtube" class="tapp media-tablet" hidden><div class="wrap"><div data-part="*" data-media-mount="youtube"></div></div></section>
+  <section id="media-spotify" class="tapp media-tablet" hidden><div class="wrap"><div data-part="*" data-media-mount="spotify"></div></div></section>
   <section id="yetenekler" class="tapp band alt skills" hidden>
     <div class="wrap">
       <div class="sk-grid" id="sk-grid" data-part="*"></div>
@@ -598,7 +654,12 @@
                 </fieldset>
               </div>
             </details>
+            <button class="cp-act cp-media-key media-google" type="button" data-phone-media="google" aria-controls="cp-media" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Google</span></button>
+            <button class="cp-act cp-media-key media-youtube" type="button" data-phone-media="youtube" aria-controls="cp-media" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>YouTube</span></button>
+            <button class="cp-act cp-media-key media-spotify" type="button" data-phone-media="spotify" aria-controls="cp-media" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M6.8 10a10 10 0 0 1 10.2 1m-9.4 2a7.7 7.7 0 0 1 8.1.7m-7.2 2a5.5 5.5 0 0 1 6.2.5"/></svg><span>Spotify</span></button>
           </div>
+          <section class="cp-media" id="cp-media" aria-labelledby="cp-media-title" hidden></section>
+          <section class="cp-media cp-utility" id="cp-utility" aria-labelledby="cp-utility-title" hidden><button class="media-back" type="button">‹ Ana ekran</button><h2 class="cp-utility-title" id="cp-utility-title"></h2><div class="productivity-host" data-utility-content></div></section>
           <p id="copy-status" class="sr" aria-live="polite"></p>
           <span class="cp-bar" aria-hidden="true"></span>
         </div>
@@ -650,6 +711,40 @@
   </svg>
 </div>
 
+<dialog id="site-settings" aria-labelledby="site-settings-title">
+  <header class="ss-header"><h2 id="site-settings-title" data-ss="title">Site ayarları</h2><button id="ss-close" type="button" data-ss="close">Kapat</button></header>
+  <div class="ss-body">
+    <section class="ss-group" aria-labelledby="ss-display-title">
+      <h3 id="ss-display-title" data-ss="display">Görünüm ve dil</h3>
+      <div class="ss-row"><label for="ss-language" data-ss="language">Site dili</label><select id="ss-language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div>
+      <div class="ss-row"><label for="ss-theme" data-ss="theme">Site teması</label><select id="ss-theme"><option value="light" data-ss="light">Açık</option><option value="dark" data-ss="dark">Koyu</option><option value="auto" data-ss="system">Cihaza göre</option></select></div>
+      <p data-ss="independent">İletişim telefonunun dili ve görünümü kendi ayarlarından değiştirilir.</p>
+    </section>
+    <section class="ss-group" aria-labelledby="ss-notices-title">
+      <h3 id="ss-notices-title" data-ss="notices">Bildirimler</h3>
+      <label class="ss-check"><input id="ss-notices" type="checkbox" checked><span data-ss="showNotices">Tablet duyurularını göster</span></label>
+      <p data-ss="noticeNote">Yalnızca tabletin içindeki duyuruları etkiler. Tarayıcı bildirimi gönderilmez.</p>
+    </section>
+    <section class="ss-group" aria-labelledby="ss-audio-title">
+      <h3 id="ss-audio-title" data-ss="sound">Ses</h3>
+      <label class="ss-check"><input id="ss-sound" type="checkbox" disabled><span data-ss="soundEnable">Arayüz seslerini aç</span></label>
+      <div class="ss-row"><label for="ss-volume" data-ss="volume">Ses düzeyi</label><input id="ss-volume" type="range" min="0" max="100" value="22" disabled><output for="ss-volume" id="ss-volume-value">22%</output></div>
+    </section>
+    <section class="ss-group" aria-labelledby="ss-privacy-title">
+      <h3 id="ss-privacy-title" data-ss="privacy">Gizlilik</h3>
+      <p id="ss-privacy-status" role="status"></p>
+      <button id="ss-device" type="button" data-ss="managePrivacy">Cihaz verisi iznini yönet</button>
+    </section>
+    <section class="ss-group" aria-labelledby="ss-local-title">
+      <h3 id="ss-local-title" data-ss="account">Hesap</h3>
+      <p data-ss="guest">Gerçek üyelik henüz etkin değil. Bu sekmeyi misafir olarak kullanıyorsun.</p>
+      <p data-ss="guestNote">Misafir oturumunu bitirdiğinde yalnızca tablet ve telefondaki adların silinir. Skorların ve diğer tercihlerin kalır.</p>
+      <button id="ss-end-guest" type="button" data-ss="end">Misafir oturumunu bitir</button>
+      <p id="ss-message" role="status"></p>
+    </section>
+  </div>
+</dialog>
+
 <dialog class="kvkk" id="kvkk-dlg" aria-labelledby="kvkk-baslik">
   <div class="kvkk-ic">
     <div class="kvkk-ust"><h2 id="kvkk-baslik" data-i18n="kvkk.title">KVKK Aydınlatma Metni</h2><button class="mini" id="kvkk-kapat" type="button" data-i18n="kvkk.close">Kapat</button></div>
@@ -658,12 +753,12 @@
     <h3 data-i18n="kvkk.h3">Barındırma ve üçüncü taraflar</h3><p data-i18n="kvkk.p3"></p>
     <h3 data-i18n="kvkk.h4">Bana yazdığında</h3><p data-i18n="kvkk.p4"></p>
     <h3 data-i18n="kvkk.h5">Hakların</h3><p data-i18n="kvkk.p5"></p>
-    <h3 data-i18n="kvkk.h6">Telif ve yasal haklar</h3><p data-i18n="kvkk.p6"></p>
-    <p class="mut kvkk-tarih" data-i18n="kvkk.date">Son güncelleme: 18 Aralık 2026</p>
+    <p><a href="yasal/" data-i18n="kvkk.full">Aydınlatma ve gizlilik tercihleri</a></p>
+    <p class="mut kvkk-tarih" data-i18n="kvkk.date">Son güncelleme: 20 Aralık 2026</p>
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=g40"></script>
+<script src="js/i18n.js?v=g41"></script>
 <script src="js/markdown.js?v=6"></script>
 <script src="js/blogstore.js?v=g11"></script>
 <script src="js/skills.js?v=g2"></script>
@@ -672,13 +767,19 @@
 <script src="js/games-core.js?v=g10"></script>
 <script src="js/games.js?v=g11"></script>
 <script src="js/network.js?v=g2"></script>
-<script src="js/achv.js?v=3"></script>
+<script src="js/achv.js?v=4"></script>
 <script src="js/settings.js?v=3"></script>
-<script src="js/main.js?v=g31"></script>
-<script src="js/contact-phone.js?v=4" defer></script>
+<script src="js/media-apps.js?v=2"></script>
+<script src="js/productivity-notes.js?v=1"></script>
+<script src="js/productivity-time.js?v=1"></script>
+<script src="js/productivity.js?v=1"></script>
+<script src="js/main.js?v=g34"></script>
+<script src="js/contact-phone.js?v=5" defer></script>
 <script src="js/work.js?v=3"></script>
-<script src="js/rocket.js?v=1"></script>
-<script src="js/device-consent.js?v=1"></script>
+<script src="js/site-sound.js?v=1"></script>
+<script src="js/rocket.js?v=2"></script>
+<script src="js/device-consent.js?v=2"></script>
 <script src="js/device-status.js?v=2" defer></script>
+<script src="js/site-settings.js?v=1"></script>
 </body>
 </html>

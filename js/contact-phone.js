@@ -160,7 +160,7 @@
   });
   const reveal = q('#phone-btn');
   let counter = 0;
-  q('#cp-home-lock').addEventListener('click', () => {
+  function lockPhone(moveFocus) {
     counter++;
     apps.forEach(app => { app.open = false; });
     clearTimeout(copyTimer);
@@ -171,7 +171,13 @@
     screen.classList.remove('unlocked');
     clearOpening();
     lock.hidden = false;
-    q('.lk-fp').focus({ preventScroll:true });
+    if (moveFocus) focus(fingerprint);
+  }
+  q('#cp-home-lock').addEventListener('click', () => lockPhone(true));
+  document.addEventListener('gk:end-guest', () => {
+    visitorName = '';
+    try { sessionStorage.removeItem(nameKey); } catch (_) { /* in-memory guest cleared */ }
+    lockPhone(phone.contains(document.activeElement));
   });
   reveal.addEventListener('click', () => showPhoneNumber(true));
   function showPhoneNumber(moveFocus) {

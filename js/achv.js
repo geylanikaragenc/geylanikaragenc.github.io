@@ -53,6 +53,7 @@
     const id = queue[0];
     toastEl.innerHTML = '<span class="ach-tic">' + svg(LIST.find(a => a.id === id).ic) + '</span><span><small>' + esc(T('ac.unlocked')) + '</small><b>' + esc(T('ac.' + id)) + '</b></span>';
     toastEl.hidden = false; toastEl.classList.remove('out');
+    document.dispatchEvent(new CustomEvent('gk:audio-cue', {detail:{id:'notification'}}));
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.add('out');

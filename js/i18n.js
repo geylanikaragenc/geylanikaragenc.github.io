@@ -918,13 +918,13 @@ Object.assign(I18N.tr, {
   "kvkk.title": "KVKK Aydınlatma Metni",
   "kvkk.close": "Kapat",
   "kvkk.h1": "Veri sorumlusu", "kvkk.h2": "Hangi bilgiler tutuluyor", "kvkk.h3": "Barındırma ve üçüncü taraflar", "kvkk.h4": "Bana yazdığında", "kvkk.h5": "Hakların", "kvkk.h6": "Telif ve yasal haklar",
-  "kvkk.p1": "Bu site Geylani Karagenç'in kişisel sitesidir. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu Geylani Karagenç'tir.",
-  "kvkk.p2": "Sitede üyelik, iletişim formu, reklam ya da takip çerezi yok ve senden kişisel bilgi istemiyorum. Tarayıcında yalnızca şu küçük ayarlar tutulur: seçtiğin dil, tema ve duvar kâğıdı, oyun rekorların ve başarımların, terminalde bulduğun bayraklar ve açılış animasyonunu gördüğün bilgisi. Blog yazma oturumu yalnızca site sahibinin cihazında tutulur. Bu ayarlar senin cihazında kalır, bana gönderilmez; tarayıcı verilerini silerek kaldırabilirsin.",
-  "kvkk.p3": "Site GitHub Pages üzerinde barınır, blog yazıları Supabase üzerinden okunur. Bu hizmetler, bağlantının çalışması için IP adresi ve tarayıcı bilgisi gibi teknik kayıtları kendi gizlilik politikalarına göre işleyebilir ve sunucuları yurt dışında olabilir.",
-  "kvkk.p4": "Bana e-posta ya da sosyal medyadan yazarsan adın, adresin ve mesajın yalnızca sana cevap vermek için kullanılır ve üçüncü kişilerle paylaşılmaz.",
-  "kvkk.p5": "KVKK'nın 11. maddesi uyarınca kişisel verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme ve işlemeye itiraz etme haklarına sahipsin. Bu haklar için geylani.karagenc34@gmail.com adresine yazabilirsin.",
-  "kvkk.p6": "Bu sitedeki metinler, tasarım, kod, oyunlar ve görseller Geylani Karagenç'e aittir ve izinsiz kopyalanamaz, çoğaltılamaz ya da kullanılamaz. QuaTro Studios, Geylani Karagenç ile Yusuf Muammer Yıldız'ın ortak stüdyosudur. Sitedeki oyunlar bu site için sıfırdan yazılmıştır. Yazı tipleri kendi açık lisanslarıyla kullanılır.",
-  "kvkk.date": "Son güncelleme: 18 Aralık 2026"
+  "kvkk.p1": "Bu kişisel portföyün veri sorumlusu Geylani Karagenç’tir.",
+  "kvkk.p2": "Cihaz uygulamalarındaki içerikler ve kişiselleştirme bilgileri tarayıcıda kalır. Misafir adı sekmeye özeldir. Parmak izi simgesi bir animasyondur; biyometrik veri toplanmaz.",
+  "kvkk.p3": "Barındırma, blog okuma ve isteğin üzerine açılan dış medya hizmetleri teknik bağlantı verilerini işleyebilir. Bu sürümde ziyaretçi üyeliği ve e-posta doğrulama etkin değildir.",
+  "kvkk.p4": "E-posta veya sosyal medya üzerinden yazdığında, ilettiğin bilgiler talebini değerlendirmek ve yanıtlamak için kullanılır.",
+  "kvkk.p5": "6698 sayılı Kanun’un 11. maddesindeki hakların ve başvuru yolları ayrıntılı metinde yer alır.",
+  "kvkk.full": "Aydınlatma ve gizlilik tercihleri",
+  "kvkk.date": "Son güncelleme: 20 Aralık 2026"
 });
 Object.assign(I18N.en, {
   "about.hint": "Tap the app in the middle of the magnifier.",
@@ -948,13 +948,13 @@ Object.assign(I18N.en, {
   "kvkk.title": "Privacy notice (KVKK)",
   "kvkk.close": "Close",
   "kvkk.h1": "Data controller", "kvkk.h2": "What is stored", "kvkk.h3": "Hosting and third parties", "kvkk.h4": "When you write to me", "kvkk.h5": "Your rights", "kvkk.h6": "Copyright and legal rights",
-  "kvkk.p1": "This is the personal website of Geylani Karagenç. Under Turkish Law No. 6698 on the Protection of Personal Data (KVKK), the data controller is Geylani Karagenç.",
-  "kvkk.p2": "The site has no accounts, contact form, ads or tracking cookies, and I don't ask for your personal details. Your browser only keeps a few small settings: your language, theme and wallpaper, your game records and achievements, the terminal flags you found and whether you have seen the intro. The blog writing session is kept only on the site owner's device. These settings stay on your device and are never sent to me; you can remove them by clearing your browser data.",
-  "kvkk.p3": "The site is hosted on GitHub Pages, and blog posts are read from Supabase. To make the connection work, these services may process technical records such as your IP address and browser details under their own privacy policies, and their servers may be outside Türkiye.",
-  "kvkk.p4": "If you write to me by email or social media, your name, address and message are used only to reply to you and are not shared with anyone else.",
-  "kvkk.p5": "Under Article 11 of the KVKK you have the right to learn whether your data is processed, to request information, to ask for correction or deletion, and to object. For any of these, write to geylani.karagenc34@gmail.com.",
-  "kvkk.p6": "The texts, design, code, games and images on this site belong to Geylani Karagenç and may not be copied, reproduced or used without permission. QuaTro Studios is the joint studio of Geylani Karagenç and Yusuf Muammer Yıldız. The games on this site were written from scratch for it. Fonts are used under their own open licences.",
-  "kvkk.date": "Last updated: 18 December 2026"
+  "kvkk.p1": "The data controller for this personal portfolio is Geylani Karagenç.",
+  "kvkk.p2": "Device app content and personalization stay in this browser. A guest name stays in its tab. The fingerprint icon is an animation; no biometric data is collected.",
+  "kvkk.p3": "Hosting, blog delivery and media you choose to open may process technical connection data. Visitor accounts and email verification are not active in this version.",
+  "kvkk.p4": "If you contact the owner by email or social media, the information you send is used to handle and respond to your request.",
+  "kvkk.p5": "The full notice describes your rights under Article 11 of Turkish Law No. 6698 and how to exercise them.",
+  "kvkk.full": "Full privacy notice and preferences",
+  "kvkk.date": "Last updated: 20 December 2026"
 });
 Object.assign(I18N.tr, {
   "blog.search": "Yazılarda ara",
