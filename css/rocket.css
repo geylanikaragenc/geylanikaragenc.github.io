@@ -1,0 +1,13 @@
+.rocket-symbols{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+#top-rocket{position:fixed;z-index:40;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));box-sizing:border-box;display:grid;place-items:center;width:54px;height:54px;border:1px solid #c3a7ff;border-radius:24px;background:radial-gradient(120% 115% at 25% 0%,#664ca6,#26184a 75%);box-shadow:0 7px 24px #1c0a3bb3,inset 0 1px 0 #ead7ff5c;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:border-color .18s,box-shadow .18s}
+#top-rocket:hover{border-color:#ffecff;box-shadow:0 8px 26px #9e79f189,inset 0 1px 0 #ead7ff5c}
+#top-rocket:focus-visible{outline:3px solid #f5df72;outline-offset:4px}
+#top-rocket svg{width:28px;height:34px;pointer-events:none}
+#top-rocket[data-flight] svg{visibility:hidden}
+#rocket-scene{position:fixed;z-index:39;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+#rocket-scene[hidden]{display:none}
+.rocket-moon,.rocket-flight{position:absolute;display:block;opacity:0;pointer-events:none;filter:drop-shadow(0 0 18px #9e79f189)}
+.rocket-moon{left:50%;top:50%;width:clamp(130px,31vmin,245px);height:auto;transform:translate(-50%,-50%);will-change:transform,opacity}
+.rocket-flight{left:0;top:0;width:64px;height:80px;transform-origin:32px 32px;will-change:transform,opacity;filter:drop-shadow(0 0 14px #b580ffbf)}
+.rocket-fire{transform-box:fill-box;transform-origin:center top}
+@media(prefers-reduced-motion:reduce){#rocket-scene{display:none}}

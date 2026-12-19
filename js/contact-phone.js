@@ -133,7 +133,9 @@
   for (const app of apps) {
     const trigger = app.querySelector('summary');
     app.addEventListener('toggle', () => {
-      if (app.open) apps.forEach(other => { if (other !== app) other.open = false; });
+      if (!app.open) return;
+      apps.forEach(other => { if (other !== app) other.open = false; });
+      if (app.id === 'cp-dial') showPhoneNumber(false);
     });
     app.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !app.open) return;
@@ -171,7 +173,9 @@
     lock.hidden = false;
     q('.lk-fp').focus({ preventScroll:true });
   });
-  reveal.addEventListener('click', () => {
+  reveal.addEventListener('click', () => showPhoneNumber(true));
+  function showPhoneNumber(moveFocus) {
+    if (q('#phone-slot a[href^="tel:"]')) return;
     const n = '51 94 477 3350'.split('').reverse().join('');
     const slot = q('#phone-slot');
     const number = document.createElement('a'), copy = document.createElement('button');
@@ -183,7 +187,7 @@
     copy.dataset.phoneI18n = 'contact.copy';
     copy.textContent = tr('contact.copy');
     slot.replaceChildren(number, copy);
-    number.focus();
+    if (moveFocus) number.focus();
     copy.addEventListener('click', async () => {
       const attempt = counter;
       let result;
@@ -201,5 +205,5 @@
         copy.textContent = tr('contact.copy');
       }, 1800);
     });
-  });
+  }
 })();

@@ -1,0 +1,53 @@
+.device-status {
+  display:inline-flex; flex-direction:column; align-items:flex-end; gap:3px;
+  min-width:0; font:650 11px/1.15 var(--sans); text-align:right;
+}
+.device-readings,.device-charge {display:inline-flex;align-items:center;gap:6px}
+.device-readings {white-space:nowrap}
+.device-charge {position:relative}
+.device-cell {
+  display:inline-block;box-sizing:border-box;width:15px;height:9px;
+  border:1px solid currentColor;border-radius:2px;
+  background:linear-gradient(to right,currentColor var(--battery-fill,0%),transparent 0) center/85% 65% no-repeat;
+  opacity:.65;
+}
+.device-status.has-battery .device-cell {opacity:1}
+.device-status.is-charging .device-charge::after {content:"↯";font-size:11px}
+.device-status small {font-size:10px;font-weight:500;line-height:1.15}
+#iletisim .device-status {font-size:10px}
+#iletisim .device-status small {font-size:9px}
+#iletisim .device-status .device-readings {position:relative;z-index:1}
+#iletisim .device-status .device-readings,#iletisim .device-status .device-charge {gap:4px}
+@media(max-width:375px) {
+  #iletisim .device-status .device-cell {display:none}
+}
+
+.device-status [hidden] {display:none!important}
+
+.device-status {position:relative}
+.device-status-key {
+  display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:1px 2px;
+  border:1px solid transparent;border-radius:4px;background:transparent;
+  color:inherit;font:inherit;white-space:nowrap;cursor:pointer;
+}
+.device-status-key:is(:hover,[aria-expanded="true"]) {border-color:currentColor}
+.device-status-key:focus-visible,.device-panel-action:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.device-status.is-virtual small {font-weight:700;letter-spacing:.04em}
+.device-panel {
+  position:absolute;z-index:2;inset:calc(100% + 4px) 0 auto auto;
+  display:grid;gap:7px;width:min(220px,75vw);padding:10px;
+  border:1px solid #5c737e;border-radius:10px;background:#10222d;color:#edf7fa;
+  box-shadow:0 8px 18px #08131ab0;font:500 12px/1.35 var(--sans);text-align:left;
+}
+.device-panel-title {font-size:14px;font-weight:750}
+.device-panel-action {
+  min-height:36px;padding:4px;border:1px solid #718c9a;border-radius:6px;background:#21404d;
+  color:inherit;font:650 12px/1.2 var(--sans);cursor:pointer;
+}
+.device-panel-action:hover {background:#345359}
+.light #tablet-dev .device-panel,#iletisim .cphone[data-theme="light"] .device-panel {
+  border-color:#83a0b6;background:#f4f8fd;color:#142839;box-shadow:0 8px 16px #24334a45;
+}
+.light #tablet-dev .device-panel-action,#iletisim .cphone[data-theme="light"] .device-panel-action {
+  border-color:#8faaBE;background:#dceaf9;
+}

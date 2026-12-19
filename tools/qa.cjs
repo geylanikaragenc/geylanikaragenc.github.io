@@ -21,6 +21,7 @@ const same = async (loc,attr,value) => assert.equal(await loc.getAttribute(attr)
 const checkWidth = async(page) => assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
 async function exercise(browser, base, viewport) {
   const ctx = await browser.newContext({viewport, reducedMotion:'reduce', serviceWorkers:'block'});
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e=>errors.push(e.message));
@@ -40,12 +41,12 @@ async function exercise(browser, base, viewport) {
   await page.goto(base+'/');
   await page.locator('#lang-btn').click();
   assert.equal(await page.title(),'Geylani Karagenç · Cybersecurity and Software');
-  await same(page.locator('#quick-cv'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
+  assert.equal(await page.locator('#quick-cv').count(),0);
   await same(page.locator('#cp-docs a[download][hreflang=en]'),'href','cv/Geylani-Karagenc-CV-EN.pdf');
   await page.locator('#lang-btn').click();
   await same(page.locator('#cp-docs a[download][hreflang=tr]'),'href','cv/Geylani-Karagenc-CV.pdf');
   assert.equal(await page.locator('#work, #files, #fetch-projects, #ask').count(),0);
-  assert.equal(await page.locator('.hero-in .ctas > a').count(),3);
+  assert.equal(await page.locator('.hero-in .ctas > a').count(),2);
   assert.equal(await page.locator('#projeler').count(),1);
   const social = await page.locator('#iletisim a[href^="https://"]').evaluateAll(all=>all.map(a=>a.href));
   assert.equal(new Set(social).size,social.length);
@@ -116,6 +117,7 @@ async function exercise(browser, base, viewport) {
 async function about(browser, base, viewport) {
   const ctx=await browser.newContext({viewport, reducedMotion:'no-preference', serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*', route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.addInitScript(()=>sessionStorage.setItem('booted','1'));
   await page.goto(base+'/#hakkimda');
@@ -179,6 +181,7 @@ async function about(browser, base, viewport) {
 async function notices(browser,base) {
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.goto(base+'/#tablet');
   const lock=page.locator('#tb-lock'), summary=page.locator('#tb-notes'), screen=page.locator('#tablet-dev .tb-screen');
@@ -208,6 +211,7 @@ async function notices(browser,base) {
 async function shortcuts(browser,base,viewport) {
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.addInitScript(()=>localStorage.setItem('gk.achv', JSON.stringify({got:{first_flag:Date.now()},sets:{folders:['araclar']}})));
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -254,6 +258,7 @@ async function shortcuts(browser,base,viewport) {
 async function games(browser,base,viewport,full) {
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const ids=['g2048','mines','sudoku','kelime','blok','yilan','xox','hafiza','oltalama','sifre'];
@@ -363,6 +368,7 @@ async function games(browser,base,viewport,full) {
 async function skills(browser,base,viewport){
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.goto(base+'/#yetenekler');
   const choices=page.locator('#tf-grid [data-app]');
@@ -389,6 +395,7 @@ async function skills(browser,base,viewport){
 async function tabletName(browser,base){
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   const sent=[];page.on('request',r=>sent.push([r.url(),r.postData()]));
   const enter=async target=>target.locator('#tb-lock .lk-fp').click();
@@ -437,6 +444,7 @@ async function tabletName(browser,base){
 async function contactPhone(browser,base,viewport){
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/#iletisim');
@@ -457,8 +465,7 @@ async function contactPhone(browser,base,viewport){
   await phone.getByRole('link',{name:'Okul',exact:true}).press('Escape');
   assert.equal(await phone.locator('#cp-mail').evaluate(e=>e.open),false);
   await phone.locator('#cp-dial summary').click();
-  await phone.locator('#phone-btn').click();
-  assert.equal(await phone.locator('#cp-dial a[href^="tel:"]').count(),1);
+  await phone.locator('#cp-dial a[href^="tel:"]').waitFor();
   await phone.locator('#cp-docs summary').click();
   assert.equal(await phone.locator('#cp-docs a[download]').count(),2);
   await phone.locator('#cp-settings summary').click();
@@ -481,8 +488,61 @@ async function contactPhone(browser,base,viewport){
   console.log('PASS: independent phone apps, settings, greeting and photo at '+viewport.width+' px');
   await ctx.close();
 }
+async function permissionsAndRocket(browser,base){
+  const ctx=await browser.newContext({viewport:{width:390,height:780},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(() => {
+    const state={reads:0, online:true};
+    const conn=new EventTarget();conn.type='wifi';
+    const battery=new EventTarget();battery.level=.47;battery.charging=false;
+    for(const [key,read] of Object.entries({onLine:()=>state.online,connection:()=>conn,getBattery:()=>()=>Promise.resolve(battery)})){
+      Object.defineProperty(Navigator.prototype,key,{configurable:true,get(){state.reads++;return read();}});
+    }
+    window._qaDevice={state,conn,battery};
+  });
+  const page=await ctx.newPage();
+  await page.goto(base+'/');
+  const notice=page.locator('#device-consent'), reads=()=>page.evaluate(()=>window._qaDevice.state.reads);
+  await notice.waitFor();
+  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('gk:device-consent',{detail:{allowed:true}})));
+  assert.equal(await reads(),0);
+  await notice.locator('#device-decline').click();
+  await notice.waitFor({state:'hidden'});
+  assert.equal(await reads(),0);
+  const tablet=page.locator('#tablet-dev [data-device-status]');
+  const mock=page.locator('#device-tablet-details');
+  await tablet.locator('[data-device-net]').click();
+  await mock.getByText('Kendi cihazın',{exact:true}).waitFor();
+  await tablet.locator('[data-device-charge]').click();
+  await mock.getByText('Sanal şarj',{exact:true}).waitFor();
+  await tablet.locator('[data-device-charge]').press('Escape');
+  await mock.waitFor({state:'hidden'});
+  assert.equal(await reads(),0);
+  await page.locator('#device-preferences').click();
+  await notice.locator('#device-allow').click();
+  await page.waitForFunction(()=>[...document.querySelectorAll('[data-device-battery]')].every(el=>el.textContent.includes('47')));
+  assert.ok(await reads()>0);
+  await page.evaluate(()=>{window._qaDevice.battery.level=.83;window._qaDevice.battery.dispatchEvent(new Event('levelchange'));});
+  await page.waitForFunction(()=>[...document.querySelectorAll('[data-device-battery]')].every(el=>el.textContent.includes('83')));
+  await page.locator('#device-preferences').click();
+  await notice.locator('#device-decline').click();
+  await notice.waitFor({state:'hidden'});
+  assert.equal(await page.locator('#tablet-dev .device-status.is-virtual').count(),1);
+  const count=await reads();
+  await page.evaluate(()=>{window.dispatchEvent(new Event('offline'));window._qaDevice.battery.dispatchEvent(new Event('levelchange'));});
+  assert.equal(await reads(),count);
+  assert.equal(await page.locator('.foot nav, .foot a[href="#top"]').count(),0);
+  assert.equal(await page.locator('.hero-in .ctas a').count(),2);
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+  await page.locator('#top-rocket').press('Enter');
+  await page.waitForFunction(()=>window.scrollY<5);
+  assert.equal(await page.locator('#rocket-scene').isVisible(),false);
+  console.log('PASS: real status gated by consent and cleared on revoke; footer and reduced-motion rocket');
+  await ctx.close();
+}
 async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
+  await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await ctx.route('**/rest/v1/blog_posts?*', route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await page.goto(base+'/404.html');
@@ -532,6 +592,7 @@ async function offline(browser,base) {
     await tabletName(browser,base);
     await contactPhone(browser,base,{width:320,height:700});
     await contactPhone(browser,base,{width:1366,height:900});
+    await permissionsAndRocket(browser,base);
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

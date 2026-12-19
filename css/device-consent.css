@@ -1,0 +1,9 @@
+#device-consent[hidden],#device-preferences[hidden]{display:none}
+#device-consent{position:fixed;z-index:55;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));box-sizing:border-box;width:min(465px,calc(100% - 28px));max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;padding:clamp(14px,3vw,23px);border:1px solid var(--line,#5c7376);border-radius:18px;background:var(--bg2,#102629);color:var(--ink,#edf7f6);box-shadow:0 10px 38px #020c1290}
+#device-consent h2{font:650 clamp(19px,3vw,22px)/1.2 var(--sans,system-ui);margin:0 0 8px}
+#device-consent p{font:400 14px/1.46 var(--sans,system-ui);margin:0 0 7px}
+.device-consent-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+.device-consent-actions button{appearance:none;min-height:46px;border:1px solid var(--line,#5c7376);border-radius:10px;padding:8px;background:var(--bg,#0b1b1e);color:inherit;font:650 14px/1.22 var(--sans,system-ui);cursor:pointer}
+.device-consent-actions button:hover{border-color:var(--aqua,#87eddb)}
+.device-consent-actions button:focus-visible,#device-consent h2:focus-visible{outline:2px solid var(--aqua,#87eddb);outline-offset:3px}
+@media(max-width:550px){#device-consent{bottom:max(80px,calc(env(safe-area-inset-bottom,0px) + 68px));max-height:calc(100dvh - 118px)}}
