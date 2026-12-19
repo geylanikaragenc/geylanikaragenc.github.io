@@ -132,6 +132,18 @@
   const apps = all('.cp-acts details');
   for (const app of apps) {
     const trigger = app.querySelector('summary');
+    const panel = app.querySelector('.cp-mail-panel');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'cp-panel-close';
+    close.dataset.phoneI18n = 'kvkk.close';
+    close.textContent = tr('kvkk.close');
+    const dismiss = () => {
+      app.open = false;
+      trigger.focus({ preventScroll:true });
+    };
+    close.addEventListener('click', dismiss);
+    panel.prepend(close);
     app.addEventListener('toggle', () => {
       if (!app.open) return;
       apps.forEach(other => { if (other !== app) other.open = false; });
@@ -141,8 +153,7 @@
       if (event.key !== 'Escape' || !app.open) return;
       event.preventDefault();
       event.stopPropagation();
-      app.open = false;
-      trigger.focus({ preventScroll:true });
+      dismiss();
     });
   }
   document.addEventListener('click', event => {

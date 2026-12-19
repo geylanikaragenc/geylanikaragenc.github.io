@@ -571,6 +571,42 @@ async function utilityPanels(browser,base,width) {
   console.log('PASS: all four apps integrated in both devices @'+width);
   await ctx.close();
 }
+async function phoneAlignment(browser,base,width) {
+  const ctx=await browser.newContext({viewport:{width,height:850},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.addInitScript(()=>localStorage.setItem('gk_device_display_v1','no'));
+  const page=await ctx.newPage();
+  await page.goto(base+'/#cp-screen');
+  const phone=page.locator('.cphone');
+  await phone.locator('#cp-lock .lk-fp').tap();
+  await phone.locator('#cp-name-input').fill('Misafir');
+  await phone.locator('#cp-name-input').press('Enter');
+  await phone.locator('.cp-screen.unlocked').waitFor();
+  const measure=()=>phone.locator('.cp-acts').evaluate(grid=>[...grid.children].map(el=>{
+    const tile=el.matches('details')?el.querySelector('summary'):el;
+    const a=tile.getBoundingClientRect(),b=tile.querySelector('svg').getBoundingClientRect(),label=tile.querySelector('span');
+    return {x:a.x,y:a.y,w:a.width,h:a.height,icon:b.y-a.y,labelOverflow:label.scrollWidth-label.clientWidth};
+  }));
+  const baseline=await measure();assert.equal(baseline.length,14);
+  for(let i=0;i<baseline.length;i++){
+    const a=baseline[i], b=baseline[i-i%3];
+    assert.ok(Math.abs(a.y-b.y)<1&&Math.abs(a.icon-b.icon)<1&&Math.abs(a.h-b.h)<1&&Math.abs(a.w-b.w)<1,JSON.stringify({i,a,b}));
+    assert.ok(a.h>=68&&a.labelOverflow<=1,JSON.stringify({i,a}));
+  }
+  for(const key of ['cp-mail','cp-dial','cp-docs','cp-settings']){
+    await phone.locator('#'+key+' summary').tap();
+    const ctl=phone.locator('#'+key+' .cp-panel-close');await ctl.waitFor();
+    assert.deepEqual(await measure(),baseline,'Opening '+key+' should not move the grid');
+    const drawer=await ctl.evaluate(el=>{
+      const panel=el.parentElement.getBoundingClientRect(),screen=el.closest('.cp-screen').getBoundingClientRect();
+      return [panel.x>=screen.x,panel.right<=screen.right,panel.y>=screen.y,panel.bottom<=screen.bottom];
+    });
+    assert.deepEqual(drawer,[true,true,true,true]);
+    await ctl.tap();await ctl.waitFor({state:'hidden'});
+  }
+  console.log('PASS: phone tiles stay aligned and drawers remain inside device @'+width);
+  await ctx.close();
+}
 async function siteSound(browser,base){
   const ctx=await browser.newContext({viewport:{width:390,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
@@ -665,6 +701,7 @@ async function offline(browser,base) {
     await siteSound(browser,base);
     await utilityPanels(browser,base,320);
     await utilityPanels(browser,base,1366);
+    for(const width of [320,375,390,430]) await phoneAlignment(browser,base,width);
     await offline(browser,base);
   } finally {await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

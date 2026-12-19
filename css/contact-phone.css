@@ -286,3 +286,58 @@
 #iletisim .cp-welcome h3 {overflow-wrap:anywhere}
 #iletisim .cp-welcome h3:focus {outline:none}
 @keyframes cp-arrive {from {opacity:0;transform:translateY(10px) scale(.94)} to {opacity:1;transform:none}}
+
+/* A single tile geometry for links, buttons and WebKit disclosure controls. */
+#iletisim .cp-screen { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+#iletisim .cp-acts {
+  position:static;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:minmax(68px,auto);
+  align-items:stretch;
+  gap:8px;
+  min-width:0;
+}
+#iletisim .cp-screen.unlocked>.cp-acts {animation:none}
+#iletisim .cp-acts>.cp-mail {margin:0;min-width:0}
+#iletisim .cp-acts>.cp-act,
+#iletisim .cp-acts>.cp-mail>summary {
+  display:grid;
+  grid-template-rows:auto minmax(2.45em,auto);
+  align-content:center;
+  align-items:center;
+  justify-content:normal;
+  justify-items:center;
+  inline-size:100%;
+  min-inline-size:0;
+  min-block-size:68px;
+  block-size:100%;
+  padding:7px 3px;
+  gap:3px;
+  text-align:center;
+  font:650 .75rem/1.2 var(--sans);
+  -webkit-appearance:none;
+  appearance:none;
+}
+#iletisim .cp-acts .cp-act>svg {display:block;inline-size:20px;block-size:20px}
+#iletisim .cp-acts .cp-act>span {display:block;max-inline-size:100%;min-inline-size:0;overflow-wrap:anywhere}
+#iletisim .cp-acts .cp-act:focus-visible {outline-offset:-3px}
+#iletisim .cp-acts .cp-mail-panel {
+  z-index:9;
+  inset:auto 10px 24px;
+  max-block-size:min(68%,24rem);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#iletisim .cp-acts .cp-mail-panel .cp-panel-close {
+  grid-column:1/-1;
+  justify-self:end;
+  min-block-size:44px;
+  padding:5px 12px;
+  border:1px solid var(--cp-line);
+  border-radius:8px;
+  background:var(--cp-card);
+  color:var(--cp-text);
+  font:650 .85rem var(--sans);
+  cursor:pointer;
+}
+@media (max-width:359px) {#iletisim .cp-acts {gap:6px}}
