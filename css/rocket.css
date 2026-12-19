@@ -6,8 +6,12 @@
 #top-rocket[data-flight] svg{visibility:hidden}
 #rocket-scene{position:fixed;z-index:39;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
 #rocket-scene[hidden]{display:none}
-.rocket-moon,.rocket-flight{position:absolute;display:block;opacity:0;pointer-events:none;filter:drop-shadow(0 0 18px #9e79f189)}
-.rocket-moon{left:50%;top:50%;width:clamp(130px,31vmin,245px);height:auto;transform:translate(-50%,-50%);will-change:transform,opacity}
-.rocket-flight{left:0;top:0;width:64px;height:80px;transform-origin:32px 32px;will-change:transform,opacity;filter:drop-shadow(0 0 14px #b580ffbf)}
+.rocket-moon,.rocket-flight{position:absolute;display:block;opacity:0;pointer-events:none}
+.rocket-moon{left:50%;top:50%;width:clamp(132px,29vmin,244px);height:auto;transform:translate(-50%,-50%);will-change:transform,opacity;filter:drop-shadow(0 0 16px #7d62c6a3)}
+.rocket-flight{left:0;top:0;width:64px;height:80px;transform-origin:32px 32px;will-change:transform,opacity;filter:drop-shadow(0 0 10px #b580ffbf)}
 .rocket-fire{transform-box:fill-box;transform-origin:center top}
-@media(prefers-reduced-motion:reduce){#rocket-scene{display:none}}
+#rocket-scene[data-phase=ignite] .rocket-flight,#rocket-scene[data-phase=ascent] .rocket-flight{filter:drop-shadow(0 0 15px #d58bf5e0)}
+#rocket-scene[data-phase=landed] .rocket-moon{filter:drop-shadow(0 0 22px #b891ffe5)}
+#rocket-scene[data-phase=rest] .rocket-moon{filter:drop-shadow(0 0 14px #8b6cd5a3)}
+@media(max-height:420px) and (orientation:landscape){.rocket-moon{width:clamp(96px,26vmin,148px)}}
+@media(prefers-reduced-motion:reduce){#rocket-scene{display:none}#top-rocket{transition:none}}

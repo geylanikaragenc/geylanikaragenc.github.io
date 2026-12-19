@@ -1,0 +1,192 @@
+/* Studio hardware and launcher surfaces only. Existing app internals and dimensions stay intact. */
+#tablet-dev,
+#iletisim .cphone {
+  --atelier-screen:#201b18;
+  --atelier-surface:#2c241f;
+  --atelier-raised:#382b23;
+  --atelier-ink:#fbefe4;
+  --atelier-muted:#d5beb0;
+  --atelier-edge:#795f4c;
+  --atelier-accent:#ffa16d;
+  --atelier-focus:#ffad7d;
+  --atelier-green:#aaceaa;
+  --atelier-wash:#47302799;
+  --atelier-frame:linear-gradient(155deg,#6f5b4d 0%,#3e342e 16%,#26211d 42%,#181513 75%,#4f3c31 100%);
+  --atelier-frame-edge:#94745f;
+  --atelier-deep:#100c0bd9;
+}
+html.light #tablet-dev,
+#iletisim .cphone[data-theme="light"] {
+  --atelier-screen:#f6f1e7;
+  --atelier-surface:#f9f2e8;
+  --atelier-raised:#efdfcf;
+  --atelier-ink:#2e211a;
+  --atelier-muted:#664d3e;
+  --atelier-edge:#a98973;
+  --atelier-accent:#ad442a;
+  --atelier-focus:#a34026;
+  --atelier-green:#405f44;
+  --atelier-wash:#e9cbb570;
+  --atelier-deep:#5b3b2a83;
+}
+
+#tablet-dev {
+  background:var(--atelier-frame);
+  box-shadow:0 0 0 1px var(--atelier-frame-edge),inset 0 1px 0 #ffe5cf3d,inset 0 -1px 0 #110a07,0 40px 74px -39px var(--atelier-deep);
+}
+#tablet-dev .tb-cam {
+  background:radial-gradient(circle at 35% 34%,#9b7965 0 12%,#332421 19%,#150f0d 72%);
+  box-shadow:inset 0 0 0 1px #130e0b,0 0 0 1px #d7aa8930;
+}
+#tablet-dev .tb-key {
+  background:linear-gradient(#837061,#3f3129 45%,#241b17);
+  box-shadow:inset 0 1px 0 #ffe6cf66;
+}
+#tablet-dev .tb-key:hover {background:linear-gradient(#aa8670,#4d372c 68%)}
+html:not([data-wall]) #tablet-dev .tb-screen {
+  background:
+    radial-gradient(ellipse 70% 62% at 3% 4%,var(--atelier-wash),transparent 75%),
+    radial-gradient(ellipse 46% 54% at 104% 100%,var(--atelier-wash),transparent 86%),
+    var(--atelier-screen);
+}
+#tablet-dev #tb-lock,
+#tablet-dev #tb-name-prompt {
+  background:
+    radial-gradient(ellipse 66% 70% at 74% 22%,var(--atelier-wash),transparent 74%),
+    linear-gradient(150deg,var(--atelier-raised),var(--atelier-screen) 70%);
+  color:var(--atelier-ink);
+}
+#tablet-dev #tb-lock::before,
+#tablet-dev #tb-name-prompt::before,
+#iletisim #cp-lock::before {
+  background:repeating-linear-gradient(123deg,#ffffff11 0 1px,transparent 1px 16px);
+  opacity:.28;
+}
+#tablet-dev .lk-clock {color:var(--atelier-ink);text-shadow:0 12px 28px #41271e33}
+#tablet-dev .lk-date,
+#tablet-dev .lk-hint {color:var(--atelier-muted)}
+#tablet-dev :is(.lk-note,.tb-name-card,.tb-announcements summary,.tb-announcements ul) {
+  background:var(--atelier-surface);border-color:var(--atelier-edge);color:var(--atelier-ink);
+}
+#tablet-dev .lk-note b,
+#tablet-dev .tb-name-eyebrow,
+#tablet-dev .tb-note-count {color:var(--atelier-accent)}
+#tablet-dev #tb-name-help {color:var(--atelier-muted)}
+#tablet-dev #tb-name-input {
+  background:var(--atelier-screen);border-color:var(--atelier-edge);color:var(--atelier-ink);caret-color:var(--atelier-accent);
+}
+#tablet-dev .tb-name-actions .btn {color:var(--atelier-ink);background:var(--atelier-surface);border-color:var(--atelier-edge)}
+#tablet-dev .tb-name-actions .pri,
+#iletisim .cphone .cp-name-actions .cp-name-next {
+  color:#29160d;background:#ffad79;border-color:#ffad79;
+}
+html.light #tablet-dev .tb-name-actions .pri,
+#iletisim .cphone[data-theme="light"] .cp-name-actions .cp-name-next {
+  color:#fff8ee;background:#9c3d27;border-color:#9c3d27;
+}
+#tablet-dev .tb-status,
+#tablet-dev .tb-appbar {color:var(--atelier-ink)}
+#tablet-dev .tb-appbar {background:var(--atelier-surface);border-color:var(--atelier-edge)}
+#tablet-dev .tb-homebar::after {background:var(--atelier-muted)}
+#tablet-dev .tb-homebar:hover::after {background:var(--atelier-accent)}
+#tablet-dev .tb-hello {color:var(--atelier-muted)}
+#tablet-dev .tb-hello b {color:var(--atelier-ink);text-shadow:none}
+#tablet-dev :is(.tb-lockbtn,.tb-back) {
+  background:var(--atelier-surface);color:var(--atelier-ink);border-color:var(--atelier-edge);
+}
+#tablet-dev :is(.tb-lockbtn,.tb-back) svg {color:var(--atelier-accent)}
+#tablet-dev :is(.tb-lockbtn,.tb-back):hover {border-color:var(--atelier-accent)}
+#tablet-dev :is(.tb-fold,.tf-app) {color:var(--atelier-ink)}
+#tablet-dev .tb-fold :is(.tb-glyph,.tb-fbox),
+#tablet-dev .tf-app .tb-glyph {
+  box-shadow:inset 0 1px 0 #ffead14a,inset 0 -5px 12px #20110b35,0 12px 22px -12px #120b08b8;
+}
+#tablet-dev .tb-badge {background:#9c3d27;box-shadow:0 0 0 3px var(--atelier-screen);color:#fff8ee}
+#tablet-dev .tb-folder {background:#1b120e99}
+#tablet-dev .tf-panel {
+  color:var(--atelier-ink);background:var(--atelier-surface);
+  box-shadow:inset 0 0 0 1px var(--atelier-edge),0 28px 52px -22px var(--atelier-deep);
+}
+
+#iletisim .cphone {
+  --cp-text:var(--atelier-ink);
+  --cp-muted:var(--atelier-muted);
+  --cp-card:var(--atelier-surface);
+  --cp-line:var(--atelier-edge);
+  --cp-accent:var(--atelier-accent);
+  background:var(--atelier-frame);border-color:var(--atelier-frame-edge);
+  box-shadow:0 26px 58px -32px var(--atelier-deep),inset 0 0 0 2px #241a15;
+}
+#iletisim .cphone[data-theme="light"] {
+  --cp-text:var(--atelier-ink);
+  --cp-muted:var(--atelier-muted);
+  --cp-card:var(--atelier-surface);
+  --cp-line:var(--atelier-edge);
+  --cp-accent:var(--atelier-accent);
+}
+#iletisim .cphone::before,
+#iletisim .cphone::after {background:#866d5b}
+#iletisim .cphone[data-theme] :is(.cp-screen,.cp-media,.cp-productivity) {
+  border-color:#201611;
+  background:
+    radial-gradient(ellipse 65% 43% at 90% 8%,var(--atelier-wash),transparent 84%),
+    var(--atelier-screen);
+}
+#iletisim .cphone .cp-notch {background:#110d0b;box-shadow:0 0 0 1px #b18f7758}
+#iletisim .cphone .cp-notch::after {background:#8d6a59}
+#iletisim .cphone[data-theme] #cp-lock {
+  background:
+    radial-gradient(ellipse 73% 57% at 88% 33%,var(--atelier-wash),transparent 85%),
+    linear-gradient(137deg,var(--atelier-raised),var(--atelier-screen) 78%);
+}
+#iletisim .cphone[data-theme] #cp-lock :is(.lk-clock,.cp-welcome) {color:var(--atelier-ink)}
+#iletisim .cphone[data-theme] #cp-lock :is(.lk-date,.lk-hint) {color:var(--atelier-muted)}
+#iletisim .cphone[data-theme] .cp-head {
+  background:linear-gradient(132deg,var(--atelier-raised),var(--atelier-surface));border-color:var(--atelier-edge);
+}
+#iletisim .cphone .cp-sub,
+#iletisim .cphone .cp-sub .dot {color:var(--atelier-green)}
+#iletisim .cphone .cp-sub .dot {background:var(--atelier-green)}
+#iletisim .cphone[data-theme] :is(.cp-act,.cp-home-lock,.cp-name,.cp-mail-panel,.cp-mail-panel a,.cp-dial-panel .mini,.cp-mail-panel .cp-panel-close) {
+  background:var(--atelier-surface);color:var(--atelier-ink);border-color:var(--atelier-edge);
+}
+#iletisim .cphone[data-theme] :is(.cp-act:hover,.cp-mail[open] summary,.cp-mail-panel a:hover,.cp-dial-panel .mini:hover,.cp-mail-panel .cp-panel-close:hover) {
+  background:var(--atelier-raised);border-color:var(--atelier-accent);
+}
+#iletisim .cphone[data-theme] .cp-acts .cp-act:not(.li,.ig,.gh,.media-youtube,.media-spotify) svg,
+#iletisim .cphone .cp-home-lock svg,
+#iletisim .cphone .cp-welcome svg {color:var(--atelier-accent)}
+#iletisim .cphone[data-theme] .cp-bar {background:var(--atelier-muted);opacity:.75}
+
+#tablet-dev #tb-lock .lk-fp,
+#iletisim .cphone[data-theme] #cp-lock .lk-fp {
+  border-color:var(--atelier-edge);color:var(--atelier-accent);
+  background:radial-gradient(circle,var(--atelier-raised),var(--atelier-screen) 74%);
+  box-shadow:0 0 0 1px #27191044,0 12px 28px -17px var(--atelier-deep);
+  animation-name:atelier-fingerprint;
+}
+#tablet-dev #tb-lock .lk-fp:hover,
+#iletisim .cphone[data-theme] #cp-lock .lk-fp:hover {border-color:var(--atelier-accent)}
+#tablet-dev #tb-lock.scan .lk-fp,
+#iletisim .cphone[data-theme] #cp-lock.scan .lk-fp {animation:none}
+#tablet-dev #tb-lock.ok .lk-fp,
+#iletisim .cphone[data-theme] #cp-lock.ok .lk-fp {color:var(--atelier-green);border-color:var(--atelier-green)}
+#tablet-dev .lk-scan,#iletisim .cphone .lk-scan {
+  background:linear-gradient(90deg,transparent,var(--atelier-accent),transparent);box-shadow:0 0 12px var(--atelier-accent);
+}
+@keyframes atelier-fingerprint {
+  0% {box-shadow:0 0 0 0 #ff9e7063,0 12px 28px -17px #1b0f0c}
+  70%,100% {box-shadow:0 0 0 16px #ff9e7000,0 12px 28px -17px #1b0f0c}
+}
+#tablet-dev .device-panel,
+#iletisim .cphone .device-panel {
+  color:var(--atelier-ink);background:var(--atelier-surface);border-color:var(--atelier-edge);box-shadow:0 14px 24px -11px var(--atelier-deep);
+}
+#tablet-dev .device-panel-action,
+#iletisim .cphone .device-panel-action {color:var(--atelier-ink);background:var(--atelier-raised);border-color:var(--atelier-edge)}
+#tablet-dev .device-status.has-battery .device-cell,
+#iletisim .cphone .device-status.has-battery .device-cell {color:var(--atelier-green)}
+#tablet-dev :is(.tb-key,.tb-fold,.tf-app,.tb-lockbtn,.tb-back,.tb-homebar,.device-status-key,.device-panel-action,.lk-fp,#tb-name-input):focus-visible,
+#iletisim .cphone :is(.cp-act,.cp-home-lock,.cp-panel-close,.device-status-key,.device-panel-action,.lk-fp,#cp-name-input):focus-visible {
+  outline-color:var(--atelier-focus);
+}

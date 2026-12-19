@@ -13,7 +13,8 @@ const MediaApps = (() => {
   };
   const tabletEntries = Object.entries(providers).map(([key,p]) => ({ id:'media-'+key,name:p.name,c:p.c,ic:p.ic }));
   const words = {
-    tr: { query:'Arama sorgusu', search:'{name}’da ara', tab:'Aramalar ve hesap bağlantıları yeni sekmede açılır.', back:'Ana ekran',
+    tr: { query:'Ne aramak istiyorsun?', search:'{name}’da ara', tab:'Arama sonuçları ve hesap bağlantıları yalnızca seçtiğinde resmî sitede, yeni sekmede açılır.', back:'Ana ekran',
+      searchMode:'Resmî arama bağlantısı', embedMode:'Resmî gömülü oynatıcı',
       official:'Resmî site ve hesabın', googleAccount:'Google Hesabım', youtubeHistory:'YouTube izleme geçmişim', youtubeSite:'YouTube’u aç',
       spotifyLibrary:'Spotify kitaplığım', spotifyAccount:'Spotify hesabım',
       googleNote:'Google oturumunu yalnızca resmî Google sayfası yönetir. Bu site giriş bilgilerini almaz.',
@@ -23,7 +24,8 @@ const MediaApps = (() => {
       load:'Oynatıcıyı yükle', player:'{name} oynatıcısı', remove:'Oynatıcıyı kapat', original:'{name}’da aç',
       youtubeFormat:'youtube.com veya youtu.be video bağlantısı kullan.', spotifyFormat:'open.spotify.com parça, albüm, liste, sanatçı, podcast veya bölüm bağlantısı kullan.',
       empty:'Aramak için bir şey yaz.', bad:'Bu bağlantı biçimi desteklenmiyor.' },
-    en: { query:'Search query', search:'Search {name}', tab:'Searches and account links open in a new tab.', back:'Home',
+    en: { query:'What would you like to find?', search:'Search {name}', tab:'Search results and account links open on the official site in a new tab only when you choose them.', back:'Home',
+      searchMode:'Official search link', embedMode:'Official embedded player',
       official:'Official site and your account', googleAccount:'My Google Account', youtubeHistory:'My YouTube watch history', youtubeSite:'Open YouTube',
       spotifyLibrary:'My Spotify library', spotifyAccount:'My Spotify account',
       googleNote:'Only Google’s official site manages your Google session. This site does not receive your sign-in details.',
@@ -81,6 +83,8 @@ const MediaApps = (() => {
     const p=providers[key];
     if (!p) return () => {};
     const pane=el('div','media-pane media-'+key);
+    const hero=el('header','media-hero');
+    const mode=el('p','media-mode');
     const heading=el('h2','media-title',p.name);
     if (isPhone) heading.id='cp-media-title';
     const intro=el('p','media-note');
@@ -104,13 +108,15 @@ const MediaApps = (() => {
       return [label,a];
     });
     account.append(accountHeading,accountNote,accountLinks);
-    pane.append(heading,intro,account,rows);
+    hero.append(mode,heading,intro);
+    pane.append(hero,rows,account);
     host.replaceChildren(pane);
     let searchFailure=false, playerFailure=false, frame, original, display, embed, load, remove, embedLabel, help, format, embedError;
     function sync() {
       const t=wordsFor(locale);
       const name=k=>t[k].replace('{name}',p.name);
       intro.textContent=t.tab;
+      mode.textContent=p.embed?t.embedMode:t.searchMode;
       accountHeading.textContent=t.official;
       accountNote.textContent=t[key+'Note'];
       actions.forEach(([label,a])=>{a.textContent=t[label];});

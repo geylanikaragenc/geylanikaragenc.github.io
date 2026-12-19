@@ -42,15 +42,16 @@
 <link rel="stylesheet" href="css/blog.css?v=1">
 <link rel="stylesheet" href="css/skills-view.css?v=1">
 <link rel="stylesheet" href="css/contact-phone.css?v=4">
-<link rel="stylesheet" href="css/rocket.css?v=1">
+<link rel="stylesheet" href="css/rocket.css?v=2">
 <link rel="stylesheet" href="css/site-settings.css?v=1">
 <link rel="stylesheet" href="css/device-status.css?v=2">
 <link rel="stylesheet" href="css/device-consent.css?v=1">
-<link rel="stylesheet" href="css/media-apps.css?v=2">
+<link rel="stylesheet" href="css/media-apps.css?v=3">
 <link rel="stylesheet" href="css/productivity.css?v=1">
 <link rel="stylesheet" href="css/productivity-notes.css?v=1">
 <link rel="stylesheet" href="css/productivity-time.css?v=1">
-<link rel="stylesheet" href="css/portfolio-theme.css?v=1">
+<link rel="stylesheet" href="css/portfolio-theme.css?v=2">
+<link rel="stylesheet" href="css/atelier-devices.css?v=1">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -95,72 +96,41 @@
 
 <main id="home">
   <section id="top" class="hero">
-    <canvas id="net" aria-hidden="true"></canvas>
     <div class="hero-in">
       <div class="hero-copy">
-        <p class="status"><span class="dot" aria-hidden="true"></span><b data-i18n="top.status">Staja ve işe açık</b><span data-i18n="top.city">İstanbul</span><time id="clock"></time></p>
-        <p class="kicker" data-i18n="hero.kicker">Siber güvenlik öğrencisi, İstanbul Aydın Üniversitesi</p>
-        <h1 id="name" aria-label="Geylani Karagenç"><span class="l1" aria-hidden="true">Geylani</span><span class="l2" aria-hidden="true">Karagenç</span></h1>
-        <p class="lead" data-i18n="hero.lead">Ağları dinliyor, paketleri inceliyor, güvenli ve kullanışlı web uygulamaları geliştiriyorum.</p>
-        <div class="ctas gk-new">
-          <a class="btn" href="#tablet"><span data-i18n="tab.title">Tablet</span><span class="hero-arrow" aria-hidden="true">↓</span></a>
-          <a class="btn" href="#iletisim"><span data-i18n="nav.contact">İletişim</span><span class="hero-arrow" aria-hidden="true">↗</span></a>
+        <p class="kicker" data-i18n="atelier.eyebrow">Kişisel arayüz · İstanbul</p>
+        <h1 id="name" aria-label="Geylani Karagenç"><span class="l1" aria-hidden="true">Geylani</span> <span class="l2" aria-hidden="true">Karagenç</span></h1>
+        <div class="atelier-intro">
+          <p class="lead" data-i18n="atelier.lead">Siber güvenlik okuyorum, web uygulamaları geliştiriyorum. Öğrendiklerimi, denemelerimi ve oyunlarımı burada bir araya getirdim.</p>
+          <p class="status"><span class="dot" aria-hidden="true"></span><b data-i18n="top.status">Staja ve işe açık</b><time id="clock"></time></p>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-art-top"><b>GK<span>.SYS</span></b><span>41° N / 29° E</span></div>
-        <svg class="hero-plate" viewBox="0 0 496 348" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-          <defs>
-            <linearGradient id="gk-plate" x1="84" y1="37" x2="400" y2="312" gradientUnits="userSpaceOnUse"><stop stop-color="var(--art-top)"/><stop offset="1" stop-color="var(--art-bottom)"/></linearGradient>
-            <linearGradient id="gk-edge" x1="76" y1="54" x2="409" y2="279" gradientUnits="userSpaceOnUse"><stop stop-color="var(--art-line)"/><stop offset="1" stop-color="var(--art-pop)"/></linearGradient>
-            <pattern id="gk-pcb-grid" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M11 0H0V11" stroke="var(--art-line)" stroke-opacity=".29" stroke-width="1"/></pattern>
-          </defs>
-          <g class="plate-guides" stroke="var(--art-line)" stroke-width="1">
-            <path opacity=".6" d="M21 26H66M21 26V71M475 26H430M475 26v45M21 322h45m-45 0v-45m454 45h-45m45 0v-45M248 22v304M17 174h462" stroke-dasharray="2 4"/>
-            <path d="M42 59h16m-8-8v16m385 230h16m-8-8v16M435 60h16m-8-8v16M42 297h16m-8-8v16"/>
-            <ellipse cx="248" cy="271" rx="150" ry="45" stroke-dasharray="3 6"/>
-          </g>
-          <g class="plate-board">
-            <path d="M76 188 246 90l174 98v15L246 304 76 204Z" fill="var(--art-bottom)" stroke="url(#gk-edge)" stroke-width="1.5"/>
-            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-plate)" stroke="url(#gk-edge)" stroke-width="1.5"/>
-            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-pcb-grid)" />
-            <path d="M112 188 246 112l135 76-135 79Z" stroke="var(--art-line)" stroke-width="1" stroke-dasharray="3 5"/>
-          </g>
-          <g class="plate-board" transform="translate(0 -43)">
-            <path d="M76 188 246 90l174 98v15L246 304 76 204Z" fill="var(--art-bottom)" stroke="url(#gk-edge)" stroke-width="1.5"/>
-            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-plate)" stroke="url(#gk-edge)" stroke-width="1.5"/>
-            <path d="M76 188 246 90l174 98-174 100Z" fill="url(#gk-pcb-grid)"/>
-            <path d="M112 188 246 112l135 76-135 79Z" stroke="var(--art-line)" stroke-width="1"/>
-            <path d="m95 189 52-1 70-41 57 0 77 44 49 1M120 209l57-3 23-14m163-39-55-1-35 21m52 32-18 11h-88l-43 25m69 26v-25l-48-27m5-75 44-24 34 20" stroke="var(--art-pop)" stroke-width="1.25" opacity=".72"/>
-            <g fill="var(--art-bright)">
-              <circle cx="121" cy="209" r="3"/><circle cx="325" cy="205" r="3"/><circle cx="351" cy="191" r="3"/><circle cx="274" cy="147" r="3"/><circle cx="146" cy="188" r="3"/><circle cx="246" cy="267" r="3"/>
-            </g>
-          </g>
-          <g class="plate-core">
-            <path d="M163 136l84-47 85 47v14l-85 49-84-48Z" fill="var(--art-core-side)" stroke="var(--art-pop)" stroke-width="1.5"/>
-            <path d="M163 136l84-47 85 47-85 49Z" fill="var(--art-core)" stroke="var(--art-bright)" stroke-width="1.5"/>
-            <path d="M181 136l66-37 66 37-66 38Z" stroke="var(--art-white)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 3"/>
-            <path d="m219 130-17 10 17 10m59-20 17 10-17 10m-37 4 14-28" stroke="var(--art-white)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M247 43v46m-58-20 38 25m78-25-39 25M247 199v30" stroke="var(--art-line)" stroke-dasharray="3 4"/>
-            <circle cx="247" cy="43" r="4" fill="var(--art-bright)"/><circle cx="189" cy="69" r="3" fill="var(--art-pop)"/><circle cx="305" cy="69" r="3" fill="var(--art-pop)"/>
-          </g>
-        </svg>
-        <div class="hero-art-bottom"><span>01 / 03</span><i></i><span>[ &lt;/&gt; ]</span></div>
+      <div class="ctas gk-new">
+        <a class="btn" href="#tablet">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="5" width="22" height="18" rx="3"/><path d="M11 20h6"/></svg>
+          <span><strong data-i18n="tab.title">Tablet</strong><small data-i18n="atelier.tabletHint">Eğitim, yetenekler, yazılar ve oyunlar</small></span>
+        </a>
+        <a class="btn" href="#iletisim">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="7" y="2" width="14" height="24" rx="3"/><path d="M12 22h4"/></svg>
+          <span><strong data-i18n="nav.contact">İletişim</strong><small data-i18n="atelier.phoneHint">Telefon, sosyal profiller ve belgeler</small></span>
+        </a>
       </div>
       <dl class="meta">
         <div><dt data-i18n="hero.m.field">Alan</dt><dd data-i18n="hero.m.fieldv">Siber güvenlik ve yazılım</dd></div>
         <div><dt data-i18n="hero.m.base">Konum</dt><dd data-i18n="hero.m.basev">İstanbul, Türkiye</dd></div>
         <div><dt data-i18n="hero.m.mode">Çalışma şekli</dt><dd data-i18n="hero.m.modev">Ofis, hibrit veya uzaktan</dd></div>
-        <div class="m-now"><dt data-i18n="hero.m.now">Şu an</dt><dd data-i18n="hero.m.nowv">IDS/IPS ve kriptografi çalışıyorum</dd></div>
       </dl>
     </div>
   </section>
 
-
   <section id="hakkimda" class="band about">
-    <div class="wrap">
-      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="about.title">Hakkımda</span></h2>
-      <p class="sub ab-ipucu" data-i18n="about.hint">Büyütecin ortasındaki uygulamaya dokun.</p>
+    <div class="wrap atelier-about">
+      <div class="atelier-section-copy">
+        <p class="atelier-label" data-i18n="atelier.identity">Kişisel profil</p>
+        <h2 class="sh"><span data-i18n="about.title">Hakkımda</span></h2>
+        <p class="sub" data-i18n="atelier.aboutLead">İstanbul Aydın Üniversitesi’nde siber güvenlik öğrencisiyim. Ağlar, uygulama güvenliği ve yazılımla ilgileniyorum.</p>
+        <p class="ab-ipucu" data-i18n="about.hint">Büyütecin ortasındaki uygulamaya dokun.</p>
+      </div>
       <div class="ab-sahne" id="ab-sahne">
         <div class="ab-lens">
           <svg class="ab-q" viewBox="-30 -30 460 460" aria-hidden="true">
@@ -230,8 +200,10 @@
   </section>
   <section id="tablet" class="band tablet-band">
     <div class="wrap">
-      <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="tab.title">Tablet</span></h2>
-      <p class="sub" data-i18n="tab.lead">Bir uygulamaya dokun ve aç.</p>
+      <div class="atelier-tablet-copy">
+        <div><p class="atelier-label" data-i18n="atelier.explore">Keşfet</p><h2 class="sh"><span data-i18n="tab.title">Tablet</span></h2></div>
+        <p class="sub" data-i18n="atelier.tabletLead">Kilit ekranını geçip uygulamalara gir. Yazılarım, oyunlar ve araçlar burada.</p>
+      </div>
       <div class="tablet" id="tablet-dev">
         <span class="tb-cam" aria-hidden="true"></span>
         <button class="tb-key" id="tb-key" type="button" data-i18n-label="lock.key" aria-label="Kilit tuşu"></button>
@@ -573,7 +545,8 @@
   <section id="iletisim" class="band alt contact">
     <div class="wrap ct-wrap">
       <div class="ct-text">
-        <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="contact.title">İletişim</span></h2>
+        <p class="atelier-label" data-i18n="atelier.reach">Bana ulaş</p>
+        <h2 class="sh"><span data-i18n="contact.title">İletişim</span></h2>
         <p class="big" data-i18n="contact.big">Bağlantı kuralım.</p>
         <p class="sub" data-i18n="contact.lead"></p>
       </div>
@@ -758,7 +731,7 @@
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=g41"></script>
+<script src="js/i18n.js?v=g42"></script>
 <script src="js/markdown.js?v=6"></script>
 <script src="js/blogstore.js?v=g11"></script>
 <script src="js/skills.js?v=g2"></script>
@@ -766,18 +739,17 @@
 <script src="js/passkey.js?v=g10"></script>
 <script src="js/games-core.js?v=g10"></script>
 <script src="js/games.js?v=g11"></script>
-<script src="js/network.js?v=g2"></script>
 <script src="js/achv.js?v=4"></script>
 <script src="js/settings.js?v=3"></script>
-<script src="js/media-apps.js?v=2"></script>
+<script src="js/media-apps.js?v=3"></script>
 <script src="js/productivity-notes.js?v=1"></script>
 <script src="js/productivity-time.js?v=1"></script>
 <script src="js/productivity.js?v=1"></script>
-<script src="js/main.js?v=g34"></script>
+<script src="js/main.js?v=g35"></script>
 <script src="js/contact-phone.js?v=6" defer></script>
 <script src="js/work.js?v=3"></script>
 <script src="js/site-sound.js?v=1"></script>
-<script src="js/rocket.js?v=2"></script>
+<script src="js/rocket.js?v=3"></script>
 <script src="js/device-consent.js?v=2"></script>
 <script src="js/device-status.js?v=2" defer></script>
 <script src="js/site-settings.js?v=1"></script>

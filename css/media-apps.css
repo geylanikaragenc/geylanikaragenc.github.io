@@ -67,3 +67,11 @@
 .media-account-title {margin:0;color:var(--media-ink);font:700 15px/1.25 var(--sans)}
 .media-account-links {display:flex;flex-wrap:wrap;gap:6px}
 .media-account-links .media-external:hover {border-color:var(--media-accent)}
+
+/* Shared web panels: one clear lead card, provider forms, and optional account links. */
+.media-hero{padding:clamp(13px,3vw,22px);border:1px solid var(--media-border);border-radius:18px;background:linear-gradient(125deg,color-mix(in srgb,var(--media-accent) 17%,var(--media-surface)),var(--media-surface) 72%)}
+.media-mode{display:inline-block;margin:0 0 7px;padding:4px 8px;border:1px solid var(--media-border);border-radius:99px;background:var(--media-surface);color:var(--media-ink);font:650 11px/1.2 var(--sans)}
+.media-hero .media-note{max-width:63ch}
+.media-card.media-account{justify-items:stretch}
+.media-account-links{align-items:center}
+#iletisim .cp-media .media-hero{padding:12px}

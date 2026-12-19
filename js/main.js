@@ -1131,11 +1131,8 @@
   const h0 = location.hash.slice(1);
   if (h0 && h0 !== 'terminal' && h0 !== 'tablet' && !isHomeApp(h0) && FOLDERS.indexOf(h0.split('/')[0]) < 0 && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
   boot(() => { decrypt(); });
-  const networkOptions = { reduced };
-  const net = typeof initNetwork === 'function' ? initNetwork($('#net'), networkOptions) : null;
   if (motionPreference && motionPreference.addEventListener) motionPreference.addEventListener('change', event => {
-    reduced = networkOptions.reduced = event.matches;
-    if (net) { if (reduced) net.stop(); else net.start(); }
+    reduced = event.matches;
   });
 
 }

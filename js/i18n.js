@@ -1309,3 +1309,27 @@ Object.assign(I18N.en, {
   "blog.read": "{n} min read",
   "blog.toc": "Contents"
 });
+
+
+Object.assign(I18N.tr, {
+  "atelier.eyebrow":"Kişisel arayüz · İstanbul",
+  "atelier.lead":"Siber güvenlik okuyorum, web uygulamaları geliştiriyorum. Öğrendiklerimi, denemelerimi ve oyunlarımı burada bir araya getirdim.",
+  "atelier.tabletHint":"Eğitim, yetenekler, yazılar ve oyunlar",
+  "atelier.phoneHint":"Telefon, sosyal profiller ve belgeler",
+  "atelier.identity":"Kişisel profil",
+  "atelier.aboutLead":"İstanbul Aydın Üniversitesi’nde siber güvenlik öğrencisiyim. Ağlar, uygulama güvenliği ve yazılımla ilgileniyorum.",
+  "atelier.explore":"Keşfet",
+  "atelier.tabletLead":"Kilit ekranını geçip uygulamalara gir. Yazılarım, oyunlar ve araçlar burada.",
+  "atelier.reach":"Bana ulaş"
+});
+Object.assign(I18N.en, {
+  "atelier.eyebrow":"Personal interface · İstanbul",
+  "atelier.lead":"I study cybersecurity and build web apps. This is where I collect what I learn, what I try and the games I make.",
+  "atelier.tabletHint":"Education, skills, writing and games",
+  "atelier.phoneHint":"Phone, social profiles and documents",
+  "atelier.identity":"Personal profile",
+  "atelier.aboutLead":"I study cybersecurity at İstanbul Aydın University. I’m interested in networks, application security and software.",
+  "atelier.explore":"Explore",
+  "atelier.tabletLead":"Unlock the tablet and explore my writing, games and tools.",
+  "atelier.reach":"Get in touch"
+});
