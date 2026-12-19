@@ -1214,3 +1214,11 @@ Object.assign(I18N.en, {
   "sh.wallUse": "wallpaper aurora | night | sunset | forest | plain",
   "sh.wallOk": "Wallpaper"
 });
+Object.assign(I18N.tr, {
+  "blog.read": "{n} dk okuma",
+  "blog.toc": "İçindekiler"
+});
+Object.assign(I18N.en, {
+  "blog.read": "{n} min read",
+  "blog.toc": "Contents"
+});

@@ -473,16 +473,40 @@
         '<pre><span class="pr">$</span> tail -f blog.log\n<span class="caret" aria-hidden="true"></span></pre>' +
         '<p class="empty-t">' + esc(t('blog.empty')) + '</p><p class="mut">' + esc(t('blog.emptySub')) + '</p></div>';
     } else {
-      html += posts.map(p => '<article class="bp" data-id="' + esc(p.id) + '" data-part="hepsi ' + esc(p.id) + '"><div class="bp-meta"><time datetime="' + esc(p.date) + '">' +
-        esc(BlogStore.formatStamp(p.date, lang)) + '</time><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(t('blog.copy')) +
+      html += posts.map(p => '<article class="bp" data-id="' + esc(p.id) + '" data-part="hepsi ' + esc(p.id) + '"><div class="bp-meta"><span class="bp-when"><time datetime="' + esc(p.date) + '">' +
+        esc(BlogStore.formatStamp(p.date, lang)) + '</time><span class="bp-read">' + esc(t('blog.read').replace('{n}', readMins(p.text))) + '</span></span><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(t('blog.copy')) +
         '</button></div><div class="md">' + renderMarkdown(p.text) + '</div>' + tagRow(p) + '</article>').join('');
     }
     list.innerHTML = html;
+    $$('.bp', list).forEach(addToc);
     if (curFolder === 'blog' && curApp) { showPart($('#blog'), curApp); if (target) focusTarget(); }
     if (curApp === 'hepsi' && !all.length) $('#bl-tools').hidden = true;
     renderHome();
     if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
   }
+  /* blog: okuma süresi (dakikada 200 sözcük) ve 3 ya da daha çok ara başlıklı yazıda içindekiler */
+  const readMins = s => Math.max(1, Math.round(String(s || '').split(/\s+/).filter(Boolean).length / 200));
+  const tocHeads = art => { const md = $('.md', art), hs = $$('.md h2, .md h3', art); return md && hs[0] && md.firstElementChild === hs[0] ? hs.slice(1) : hs; };
+  function addToc(art) {
+    const hs = tocHeads(art);
+    if (hs.length < 3) return;
+    const box = document.createElement('details'); box.className = 'bp-toc';
+    const sum = document.createElement('summary'); sum.textContent = t('blog.toc'); box.appendChild(sum);
+    const ol = document.createElement('ol');
+    hs.forEach((h, i) => {
+      const li = document.createElement('li'); if (h.tagName === 'H3') li.className = 'sub';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'bp-tocl'; b.setAttribute('data-toc', i); b.textContent = h.textContent;
+      li.appendChild(b); ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    art.insertBefore(box, $('.md', art));
+  }
+  $('#post-list').addEventListener('click', e => {
+    const b = e.target.closest('.bp-tocl'); if (!b) return;
+    const h = tocHeads(b.closest('.bp'))[+b.getAttribute('data-toc')]; if (!h) return;
+    tbView.scrollTop = h.getBoundingClientRect().top - tbView.getBoundingClientRect().top + tbView.scrollTop - 12;
+    h.setAttribute('tabindex', '-1'); focusQ(h);
+  });
   /* blog: etiketler ve arama */
   let blogQ = '', blogTag = '';
   const tagRow = p => {

@@ -28,7 +28,7 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `sertifika/` | BTK Akademi sertifika PDF'leri (Geylani'nin kendi gönderdiği). Doğrulama bağlantıları index.html ve `tools/cv.py` içinde. |
 | `js/skills.js` | Yetenekler ve kanıtları |
 | `js/courses.js` | Bölüm dersleri (bu dönem / tamamlanan); yeni dönemde buradan güncellenir |
-| `js/markdown.js` | Yazıları biçimlendiren küçük çevirici |
+| `js/markdown.js` | Yazıları biçimlendiren küçük çevirici; ```js, ```bash, ```sql, ```python, ```c, ```css, ```html bloklarını renkli gösterir. Tablette her yazıda okuma süresi, 3 ve daha çok ara başlıkta içindekiler çıkar |
 | `js/network.js` | Girişteki canlı ağ animasyonu |
 | `js/main.js` | Dil, açılış, blog çekmecesi, duyuru bandı, terminal, TablePay demosu, galeri, iletişim |
 | `img/` | Restoran sitelerinin mobil önizlemeleri (`rs-*`), QuaTro Cyber Simulator (`qt-*`) ve QuaTro Codlab (`cl-*`) ekranları |

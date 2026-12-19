@@ -90,3 +90,7 @@ html.light[data-wall=orman] .tb-screen{background:radial-gradient(70% 60% at 15%
 html.light[data-wall=sade] .tb-screen{background:#f2f5f4}
 .light .st-sw{box-shadow:inset 0 0 0 1px rgba(16,37,42,.18)}
 .light .st-sw-sade{background:#dfe7e5}
+.light .tk-c{color:#5d736f}
+.light .tk-s{color:#975a00}
+.light .tk-k{color:#0b7466}
+.light .tk-n{color:#c2412f}
