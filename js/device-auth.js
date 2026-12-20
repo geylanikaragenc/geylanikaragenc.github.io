@@ -294,7 +294,7 @@
       back.prepend(arrow?arrow.cloneNode(true):node('span',{'aria-hidden':'true'},'‹'));
       const bar=node('div',{class:'gka-bar'},back,title);
       const memory=window.GKAccountState?.enabled()&&(mode==='signin'||mode==='signup')
-        ? (isEnglish?' Your app settings and activity are saved to your account after sign-in.':' Girişten sonra uygulama verileri ve ayarların hesabına kaydedilir.')
+        ? (isEnglish?' If you allow account sync, app settings and activity are saved to your account after sign-in.':' Hesap eşitlemesine izin verirsen girişten sonra uygulama verilerin ve ayarların hesabına kaydedilir.')
         : '';
       const notice=enabled?node('p',{class:'gka-note'},L.submitNote,memory,' ',node('a',{href:isEnglish?'/yasal/uyelik/#english':'/yasal/uyelik/',target:'_blank',rel:'noopener noreferrer'},L.privacy)):null;
       wrap.replaceChildren(...[bar,body,notice,form,message,foot].filter(Boolean));

@@ -1,0 +1,50 @@
+/* Non-modal, equal-weight privacy choices. No width or flow changes to the page. */
+.gks-banner {
+  --gks-surface:var(--folio-panel,var(--bg2,#111f2b));
+  --gks-raised:var(--folio-raised,var(--bg3,#192a39));
+  --gks-ink:var(--folio-ink,var(--ink,#edf6ff));
+  --gks-muted:var(--folio-muted,var(--mut,#b6cadb));
+  --gks-border:var(--folio-line,var(--line,#4b6877));
+  --gks-accent:var(--folio-accent,var(--aqua,#6be9ce));
+  position:fixed;z-index:63;box-sizing:border-box;
+  inset:auto auto max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  width:min(28rem,calc(100% - 28px));max-height:min(52dvh,410px);
+  display:grid;grid-template-rows:minmax(0,1fr) auto;
+  border:1px solid var(--gks-border);border-radius:16px;
+  background:var(--gks-surface);color:var(--gks-ink);box-shadow:0 12px 34px #05152656;
+  font:400 1rem/1.45 var(--sans,system-ui)
+}
+.gks-banner[hidden],#gks-settings-controls[hidden] {display:none!important}
+html.js:not(.booted) body:has(#boot:not([hidden])) #gks-banner,
+body:has(dialog[open],#term:not([hidden]),#tb-name-prompt:not([hidden]),#cp-name-form:not([hidden])) #gks-banner {display:none}
+.gks-copy {
+  padding:14px 15px 8px;min-height:0;overflow:auto;overscroll-behavior:contain;
+  overflow-wrap:anywhere
+}
+.gks-kicker {display:block;color:var(--gks-accent);font-size:.73rem;font-weight:700;letter-spacing:.05em}
+.gks-banner h2 {margin:2px 0 5px;font-size:clamp(1rem,4vw,1.2rem);line-height:1.22}
+.gks-banner p {margin:5px 0;color:var(--gks-muted);font-size:.88rem;line-height:1.4}
+.gks-details {margin-top:6px}
+.gks-details a {color:var(--gks-accent);text-decoration:underline;text-underline-offset:.13em}
+.gks-details > summary {min-height:30px;padding-top:4px;cursor:pointer;color:var(--gks-accent);font-size:.84rem}
+.gks-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gks-banner .gks-actions {padding:9px 15px 13px;border-top:1px solid var(--gks-border)}
+.gks-banner .gks-actions button,#site-settings .gks-actions button {
+  box-sizing:border-box;min-width:0;min-height:44px;padding:6px 9px;border:1px solid var(--gks-border,var(--line));
+  border-radius:9px;background:var(--gks-raised,var(--bg3));color:var(--gks-ink,var(--ink));
+  font:650 .87rem/1.25 var(--sans,system-ui);white-space:normal;overflow-wrap:anywhere;cursor:pointer
+}
+.gks-banner .gks-actions button:hover,#site-settings .gks-actions button:hover {border-color:var(--gks-accent,var(--aqua))}
+.gks-banner :focus-visible {outline:2px solid var(--gks-accent);outline-offset:2px}
+.gks-settings #gks-preference-state {margin:5px 0 8px}
+.gks-settings #gks-manage {min-height:44px}
+.gks-settings #gks-settings-controls {margin-top:8px;padding-top:4px;border-top:1px solid var(--line)}
+.gks-settings .gks-actions {margin-top:10px}
+@media (max-width:520px) {
+  .gks-banner {width:min(28rem,calc(100% - 24px));inset-inline-start:max(12px,env(safe-area-inset-left));max-height:min(52dvh,410px)}
+}
+@media (forced-colors:active) {
+  .gks-banner {background:Canvas;color:CanvasText;border-color:CanvasText}
+  .gks-banner :focus-visible {outline-color:Highlight}
+}
+@media print {.gks-banner {display:none!important}}

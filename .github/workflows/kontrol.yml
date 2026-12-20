@@ -26,10 +26,14 @@ jobs:
         with:
           node-version: 22
       - name: Kırık bağlantı ve HTML kontrolü
-        run: node tools/kontrol.cjs
+        run: |
+          node tools/portfolio-css.cjs --check
+          node tools/kontrol.cjs
       - name: Tarayıcı test araçlarını kur
         run: |
           npm ci --prefix tools
           npm exec --prefix tools -- playwright install --with-deps chromium --only-shell
       - name: Masaüstü, telefon ve çevrimdışı ziyaretçi testleri
-        run: npm test --prefix tools
+        run: |
+          npm test --prefix tools
+          node tools/portfolio-offline.cjs

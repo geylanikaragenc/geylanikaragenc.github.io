@@ -18,9 +18,13 @@ try{
     if (u.origin!==origin) {
       network.push(u.pathname);
       if(u.pathname==='/rest/v1/blog_editor_posts')return route.fulfill({json:[],headers});
+      if(u.pathname==='/rest/v1/rpc/blog_editor_can_edit')return route.fulfill({json:false,headers});
+      if(u.pathname==='/rest/v1/rpc/gk_account_state_read')return route.fulfill({json:[],headers});
       if(u.hostname==='hfckqnhdqsvfsteaicja.supabase.co'&&u.pathname.startsWith('/auth/v1/')){
         if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
-        authCalls.push({path:u.pathname,body:route.request().postDataJSON()});
+        if(u.pathname==='/auth/v1/user')return route.fulfill({json:verified,headers});
+        if(['/auth/v1/signup','/auth/v1/verify','/auth/v1/token'].includes(u.pathname))
+          authCalls.push({path:u.pathname,body:route.request().postDataJSON()});
         if(u.pathname==='/auth/v1/signup')return route.fulfill({json:{...verified,email_confirmed_at:null},headers});
         if(u.pathname==='/auth/v1/verify'||u.pathname==='/auth/v1/token')return route.fulfill({json:fixtureSession,headers});
       }
@@ -36,6 +40,13 @@ try{
   const page=await ctx.newPage(), missing=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)missing.push(new URL(r.url()).pathname);});
+  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  const banner=page.locator('#gks-banner');
+  await banner.waitFor();
+  const allow=width>=768;
+  await banner.locator('[data-gks-choice='+(allow?'yes':'no')+']').click();
+  assert.equal(await page.evaluate(()=>window.GKStorageConsent.choice()),allow?'yes':'no');
+  assert.equal(network.some(u=>u.includes('/gk_account_state_')),false);
   await page.goto(origin+'/#projeler',{waitUntil:'domcontentloaded'});
   const account=page.locator('#tb-auth-host');
   await account.getByRole('button',{name:'Giriş yap',exact:true}).waitFor({timeout:8000});
@@ -47,12 +58,16 @@ try{
   await account.getByRole('button',{name:'Giriş yap',exact:true}).click();
   await page.locator('#tb-folder').waitFor({timeout:8000});
   assert.equal(authCalls[0].path,'/auth/v1/token');
+  await page.waitForFunction(v=>window.GKAccountState.storageMode()===v&&window.GKAccountState.scope()!==null,allow?'cloud':'memory');
+  assert.equal(network.some(u=>u.endsWith('/gk_account_state_read')),allow);
   await page.goto(origin+'/#blog/hepsi',{waitUntil:'domcontentloaded'});
   await page.getByText('İlk yazı yolda.',{exact:true}).waitFor({timeout:8000});
   assert.equal(await page.locator('.gk-version').textContent(),'Sürüm 1.0.0');
   assert.equal(await page.locator('#blog-community').count(),0);
   await page.goto(origin+'/#projeler',{waitUntil:'domcontentloaded'});
-  await page.getByText('QuaTro CodLab Lite',{exact:true}).filter({visible:true}).first().waitFor({timeout:8000});
+  await page.locator('#tf-grid').getByText('Emre Maestro Studio',{exact:true}).waitFor({timeout:8000});
+  assert.equal(await page.locator('#tf-grid [data-app="codlab-lite"]').count(),0);
+  assert.equal(await page.locator('#tb-grid [data-home-app="codlab-lite"]').count(),1);
   await page.getByText('Cyber Simulator',{exact:true}).filter({visible:true}).first().waitFor({timeout:8000});
   assert.equal(await page.locator('.project-story[data-part="store"]').count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
@@ -99,6 +114,16 @@ try{
   await page.locator('#tb-home').waitFor({timeout:8000});
   assert.equal(await page.locator('#tb-hello-name').textContent(),'Misafir Test');
   assert.equal(authCalls[2].path,'/auth/v1/verify');
+  assert.equal(await page.locator('#sk-grid .ska').count(),0);
+  assert.equal(await page.locator('#crs-now li').count(),0);
+  await page.locator('#tb-grid [data-folder=yetenekler]').click();
+  await page.locator('#tf-grid [data-app=dev]').click();
+  await page.locator('#sk-grid .ska[data-part=dev]').waitFor();
+  await page.locator('#tb-homebar').click();
+  await page.locator('#tb-grid [data-folder=egitim]').click();
+  await page.locator('#tf-grid [data-app=dersler]').click();
+  await page.locator('#crs-now li').first().waitFor();
+  await page.locator('#tb-homebar').click();
   assert.equal(await page.locator('#tb-grid [data-home-app=blog-giris]').count(),0);
   await page.locator('#tb-grid [data-folder=blog]').click();
   await page.locator('#tf-grid [data-app=giris]').click();

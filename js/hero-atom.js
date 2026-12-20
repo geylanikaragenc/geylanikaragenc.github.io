@@ -16,7 +16,9 @@
   ];
   const orbits=[[-30,157,66,11000],[30,157,66,-14000],[88,138,84,17500]];
   const terms=[];const chips=[];const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let frame=0,last=0,clock=0,inView=true,artWidth=atom.clientWidth;
+  const canObserve='IntersectionObserver'in window;
+  const interval=1000/30;
+  let frame=0,last=null,nextFrame=0,clock=0,inView=!canObserve,artWidth=atom.clientWidth;
   function node(name, attrs={}) {
     const n=document.createElementNS(NS,name);
     for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));
@@ -74,14 +76,27 @@
     }
   }
   function tick(now) {
-    const dt=last?Math.min(40,now-last):0;last=now;clock+=dt;draw(dt);frame=requestAnimationFrame(tick);
+    // Slow decorative motion doesn't need a DOM/style write on every display refresh.
+    if(last===null||now+1>=nextFrame){
+      const dt=last===null?0:Math.min(80,now-last);
+      nextFrame=last===null||now-nextFrame>interval?now+interval:nextFrame+interval;
+      last=now;clock+=dt;draw(dt);
+    }
+    frame=requestAnimationFrame(tick);
   }
   function update() {
     const active=inView&&!document.hidden&&!motion.matches&&!document.documentElement.classList.contains('az');
-    if(active&&!frame){last=0;frame=requestAnimationFrame(tick);}
-    else if(!active&&frame){cancelAnimationFrame(frame);frame=0;last=0;}
+    if(active&&!frame){last=null;nextFrame=0;frame=requestAnimationFrame(tick);}
+    else if(!active&&frame){cancelAnimationFrame(frame);frame=0;last=null;}
   }
-  if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{inView=e.isIntersecting;update();},{threshold:0.03}).observe(atom);
+  if(canObserve){
+    new IntersectionObserver(([e])=>{inView=e.isIntersecting&&e.intersectionRatio>=.03;update();},{threshold:.03}).observe(atom);
+    const about=document.getElementById('hakkimda');
+    if(about){
+      about.setAttribute('data-gk-art-paused','');
+      new IntersectionObserver(([e])=>about.toggleAttribute('data-gk-art-paused',!e.isIntersecting),{threshold:0}).observe(about);
+    }
+  }
   if('ResizeObserver'in window)new ResizeObserver(()=>{artWidth=atom.clientWidth;draw(0);}).observe(atom);
   document.addEventListener('visibilitychange',update);
   motion.addEventListener('change',update);

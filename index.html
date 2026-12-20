@@ -33,53 +33,12 @@
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=1.0.0-b62bd337c">
-<link rel="stylesheet" href="css/style.css?v=1.0.0-233173384">
-<link rel="stylesheet" href="css/extras.css?v=1.0.0-fd5af7287">
-<link rel="stylesheet" href="css/light.css?v=1.0.0-db8eb33b4">
-<script src="js/early.js?v=1.0.0-912977ad4"></script>
-<link rel="stylesheet" href="css/work.css?v=1.0.0-224edbde9">
-<link rel="stylesheet" href="css/blog.css?v=1.0.0-ebfd0f282">
-<link rel="stylesheet" href="css/skills-view.css?v=1.0.0-da84253f8">
-<link rel="stylesheet" href="css/contact-phone.css?v=1.0.0-c05fd4b4c">
-<link rel="stylesheet" href="css/rocket.css?v=1.0.0-4b5f9186b">
-<link rel="stylesheet" href="css/site-settings.css?v=1.0.0-1670f262d">
-<link rel="stylesheet" href="css/device-status.css?v=1.0.0-2f63eaf74">
-<link rel="stylesheet" href="css/productivity.css?v=1.0.0-c5ccf157e">
-<link rel="stylesheet" href="css/productivity-notes.css?v=1.0.0-account-sync">
-<link rel="stylesheet" href="css/productivity-time.css?v=1.0.0-5a58b290c">
-<link rel="stylesheet" href="css/portfolio-theme.css?v=1.0.0-269a64b4f">
-<link rel="stylesheet" href="css/atelier-devices.css?v=1.0.0-5a5bc0026">
-<link rel="stylesheet" href="css/atelier-interiors.css?v=1.0.0-79a2caafa">
-<link rel="stylesheet" href="css/neon-portfolio.css?v=1.0.0-7d2829193">
-<link rel="stylesheet" href="css/color-vision-site.css?v=1.0.0-b3c3c57d6">
-<link rel="stylesheet" href="css/about-window-refresh.css?v=1.0.0-a0889e124">
-<link rel="stylesheet" href="css/about-linux.css?v=1.0.0-c27778176">
-<link rel="stylesheet" href="css/device-auth.css?v=1.0.0-56e5e903f">
-<link rel="stylesheet" href="css/tablet-responsive.css?v=1.0.0-7e3b98953">
-<link rel="stylesheet" href="css/codlab-demo.css?v=1.0.0-9bcf4c0b3">
-<link rel="stylesheet" href="css/device-launcher-depth.css?v=1.0.0-tablet-depth">
-<link rel="stylesheet" href="css/tablet-docks.css?v=1.0.0-account-sync">
-<link rel="stylesheet" href="css/device-navigation.css?v=1.0.0-02d3c5ac4">
-<link rel="stylesheet" href="css/device-release.css?v=1.0.0-3575495b3">
-<link rel="stylesheet" href="css/tablet-game-room.css?v=1.0.0-8e589b64e">
-<link rel="stylesheet" href="css/blog-community.css?v=1.0.0-394e0c72a">
-<link rel="stylesheet" href="css/tablet-dossier.css?v=1.0.0-3d0177f30">
-<link rel="stylesheet" href="css/flow.css?v=1.0.0-portfolio-projects">
-<link rel="stylesheet" href="css/helm-navigation.css?v=3">
-<link rel="stylesheet" href="css/support-chat.css?v=quatro-mascot-1">
-<link rel="stylesheet" href="css/blog-studio.css?v=1">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="js/early.js?v=1.0.0-paint"></script>
+<link rel="stylesheet" href="css/portfolio.bundle.css?v=26f9b92bfe4ada">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
-
-<div id="boot" aria-hidden="true">
-  <div class="boot-box">
-    <pre id="boot-lines"></pre>
-    <p class="boot-skip" data-i18n="boot.skip">geçmek için tıkla</p>
-  </div>
-</div>
 
 <header class="bar" id="bar">
   <div class="bar-row">
@@ -614,6 +573,26 @@
 </div>
 <p id="rocket-message" class="sr" role="status"></p>
 
+<aside id="gks-banner" class="gks-banner" aria-labelledby="gks-banner-title" hidden>
+  <div class="gks-copy">
+    <span class="gks-kicker" data-gks-text="optional">İsteğe bağlı</span>
+    <h2 id="gks-banner-title" data-gks-text="title">Hesap eşitleme izni</h2>
+    <p data-gks-text="summary">İzin verirsen, giriş yaptığında uygulama verilerin hesabında saklanır.</p>
+    <details class="gks-details">
+      <summary data-gks-text="details">Neler eşitlenir?</summary>
+      <p data-gks-text="data"></p>
+      <p data-gks-text="auth"></p>
+      <p data-gks-text="revoke"></p>
+      <p><a href="yasal/uyelik/" data-gks-text="notice">Hesap gizlilik bildirimi</a></p>
+    </details>
+  </div>
+  <div class="gks-actions">
+    <button type="button" data-gks-choice="yes">İzin ver</button>
+    <button type="button" data-gks-choice="no">Şimdilik hayır</button>
+  </div>
+</aside>
+<p id="gks-announcement" class="sr" role="status" aria-live="polite"></p>
+
 <dialog id="site-settings" aria-labelledby="site-settings-title">
   <header class="ss-header"><div><span class="flow-kicker">GEYLANİ KARAGENÇ</span><h2 id="site-settings-title" data-ss="title">Site ayarları</h2></div><button id="ss-close" type="button" data-ss="close">Kapat</button></header>
   <div class="ss-body">
@@ -633,6 +612,22 @@
       <h3 id="ss-privacy-title" data-ss="privacy">Gizlilik</h3>
       <p id="ss-privacy-status" role="status"></p>
       <a href="yasal/cihaz-tercihleri/" data-ss="managePrivacy">Cihaz ve tarayıcı tercihleri</a>
+    </section>
+    <section class="ss-group gks-settings" id="gks-settings" aria-labelledby="gks-settings-title">
+      <h3 id="gks-settings-title" data-gks-text="settings">Veri izni</h3>
+      <p id="gks-preference-state"></p>
+      <button id="gks-manage" type="button" aria-controls="gks-settings-controls" aria-expanded="false" data-gks-text="manage">İzni yönet</button>
+      <div id="gks-settings-controls" hidden>
+        <p data-gks-text="summary"></p>
+        <p data-gks-text="data"></p>
+        <p data-gks-text="auth"></p>
+        <p data-gks-text="revoke"></p>
+      <p><a href="yasal/uyelik/" data-gks-text="notice">Hesap gizlilik bildirimi</a></p>
+        <div class="gks-actions">
+          <button type="button" data-gks-choice="yes">İzin ver</button>
+          <button type="button" data-gks-choice="no">Şimdilik hayır</button>
+        </div>
+      </div>
     </section>
     <section class="ss-group" aria-labelledby="ss-local-title">
       <h3 id="ss-local-title" data-ss="account">Hesap</h3>
@@ -656,39 +651,40 @@
   </div>
 </dialog>
 
-<script src="js/account-state.js?v=1"></script>
-<script src="js/i18n.js?v=1.0.0-portfolio-projects"></script>
-<script src="js/markdown.js?v=1.0.0-eeffeeafa"></script>
-<script src="js/blogstore.js?v=1.0.0-cfc17f3b2"></script>
-<script src="js/skills.js?v=1.0.0-7f3e32203"></script>
-<script src="js/hero-atom.js?v=1.0.0-a2ec6887d"></script>
-<script src="js/courses.js?v=1.0.0-7dd2ffe90"></script>
-<script src="js/blog-owner.js?v=1.0.0-admin-session"></script>
-<script src="js/games-core.js?v=1.0.0-c4f658f72"></script>
-<script src="js/password-view.js?v=1.0.0-0ec458b55"></script>
-<script src="js/games.js?v=1.0.0-account-sync"></script>
-<script src="js/achv.js?v=1.0.0-account-sync"></script>
-<script src="js/settings.js?v=1.0.0-account-sync"></script>
-<script src="js/productivity-notes.js?v=1.0.0-account-sync"></script>
-<script src="js/productivity-time.js?v=1.0.0-account-sync"></script>
-<script src="js/productivity.js?v=1.0.0-account-sync"></script>
-<script src="js/about-linux.js?v=1.0.0-bf94c93a2"></script>
-<script src="js/device-auth-config.js?v=1.0.0-account-sync"></script>
-<script src="js/blog-public-feed.js?v=1.0.0-audit-fixes"></script>
-<script src="js/device-auth.js?v=1.0.0-account-sync"></script>
-<script src="js/codlab-demo.js?v=1.0.0-fedd80cd1"></script>
-<script src="js/device-navigation.js?v=1.0.0-da9c909b9"></script>
-<script src="js/main.js?v=1.0.0-account-sync"></script>
+<script src="js/storage-consent.js?v=1.0.0" defer></script>
+<script src="js/account-state.js?v=1.0.0-consent" defer></script>
+<script src="js/i18n.js?v=1.0.0-portfolio-projects" defer></script>
+<script src="js/markdown.js?v=1.0.0-eeffeeafa" defer></script>
+<script src="js/blogstore.js?v=1.0.0-cfc17f3b2" defer></script>
+<script src="js/skills.js?v=1.0.0-7f3e32203" defer></script>
+<script src="js/hero-atom.js?v=1.0.0-visual-perf" defer></script>
+<script src="js/courses.js?v=1.0.0-7dd2ffe90" defer></script>
+<script src="js/blog-owner.js?v=1.0.0-admin-session" defer></script>
+<script src="js/games-core.js?v=1.0.0-c4f658f72" defer></script>
+<script src="js/password-view.js?v=1.0.0-0ec458b55" defer></script>
+<script src="js/games.js?v=1.0.0-account-sync" defer></script>
+<script src="js/achv.js?v=1.0.0-account-sync" defer></script>
+<script src="js/settings.js?v=1.0.0-account-sync" defer></script>
+<script src="js/productivity-notes.js?v=1.0.0-consent-perf" defer></script>
+<script src="js/productivity-time.js?v=1.0.0-productivity-perf" defer></script>
+<script src="js/productivity.js?v=1.0.0-productivity-perf" defer></script>
+<script src="js/about-linux.js?v=1.0.0-bf94c93a2" defer></script>
+<script src="js/device-auth-config.js?v=1.0.0-account-sync" defer></script>
+<script src="js/blog-public-feed.js?v=1.0.0-feed-performance" defer></script>
+<script src="js/device-auth.js?v=1.0.0-consent" defer></script>
+<script src="js/codlab-demo.js?v=1.0.0-fedd80cd1" defer></script>
+<script src="js/device-navigation.js?v=1.0.0-da9c909b9" defer></script>
+<script src="js/main.js?v=1.0.0-startup" defer></script>
+<script src="js/atelier-blog.js?v=1.0.0-48de49374" defer></script>
+<script src="js/work.js?v=1.0.0-856670883" defer></script>
+<script src="js/site-sound.js?v=1.0.0-d9195e22d" defer></script>
+<script src="js/rocket.js?v=1.0.0-fc13ac80d" defer></script>
+<script src="js/site-settings.js?v=1.0.0-account-sync" defer></script>
+<script src="js/helm-navigation.js?v=1.0.0-nav-icons" defer></script>
+<script src="js/support-config.js?v=1" defer></script>
+<script src="js/support-chat.js?v=quatro-mascot-1" defer></script>
 <script src="js/tablet-fullscreen.js?v=1.0.0-f34d75abe" defer></script>
-<script src="js/atelier-blog.js?v=1.0.0-48de49374"></script>
 <script src="js/contact-phone.js?v=1.0.0-account-sync" defer></script>
-<script src="js/work.js?v=1.0.0-856670883"></script>
-<script src="js/site-sound.js?v=1.0.0-d9195e22d"></script>
-<script src="js/rocket.js?v=1.0.0-fc13ac80d"></script>
 <script src="js/device-status.js?v=1.0.0-7515bd7e7" defer></script>
-<script src="js/site-settings.js?v=1.0.0-account-sync"></script>
-<script src="js/helm-navigation.js?v=1.0.0-nav-icons"></script>
-<script src="js/support-config.js?v=1"></script>
-<script src="js/support-chat.js?v=quatro-mascot-1"></script>
 </body>
 </html>

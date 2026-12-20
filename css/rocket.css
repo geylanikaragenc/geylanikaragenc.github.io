@@ -15,8 +15,10 @@
 #rocket-scene{position:fixed;z-index:39;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
 #rocket-scene[hidden]{display:none}
 .rocket-moon,.rocket-flight,.rocket-astronaut,.rocket-flag,.rocket-cabin-light{
-  position:absolute;top:0;left:0;display:block;pointer-events:none;will-change:transform,opacity;
+  position:absolute;top:0;left:0;display:block;pointer-events:none;
 }
+/* Promote transient lunar layers only while a flight is active. */
+#rocket-scene[data-phase]:not([data-phase=home],[data-phase=drift],[data-phase=poised]) :is(.rocket-moon,.rocket-flight,.rocket-astronaut,.rocket-flag,.rocket-cabin-light){will-change:transform,opacity}
 .rocket-moon{width:128px;height:128px;z-index:2;transform-origin:64px 64px;filter:drop-shadow(0 1px 6px #8770bc74)}
 .rocket-flight{width:64px;height:80px;z-index:3;transform-origin:32px 32px;filter:drop-shadow(0 1px 5px #a984ff9a)}
 .rocket-flight[data-depth=back]{z-index:1;filter:brightness(.83) drop-shadow(0 0 5px #a984ff9c)}

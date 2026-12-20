@@ -1,4 +1,4 @@
-/* Notes and Reminders: verified account text sync; attachment bytes stay in this browser. */
+/* Notes and Reminders: attachment bytes never sync; temporary sessions keep them in memory. */
 (function () {
   'use strict';
   const dict = {
@@ -42,27 +42,46 @@
   // No account ever inherits legacy device data. Media is stored separately, by member and note ID.
   const scope=()=>window.GKAccountState?window.GKAccountState.scope():'device';
   const member=value=>typeof value==='string'&&value!==''&&value!=='device'&&value!=='loading'&&value!=='unknown';
-  let lastScope=scope(),epoch=0,mediaDB;
+  const memoryMode=value=>(typeof value==='string'&&value.startsWith('volatile:'))||(value!=='device'&&window.GKAccountState?.storageMode?.()==='memory');
+  const volatilePictures=new Map();
+  const activeMediaTransactions=new Set();
+  const memoryBudget=64*1024*1024;
+  let lastScope=scope(),lastMemory=memoryMode(lastScope),epoch=0,mediaDB;
   function snapshot(){
-    const value=scope();
-    if(value!==lastScope){lastScope=value;epoch++;}
-    return {value,epoch};
+    const value=scope(), memory=memoryMode(value);
+    if(value!==lastScope||memory!==lastMemory){
+      lastScope=value;lastMemory=memory;epoch++;
+      volatilePictures.clear();
+      for(const tx of activeMediaTransactions)try{tx.abort();}catch(_){}
+      activeMediaTransactions.clear();
+    }
+    return {value,memory,epoch};
   }
-  const current=token=>{const now=snapshot();return now.epoch===token.epoch&&now.value===token.value;};
+  const current=token=>{const now=snapshot();return now.epoch===token.epoch&&now.value===token.value&&now.memory===token.memory;};
   document.addEventListener('gk:account-state',snapshot);
-  function mediaTransaction(mode,work) {
+  function mediaTransaction(token,mode,work) {
+    if(token.memory||!member(token.value)||!current(token))return Promise.reject(Error('scope'));
     if(!mediaDB)mediaDB=new Promise((resolve,reject)=>{
       if(!window.indexedDB){reject(new Error('unavailable'));return;}
       const request=indexedDB.open('gk-member-note-media-v1',1);
-      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('media'))request.result.createObjectStore('media');};
+      request.onupgradeneeded=()=>{
+        const tx=request.transaction;
+        if(!current(token)){try{tx.abort();}catch(_){}return;}
+        if(!request.result.objectStoreNames.contains('media'))request.result.createObjectStore('media');
+      };
       request.onblocked=()=>reject(new Error('blocked'));
       request.onerror=()=>reject(request.error);
       request.onsuccess=()=>{const connection=request.result;connection.onversionchange=()=>{connection.close();mediaDB=null;};resolve(connection);};
     }).catch(error=>{mediaDB=null;throw error;});
     return mediaDB.then(connection=>new Promise((resolve,reject)=>{
-      const tx=connection.transaction('media',mode),request=work(tx.objectStore('media'));
-      tx.oncomplete=()=>resolve(request.result);
-      tx.onabort=tx.onerror=()=>reject(tx.error||request.error||new Error('media'));
+      if(!current(token))throw Error('scope');
+      const tx=connection.transaction('media',mode);
+      activeMediaTransactions.add(tx);
+      tx.oncomplete=()=>{activeMediaTransactions.delete(tx);resolve(Array.isArray(request)?request.map(r=>r.result):request.result);};
+      tx.onabort=tx.onerror=()=>{activeMediaTransactions.delete(tx);reject(tx.error||new Error('media'));};
+      let request;
+      try{request=work(tx.objectStore('media'));}
+      catch(error){try{tx.abort();}catch(_){}activeMediaTransactions.delete(tx);reject(error);}
     }));
   }
   const str=(value,max)=>typeof value==='string'?value.slice(0,max):'';
@@ -82,9 +101,11 @@
   async function list(kind,token=snapshot()) {
     if(token.value==='device')return transact(kind,'readonly',store=>store.getAll());
     const items=readSynced(kind,token);
-    if(kind==='todo')return items;
-    const loaded=await Promise.all(items.map(async note=>({...note,images:await mediaTransaction('readonly',store=>store.get(mediaKey(token,note.id))).then(pictures).catch(()=>[])})));
-    return current(token)?loaded:[];
+    if(kind==='todo'||!items.length)return items;
+    if(token.memory)return items.map(note=>({...note,images:pictures(volatilePictures.get(note.id))}));
+    // One readonly transaction with only the current member's exact keys.
+    const loaded=await mediaTransaction(token,'readonly',store=>items.map(note=>store.get(mediaKey(token,note.id)))).catch(()=>[]);
+    return current(token)?items.map((note,index)=>({...note,images:pictures(loaded[index])})):[];
   }
   function changed(){document.dispatchEvent(new Event('gk:productivity-changed'));}
   function saveSynced(kind,values,token) {
@@ -100,13 +121,22 @@
       const payload=record(kind,{...value,id:key});
       if(!payload)throw Error('record');
       const images=kind==='notes'?pictures(value.images):[];
-      if(images.length)await mediaTransaction('readwrite',store=>store.put(images,mediaKey(token,key)));
+      if(token.memory&&images.length){
+        let bytes=images.reduce((n,blob)=>n+blob.size,0);
+        for(const [id,blobs] of volatilePictures)if(id!==key)bytes+=blobs.reduce((n,blob)=>n+blob.size,0);
+        if(bytes>memoryBudget)throw Error('storage');
+      }
+      if(!token.memory&&images.length)await mediaTransaction(token,'readwrite',store=>store.put(images,mediaKey(token,key)));
       if(!current(token))throw Error('scope');
       const items=readSynced(kind,token),index=items.findIndex(entry=>entry.id===key);
       if(index<0)items.push(payload);else items[index]=payload;
       // Payload is explicitly projected by record(), never the original object with blobs.
-      saveSynced(kind,items,token);changed();
-      if(kind==='notes'&&!images.length)void mediaTransaction('readwrite',store=>store.delete(mediaKey(token,key))).catch(()=>{});
+      saveSynced(kind,items,token);
+      if(kind==='notes'&&current(token)){
+        if(token.memory){if(images.length)volatilePictures.set(key,images);else volatilePictures.delete(key);}
+        else if(!images.length)void mediaTransaction(token,'readwrite',store=>store.delete(mediaKey(token,key))).catch(()=>{});
+      }
+      changed();
     }
     if(current(token)&&kind==='notes'&&value.id==null)window.Achv?.unlock('quick_note');
     if(current(token)&&kind==='todo'&&value.done)window.Achv?.unlock('check_off');
@@ -115,8 +145,12 @@
   async function del(kind,key,token) {
     if(!current(token))throw Error('scope');
     if(token.value==='device')return transact(kind,'readwrite',store=>store.delete(key));
-    saveSynced(kind,readSynced(kind,token).filter(item=>item.id!==key),token);changed();
-    if(kind==='notes')void mediaTransaction('readwrite',store=>store.delete(mediaKey(token,key))).catch(()=>{});
+    saveSynced(kind,readSynced(kind,token).filter(item=>item.id!==key),token);
+    if(kind==='notes'&&current(token)){
+      if(token.memory)volatilePictures.delete(key);
+      else void mediaTransaction(token,'readwrite',store=>store.delete(mediaKey(token,key))).catch(()=>{});
+    }
+    changed();
   }
   function el(tag, attrs={}, ...items) {
     const node=document.createElement(tag);
@@ -151,24 +185,28 @@
     const notice=el('div',{class:'gkp-status',role:'status','aria-live':'polite'});
     const panel=el('div',{class:'gkp-pane'});
     const shell=el('section',{class:'gkp-app gkp-'+id,'aria-label':L[id],lang:locale==='en'?'en':'tr'},
-      el('header',{class:'gkp-head'},el('div',{},el('p',{class:'gkp-eyebrow'},id==='notes'?L.desk:L.taskDesk),el('h2',{},L[id])),el('small',{class:'gkp-local'},token.value==='device'?L.local:(en?'Saved to your account':'Hesabına kaydedilir'))),
-      member(token.value)&&id==='notes'?el('p',{class:'gkp-local gkp-media-disclosure'},en?'Photos stay in this browser and do not sync.':'Fotoğraflar yalnızca bu tarayıcıda kalır, eşitlenmez.'):null,notice,panel);
+      el('header',{class:'gkp-head'},el('div',{},el('p',{class:'gkp-eyebrow'},id==='notes'?L.desk:L.taskDesk),el('h2',{},L[id])),el('small',{class:'gkp-local'},token.value==='device'?L.local:token.memory?(en?'Kept only in this session':'Yalnızca bu oturumda kalır'):(en?'Saved to your account':'Hesabına kaydedilir'))),
+      member(token.value)&&id==='notes'?el('p',{class:'gkp-local gkp-media-disclosure'},token.memory?(en?'Photos disappear when you leave this session.':'Fotoğraflar bu oturum bitince silinir.'):(en?'Photos stay in this browser and do not sync.':'Fotoğraflar yalnızca bu tarayıcıda kalır, eşitlenmez.')):null,notice,panel);
     root.replaceChildren(shell);
     let data=[], version=0, chosen=null, edit=null, query='', filter='all', taskEdit=null, confirmTarget=null, showSearch=false, addingTask=false;
-    let memoUrls=[];
+    let memoUrls=[], ordered=[], searchIndex=new Map(), pendingSearch;
     function freePictures() { memoUrls.forEach(URL.revokeObjectURL);memoUrls=[]; }
-    const state={dispose(){version++;freePictures();unobserve.disconnect();}};
+    // The mount controller always disposes before it removes/replaces a panel.
+    const state={dispose(){version++;cancelAnimationFrame(pendingSearch);freePictures();}};
     const live=()=>current(token)&&renders.get(root)===state&&shell.parentNode===root&&shell.isConnected;
-    const unobserve=new MutationObserver(()=>{if(!shell.isConnected)state.dispose();});
-    unobserve.observe(document,{childList:true,subtree:true});
     renders.set(root,state);
     const setNotice=txt=>{if(live())notice.textContent=txt;};
-    const sorted=()=>data.slice().sort((a,b)=>b.updated-a.updated || String(b.id).localeCompare(String(a.id)));
+    const sorted=()=>ordered;
     async function refresh() {
       const now=++version;
       try {
         const result=await list(id,token);
-        if(live() && now===version){data=result;draw();}
+        if(live()&&now===version){
+          data=result;
+          ordered=data.slice().sort((a,b)=>b.updated-a.updated||String(b.id).localeCompare(String(a.id)));
+          if(id==='notes')searchIndex=new Map(ordered.map(note=>[note.id,(note.title+'\n'+note.body).toLocaleLowerCase(en?'en':'tr')]));
+          draw();
+        }
       } catch { if(live() && now===version){panel.replaceChildren(prompt(L.storageError),button(L[id],refresh));setNotice('');} }
     }
     async function change(b, op, after, message=L.success, target) {
@@ -195,28 +233,33 @@
       },'gkp-major gkp-new-note');
     }
     function gallery() {
-      const entries=el('div',{class:'gkp-note-list','aria-label':L.notebook});
+      const entries=el('div',{class:'gkp-note-list','aria-label':L.notebook}), thumbUrls=new WeakMap();
+      const stamp=new Intl.DateTimeFormat(en?'en':'tr',{day:'numeric',month:'short'});
       function populate(){
         const needle=query.trim().toLocaleLowerCase(locale==='en'?'en':'tr');
-        const notes=sorted().filter(note=>!needle||(note.title+'\n'+note.body).toLocaleLowerCase(locale==='en'?'en':'tr').includes(needle));
+        const notes=needle?sorted().filter(note=>searchIndex.get(note.id)?.includes(needle)):sorted();
         entries.replaceChildren(...(notes.length?notes.map(note=>{
           const picture=note.images?.[0];
           let thumb=null;
           if(picture instanceof Blob&&photoFormat(picture)){
-            const uri=URL.createObjectURL(picture);memoUrls.push(uri);
+            let uri=thumbUrls.get(picture);
+            if(!uri){uri=URL.createObjectURL(picture);thumbUrls.set(picture,uri);memoUrls.push(uri);}
             thumb=el('img',{src:uri,alt:'',loading:'lazy',decoding:'async',class:'gkp-note-thumb'});
           }
-          const day=new Date(note.updated).toLocaleDateString(locale==='en'?'en':'tr',{day:'numeric',month:'short'});
+          const day=stamp.format(new Date(Math.abs(note.updated)<=8640000000000000?note.updated:0));
           return button([thumb,el('span',{class:'gkp-note-tease'},
             el('small',{},day),el('strong',{},note.title||L.untitled),
-            note.body?el('span',{class:'gkp-excerpt'},note.body):null)],
+            note.body?el('span',{class:'gkp-excerpt'},note.body.length>360?note.body.slice(0,360)+'…':note.body):null)],
           ()=>{chosen=note.id;confirmTarget=null;draw();panel.querySelector('.gkp-note-title')?.focus();},
           'gkp-note-choice'+(thumb?' gkp-note-pictured':''));
         }):[emptyScene('▤',query?L.searchEmpty:L.notesEmpty,query?null:L.newNoteHint,null)]));
       }
       const search=el('input',{type:'search','aria-label':L.search,maxlength:120,placeholder:L.search});
       search.value=query;
-      search.addEventListener('input',()=>{query=search.value;freePictures();populate();});
+      search.addEventListener('input',()=>{
+        query=search.value;cancelAnimationFrame(pendingSearch);
+        pendingSearch=requestAnimationFrame(()=>{if(live()&&entries.isConnected)populate();});
+      });
       const toggle=button(showSearch?L.searchClose:'⌕ '+L.search,()=>{
         showSearch=!showSearch;
         if(!showSearch)query='';
@@ -345,7 +388,7 @@
       const checklist=visible.length?el('ul',{class:'gkp-task-list'},visible.map(taskItem)):emptyScene('✓',L.tasksEmpty,total?null:L.emptyTasksHint,null);
       panel.replaceChildren(el('div',{},el('div',{class:'gkp-task-summary'},progress,addingTask?null:open),addingTask?tray:null,pills,checklist));
     }
-    function draw() {if(!live())return;freePictures();id==='notes'?drawNotes():drawTodo();}
+    function draw() {if(!live())return;cancelAnimationFrame(pendingSearch);freePictures();id==='notes'?drawNotes():drawTodo();}
     panel.append(prompt(L.loading));
     if(token.value==='device'||member(token.value))refresh();
     return ()=>{state.dispose();if(renders.get(root)===state)renders.delete(root);};

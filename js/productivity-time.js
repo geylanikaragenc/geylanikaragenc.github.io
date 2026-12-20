@@ -28,6 +28,11 @@
   }
   let stateScope=scope(),state=read(stateScope);
   function save(part) {
+    const stored=store(part);
+    if(part!=='calendar'&&(stored||!part))scheduleAlerts();
+    return stored;
+  }
+  function store(part) {
     if(scope()!==stateScope)return false;
     try {
       if(stateScope==='device')localStorage.setItem(KEY,JSON.stringify(state));
@@ -78,7 +83,17 @@
   const iso=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
   const userText=s=>String(s||'').trim().slice(0,80);
   const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
-  const formatTime=(d,l,zone)=>new Intl.DateTimeFormat(intl(l),{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',...(zone?{timeZone:zone}:{})}).format(d);
+  const timeFormatters=new Map();
+  function formatter(locale,kind,zone) {
+    const key=locale+':'+kind+':'+(zone||'');
+    if(!timeFormatters.has(key)){
+      const opts=kind==='time'?{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}
+        :kind==='world-date'?{weekday:'short',month:'short',day:'numeric'}:{weekday:'long',month:'long',day:'numeric'};
+      timeFormatters.set(key,new Intl.DateTimeFormat(intl(locale),{...opts,...(zone?{timeZone:zone}:{})}));
+    }
+    return timeFormatters.get(key);
+  }
+  const writeText=(element,value)=>{if(element.textContent!==value)element.textContent=value;};
   const fmtDuration=(ms,centi=false)=>{
     const n=Math.max(0,ms), s=centi?Math.floor(n/1000):Math.ceil(n/1000);
     const h=Math.floor(s/3600), m=Math.floor(s%3600/60);
@@ -119,10 +134,21 @@
     }else notices?.replaceChildren();
     reloadSubscribers.forEach(render=>render());
   }
-  document.addEventListener('gk:account-state',()=>swapScope(true));
+  let alarmWake;
+  function scheduleAlerts() {
+    clearTimeout(alarmWake);alarmWake=undefined;
+    if(loading(stateScope))return;
+    const now=Date.now(),next=state.alarms.reduce((at,a)=>{
+      if(!a.enabled||!knownTime(a.time))return at;
+      if(!Number.isFinite(a.next)||a.next<=0)a.next=nextAlarm(a.time,now);
+      return Math.min(at,a.next);
+    },state.timer.end||Infinity);
+    if(Number.isFinite(next))alarmWake=setTimeout(due,Math.min(60000,Math.max(0,next-now)));
+  }
+  document.addEventListener('gk:account-state',()=>{swapScope(true);due();});
   function due() {
     swapScope();
-    if(loading(stateScope))return;
+    if(loading(stateScope)){scheduleAlerts();return;}
     const now=Date.now();let changed=false,timerExpired=false;
     for(const a of state.alarms){
       if(!knownTime(a.time)||!a.enabled)continue;
@@ -136,12 +162,16 @@
       state.timer.end=state.timer.left=state.timer.span=0;timerExpired=changed=true;
       notify(state.timer.locale,tr(state.timer.locale,'timerDone'),null,state.timer.scope);
     }
-    if(changed)save();
+    if(changed)store();
+    scheduleAlerts();
     if(timerExpired)for(const update of changeSubscribers)update();
   }
-  // One scheduler per document, irrespective of whether Clock is mounted.
-  setInterval(due,500);
+  // Keep deadline alerts independent of the visible clock. With no active alarm
+  // or countdown there is no periodic work at all.
+  due();
   window.addEventListener('pageshow',due);
+  window.addEventListener('focus',due);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)due();});
 
   function analog() {
     const dial=node('div','gkt-dial');dial.setAttribute('aria-hidden','true');
@@ -170,7 +200,16 @@
     const pane=node('div','gkt-panel'), heading=node('h2','gkt-title',t('clock'));
     let active='alarms', alarmId, addAlarm=false, customTimer=false, addZone=false, updateView=()=>{}, repaint=()=>{};
     const alert=node('p','gkt-error');alert.setAttribute('aria-live','polite');
-    const tabs={};
+    const tabs={};let displayWake;
+    function paintVisible() {
+      clearTimeout(displayWake);displayWake=undefined;
+      if(document.hidden||!app.isConnected)return;
+      repaint();
+      if(active==='stopwatch'&&!state.stopwatch.run)return;
+      if(active==='timer'&&!state.timer.end)return;
+      const pace=active==='stopwatch'?50:active==='timer'?250:1000;
+      displayWake=setTimeout(paintVisible,pace-Date.now()%pace);
+    }
     function draw(focusTarget) {
       for(const [k,b] of Object.entries(tabs))b.setAttribute('aria-pressed',String(k===active));
       pane.replaceChildren();repaint=()=>{};alert.textContent='';
@@ -178,6 +217,7 @@
       if(active==='stopwatch')drawStopwatch();
       if(active==='timer')drawTimer();
       if(active==='world')drawWorld();
+      paintVisible();
       if(focusTarget)pane.querySelector(focusTarget)?.focus();
     }
     for(const k of ['alarms','stopwatch','timer','world']){
@@ -191,10 +231,12 @@
       const copy=node('div','gkt-feature-copy'), date=node('span','gkt-note'), face=analog();
       copy.append(node('span','gkt-feature-tag',t('featured')),clock,date);
       summary.append(copy,face.dial);
+      const timeFmt=formatter(locale,'time'),dateFmt=formatter(locale,'long-date');let lastDay;
       repaint=()=>{
-        const now=new Date();face.draw(now);clock.textContent=formatTime(now,locale);
-        date.textContent=new Intl.DateTimeFormat(intl(locale),{weekday:'long',month:'long',day:'numeric'}).format(now);
-      };repaint();
+        const now=new Date(),day=iso(now);
+        face.draw(now);writeText(clock,timeFmt.format(now));
+        if(day!==lastDay){lastDay=day;writeText(date,dateFmt.format(now));}
+      };
       const bar=node('div','gkt-panel-head');
       const barTitle=node('h3','gkt-sub',t('alarms'));
       const newAlarm=btn('+ '+t('newAlarm'),()=>{addAlarm=true;alarmId=null;draw('input[type=time]');},'gkt-btn gkt-primary gkt-create');
@@ -240,7 +282,7 @@
       count.setAttribute('role','timer');count.setAttribute('aria-live','off');count.setAttribute('aria-label',t('stopwatch'));
       const value=()=>s.total+(s.run?Math.max(0,Date.now()-s.run):0);
       const face=ring(count);
-      repaint=()=>{const ms=value();count.textContent=fmtDuration(ms,true);face.style.setProperty('--gkt-fill',ms%60000/600+'%');};repaint();
+      repaint=()=>{const ms=value();count.textContent=fmtDuration(ms,true);face.style.setProperty('--gkt-fill',ms%60000/600+'%');};
       actions.append(btn(t(s.run?'pause':'start'),()=>{
         if(s.run){s.total=value();s.run=0;}else s.run=Date.now();save();draw('.gkt-actions button');
       },'gkt-btn gkt-primary'));
@@ -258,7 +300,7 @@
       count.setAttribute('role','timer');count.setAttribute('aria-live','off');count.setAttribute('aria-label',t('timer'));
       const current=()=>s.end?Math.max(0,s.end-Date.now()):s.left;
       const face=ring(count);
-      repaint=()=>{const ms=current();count.textContent=fmtDuration(ms);face.style.setProperty('--gkt-fill',Math.min(100,100*ms/(s.span||ms||1))+'%');};repaint();
+      repaint=()=>{const ms=current();writeText(count,fmtDuration(ms));face.style.setProperty('--gkt-fill',Math.min(100,100*ms/(s.span||ms||1))+'%');};
       const actions=node('div','gkt-actions');
       const start=duration=>{
         s.end=Date.now()+duration;s.left=0;s.span=duration;s.locale=locale;s.scope=soundScope;
@@ -300,7 +342,8 @@
       const list=node('div','gkt-world-deck'), times=[];
       const box=(name,z)=>{
         const row=node('div','gkt-world-card'), label=node('span','gkt-item-copy'), time=node('b','gkt-world-time');
-        const offset=node('small','gkt-note');label.append(node('span','gkt-feature-tag',name),time,offset);times.push([time,z,offset]);row.append(label);
+        const offset=node('small','gkt-note');label.append(node('span','gkt-feature-tag',name),time,offset);
+        times.push([time,formatter(locale,'time',z),offset,formatter(locale,'world-date',z)]);row.append(label);
         if(z)row.append(btn(t('remove'),()=>{const before=state.zones;state.zones=before.filter(x=>x!==z);if(!save('clock')){state.zones=before;alert.textContent=t('saveError');return;}draw('.gkt-new-zone');}));
         list.append(row);
       };
@@ -318,19 +361,15 @@
       const create=btn('+ '+t('addZone'),()=>{addZone=true;draw('select');},'gkt-btn gkt-primary gkt-new-zone');
       create.disabled=!select.options.length;
       pane.append(list,create);if(addZone)pane.append(form);
-      repaint=()=>{const now=new Date();for(const [e,z,offset] of times){
-        e.textContent=formatTime(now,locale,z);
-        offset.textContent=new Intl.DateTimeFormat(intl(locale),{weekday:'short',month:'short',day:'numeric',...(z?{timeZone:z}:{})}).format(now);
-      }};repaint();
+      repaint=()=>{const now=new Date();for(const [value,timeFmt,offset,dateFmt] of times){
+        writeText(value,timeFmt.format(now));writeText(offset,dateFmt.format(now));
+      }};
     }
     updateView=()=>{if(active==='timer')draw();};
     changeSubscribers.add(updateView);
     draw();
-    let paintedAt=0;
-    const ticker=setInterval(()=>{const now=Date.now(), pace=(active==='alarms'||active==='world')?500:50;
-      if(now-paintedAt>=pace){paintedAt=now;repaint();}
-    },50);
-    return ()=>{clearInterval(ticker);changeSubscribers.delete(updateView);};
+    document.addEventListener('visibilitychange',paintVisible);
+    return ()=>{clearTimeout(displayWake);document.removeEventListener('visibilitychange',paintVisible);changeSubscribers.delete(updateView);};
   }
 
   function buildCalendar(root,locale) {
@@ -338,7 +377,12 @@
     let selected=new Date(),month=new Date(selected.getFullYear(),selected.getMonth(),1), editing, composing=false;
     const heading=node('h2','gkt-title',t('calendar'));
     const contents=node('div','gkt-panel');app.append(heading,contents);root.replaceChildren(app);
-    const dateFmt=(date,o)=>new Intl.DateTimeFormat(intl(locale),o).format(date);
+    const formats=new Map();
+    const dateFmt=(date,o)=>{
+      const key=JSON.stringify(o);
+      if(!formats.has(key))formats.set(key,new Intl.DateTimeFormat(intl(locale),o));
+      return formats.get(key).format(date);
+    };
     function draw(focusSelector) {
       contents.replaceChildren();
       const head=node('div','gkt-month');

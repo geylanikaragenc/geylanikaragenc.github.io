@@ -173,3 +173,6 @@ body>.foot .foot-link{color:var(--neon-ice)}
 @media(prefers-reduced-motion:reduce){
   #ticker[data-flow-manual] .tick-track{animation:tick var(--tick-dur,60s) linear infinite!important}
 }
+
+/* Keep decorative About motion ready without drawing it off screen. */
+#hakkimda[data-gk-art-paused] :is(.ab-yorunge,.ab-app-ic){animation-play-state:paused}

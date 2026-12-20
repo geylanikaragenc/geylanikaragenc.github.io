@@ -29,14 +29,22 @@
     }
   }
 
-  const readPosts=()=>fetchPosts(endpoint);
+  const pending = new Map();
+  function read(url) {
+    const key = url.href;
+    if (!pending.has(key)) {
+      pending.set(key, fetchPosts(url).finally(()=>pending.delete(key)));
+    }
+    return pending.get(key);
+  }
+  const readPosts=()=>read(endpoint);
   async function readPost(id){
     if(typeof id!=='string'||!(/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(id)))return null;
     const url=new URL(endpoint);
     url.searchParams.set('id','eq.'+id);
     url.searchParams.set('kind','eq.post');
     url.searchParams.set('limit','1');
-    const [post]=await fetchPosts(url);
+    const [post]=await read(url);
     return post?.id===id&&post.kind==='post'?post:null;
   }
   window.GKPublicBlogFeed = Object.freeze({readPosts,readPost});

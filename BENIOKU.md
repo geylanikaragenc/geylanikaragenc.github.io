@@ -63,3 +63,10 @@ DNS kayıtları:
 - `www` için bir **CNAME** kaydı: `geylanikaragenc.github.io`
 
 Canlı yayın adımı (önce yayın onayı): **Settings → Pages → Enforce HTTPS** kutusunu aç. Bu, statik HTML ile yapılamayan sunucu yönlendirmesidir. Sonra `bash tools/https-kontrol.sh` çalıştır; HTTP ve www adresleri hem ana sayfada hem CV yolunda HTTPS ana alanına yönlenmeli. Kontrol başarısızsa DNS’i değiştirmeden önce Pages’in alan adı ve sertifika durumunu incele.
+
+### Ana sayfa stil paketi
+
+`index.html` tek bir sürümlü `css/portfolio.bundle.css` yükler. Kaynak stillere dokunduktan sonra
+`node tools/portfolio-css.cjs` çalıştır; bunu otomatik kontrol `node tools/portfolio-css.cjs --check` ile doğrular.
+Yükleme sırası `tools/portfolio-css-order.json` içinde. Devre dışı Blog topluluğunun ayrı stil dosyası yüklenmez.
+Çevrimdışı kontrol: `node tools/portfolio-offline.cjs` (Playwright kurulu olmalı).

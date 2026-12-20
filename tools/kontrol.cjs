@@ -138,7 +138,7 @@ for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.j
 /* çevrimdışı katman bu deponun her üst klasörünü tanıyor mu (yoksa o sayfalar çevrimdışı açılmaz) */
 {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  const own = (sw.match(/var OWN = \[([^\]]*)\]/) || [, ''])[1];
+  const own = (sw.match(/(?:const|let|var) OWN = \[([^\]]*)\]/) || [, ''])[1];
   for (const d of fs.readdirSync(ROOT)) {
     if (SKIP_DIRS.has(d) || d.startsWith('.') || !fs.statSync(path.join(ROOT, d)).isDirectory()) continue;
     if (NETWORK_ONLY_DIRS.has(d) || !walk(path.join(ROOT, d), []).length) continue;

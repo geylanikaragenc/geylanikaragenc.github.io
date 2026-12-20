@@ -7,7 +7,6 @@
   const motionPreference = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   let reduced = !!(motionPreference && motionPreference.matches);
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-  const sstore = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const languageKeys={siteLang:'lang',tabletLang:'gk_tablet_lang'};
@@ -57,7 +56,9 @@
     tabletLang = next;
     if(persist)languagePreference('tabletLang',next);
     applyI18n();
-    renderSkills(); renderCourses(); renderBlog(); renderTicker(); placeTimeline(); updateClock(); tbRefresh();
+    if(curFolder==='yetenekler'&&curApp)renderSkills();
+    if(curFolder==='egitim'&&curApp)renderCourses();
+    renderBlog(); renderTicker(); placeTimeline(); updateClock(); tbRefresh();
   }
   $('#lang-btn').addEventListener('click', () => setLang(lang === 'tr' ? 'en' : 'tr'));
   function rereadLanguages() {
@@ -82,55 +83,6 @@
   }
   setInterval(updateClock, 20000);
 
-  /* ---------- isim efekti ---------- */
-  function decrypt() {
-    if (reduced) return;
-    const glyphs = 'ABCDEFGHJKLMNPRSTUVYZ0123456789#$%&@';
-    $$('#name span').forEach((el, idx) => {
-      const final = el.textContent;
-      const t0 = performance.now() + idx * 160, dur = 900;
-      const tick = now => {
-        const p = Math.max(0, Math.min(1, (now - t0) / dur));
-        const n = Math.floor(p * final.length);
-        let s = final.slice(0, n);
-        for (let i = n; i < final.length; i++) s += glyphs[Math.floor(Math.random() * glyphs.length)];
-        el.textContent = s;
-        if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
-      };
-      requestAnimationFrame(tick);
-    });
-  }
-
-  /* ---------- açılış ---------- */
-  function boot(done) {
-    const el = $('#boot');
-    if (reduced || sstore('booted') || root.classList.contains('booted')) { el.hidden = true; done(); return; }
-    sstore('booted', '1'); store('gk_seen', String(Date.now()));
-    const out = $('#boot-lines');
-    const lines = [t('boot.1'), t('boot.2'), t('boot.3'), '$ ./' + t('boot.4').replace(/\s+/g, '-')];
-    const fmt = s => esc(s).replace('[ OK ]', '[ <span class="ok">OK</span> ]');
-    let finished = false, li = 0, ci = 0, timer = 0;
-    const finish = () => {
-      if (finished) return;
-      finished = true; clearTimeout(timer);
-      el.classList.add('out');
-      setTimeout(() => { el.hidden = true; }, 360);
-      done();
-    };
-    const type = () => {
-      if (finished) return;
-      if (li >= lines.length) { timer = setTimeout(finish, 320); return; }
-      const line = lines[li];
-      ci = Math.min(line.length, ci + 3);
-      out.innerHTML = lines.slice(0, li).map(fmt).join('\n') + (li ? '\n' : '') + fmt(line.slice(0, ci)) + '▌';
-      if (ci >= line.length) { li++; ci = 0; timer = setTimeout(type, 140); } else timer = setTimeout(type, 16);
-    };
-    el.addEventListener('click', finish);
-    document.addEventListener('keydown', finish, { once: true });
-    setTimeout(finish, 3200);
-    type();
-  }
-
   /* ---------- yetenekler ---------- */
   const ICONS = {
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
@@ -149,13 +101,15 @@
     const trigger = event.target.closest('[data-ska-filter]');
     if (trigger) filterSkill(trigger.closest('.ska'), trigger.dataset.skaFilter);
   });
+  let skillsMarkupLang=null;
   function renderSkills() {
+    if(skillsMarkupLang===tabletLang)return;
+    const format = new Intl.NumberFormat(tabletLoc(), {minimumIntegerDigits:2});
     grid.innerHTML = SKILLS.map(g => {
       const counts = Object.keys(skillStates).map(state => [state, g.items.filter(x => x.s === state).length]).filter(([, count]) => count);
       const segment = ([state, count]) => '<span class="' + state + '" style="flex-grow:' + count + '"></span>';
       const choice = (state, count, label) => '<li><button type="button" class="' + state + '" data-ska-filter="' + state +
         '" aria-pressed="false">' + esc(label) + ' <b>' + count + '</b></button></li>';
-      const format = new Intl.NumberFormat(tabletLoc(), { minimumIntegerDigits:2 });
       return '<article class="ska" data-part="' + g.cat + '" data-skill-theme="' + g.cat + '" aria-labelledby="ska-title-' + g.cat + '">' +
         '<header class="ska-head"><span class="ska-ic" aria-hidden="true">' + (ICONS[g.icon] || IC[g.cat]) + '</span><div>' +
         '<p class="ska-kicker">' + esc(tt('skills.title')) + '</p><h2 id="ska-title-' + g.cat + '">' + esc(tt('cat.' + g.cat)) + '</h2>' +
@@ -168,49 +122,92 @@
           esc(tabletPick(x.n)) + '</h3><span class="ska-badge">' + esc(tt(skillStates[x.s])) + '</span></div><p>' + esc(tabletPick(x.note)) +
           '</p></div></li>').join('') + '</ol></article>';
     }).join('');
+    skillsMarkupLang=tabletLang;
     $$('.ska', grid).forEach(card => filterSkill(card, skillFilters.get(card.dataset.skillTheme) || 'all'));
     if (curFolder === 'yetenekler' && curApp) showPart($('#yetenekler'), curApp);
   }
 
-  /* ---------- blog verisi ---------- */
-  let POSTS = [], postsState = 'loading', postsReq = null;
-  let olderPost = null;
-  function fetchOlderPost(id) {
-    if (!window.GKPublicBlogFeed?.readPost || POSTS.some(post => post.id === id && post.kind !== 'note')) return;
-    const req = { id, state: 'loading', post: null };
-    olderPost = req;
-    window.GKPublicBlogFeed.readPost(id).then(item => {
-      if(olderPost!==req)return;
-      req.post=item?BlogStore.normalizePosts([item])[0]||null:null;
-      req.state='ok';
-    }).catch(() => { if(olderPost===req)req.state='error'; })
-      .finally(() => { if(olderPost===req&&curFolder==='blog'&&curApp===id)renderBlog(); });
-  }
+  /* ---------- blog verisi (sayfa ömrü boyunca, yalnızca kamuya açık yazılar) ---------- */
+  const BLOG_FRESH = 30000, BLOG_RETRY = 5000, BLOG_DETAIL_MAX = 32;
+  let POSTS = [], publicArticles = [], publicById = new Map();
+  let postsState = 'loading', postsReq = null, postsSettledAt = 0, olderPost = null;
+  const detailCache = new Map();
   let localAdds = [];
   const localDels = new Set();
-  const merge = list => {
-    const ids = new Set(list.map(p => p.id));
-    return BlogStore.normalizePosts(list.concat(localAdds.filter(p => !ids.has(p.id)))).filter(p => !localDels.has(p.id));
-  };
-  function loadPosts() {
+
+  function fetchOlderPost(id, force=false) {
+    if (publicById.has(id)) { olderPost = null; return; }
+    if (localDels.has(id) || !window.GKPublicBlogFeed?.readPost) {
+      olderPost = {id, state:'ok', post:null}; return;
+    }
+    const existing = detailCache.get(id);
+    if (existing && (existing.state==='loading' || (!force && existing.expires>Date.now()))) {
+      olderPost = existing; return;
+    }
+    const req = {id, state:'loading', post:null, expires:0};
+    detailCache.delete(id);
+    detailCache.set(id, req);
+    if (detailCache.size>BLOG_DETAIL_MAX) detailCache.delete(detailCache.keys().next().value);
+    olderPost = req;
+    window.GKPublicBlogFeed.readPost(id).then(item => {
+      req.post = item&&!localDels.has(id) ? BlogStore.normalizePosts([item])[0]||null : null;
+      req.state = 'ok';
+    }).catch(() => { req.state = 'error'; }).finally(() => {
+      req.expires = Date.now() + (req.post ? BLOG_FRESH : BLOG_RETRY);
+      if (olderPost===req && curFolder==='blog' && curApp===id) renderBlog();
+    });
+  }
+  const samePost = (a,b) => a&&b&&a.id===b.id&&a.date===b.date&&a.text===b.text&&a.kind===b.kind&&a.announce===b.announce;
+  const sameRows = (a,b) => a.length===b.length&&a.every((p,i)=>p===b[i]);
+  function replacePosts(list) {
+    const ids = new Set(list.map(p=>p.id)), previous = new Map(POSTS.map(p=>[p.id,p]));
+    const next = BlogStore.normalizePosts(list.concat(localAdds.filter(p=>!ids.has(p.id))))
+      .filter(p=>!localDels.has(p.id)).map(p=>{
+        const seen = previous.get(p.id)||detailCache.get(p.id)?.post;
+        return samePost(seen,p) ? seen : p;
+      });
+    if (sameRows(next,POSTS)) return false;
+    POSTS = next;
+    const articles = next.filter(p=>p.kind!=='note');
+    if(!sameRows(articles,publicArticles)){
+      publicArticles = articles;
+      publicById = new Map(articles.map(p=>[p.id,p]));
+      paintBlogFolder();
+      if (curFolder==='blog'&&!curApp&&!tbFolder.hidden) renderFolder();
+    }
+    return true;
+  }
+  function paintFeed(changed) {
+    if(curFolder==='blog'&&curApp)renderBlog();
+    if(changed)renderTicker();
+  }
+  function loadPosts(force=false) {
     if (postsReq) return postsReq;
-    postsState = 'loading';
-    renderBlog();
+    if (!force && Date.now()-postsSettledAt < (postsState==='ok' ? BLOG_FRESH : BLOG_RETRY)) return;
+    if (!POSTS.length && postsState!=='loading') {
+      postsState = 'loading'; renderBlog();
+    }
+    let changed = false;
     postsReq = (window.GKPublicBlogFeed || PasskeyBlog).readPosts()
-      .then(j => {
-        if (!Array.isArray(j)) throw new Error('invalid posts');
-        return { posts: j, live: true };
-      })
-      .catch(() => fetch('data/posts.json?v=' + Date.now(), { cache: 'no-store' })
-        .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
-        .then(j => ({ posts: BlogStore.normalizePosts(j), live: false }))
-        .catch(() => ({ posts: POSTS, live: false })))
-      .then(({ posts, live }) => {
-        const normalized = BlogStore.normalizePosts(posts);
-        POSTS = merge(live || normalized.length ? normalized : POSTS);
-        postsState = live ? 'ok' : 'error';
-      })
-      .finally(() => { postsReq = null; renderBlog(); renderTicker(); });
+      .then(posts => {
+        if (!Array.isArray(posts)) throw new Error('invalid posts');
+        changed = replacePosts(posts);
+        postsState = 'ok';
+      }).catch(async () => {
+        if (!POSTS.length) {
+          try {
+            const response = await fetch('data/posts.json', {cache:'no-cache'});
+            if (response.ok) {
+              const local = await response.json();
+              if (Array.isArray(local)) changed = replacePosts(local);
+            }
+          } catch { /* Keep the retry view if even the fallback is unavailable. */ }
+        }
+        postsState = 'error';
+      }).finally(() => {
+        postsReq = null; postsSettledAt = Date.now();
+        paintFeed(changed);
+      });
     return postsReq;
   }
 
@@ -264,7 +261,7 @@
       { id: 'sertifika', name: tt('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: tt('edu.langs'), ic: IC.diller, c: PAL[4] }];
     if (f === 'blog') return [{ id: 'giris', name: tt('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }]
       .concat([{ id: 'hepsi', name: tt('app.all'), ic: IC.hepsi, c: PAL[2] }])
-      .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, tabletLang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
+      .concat(publicArticles.map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, tabletLang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
     if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: tt('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
     return [];
   }
@@ -434,14 +431,22 @@
     },{passive:true});
   }
 
+  function paintBlogFolder() {
+    const box = $('[data-folder="blog"] .tb-fbox',tbGrid);
+    if (box) box.innerHTML = folderPreview('blog',folderApps('blog'));
+  }
+  function folderPreview(f,apps) {
+    const n = f==='blog' ? publicArticles.length : 0;
+    return apps.slice(0,4).map(a=>glyph(a,'tb-mini')).join('')+(n?'<b class="tb-badge">'+n+'</b>':'');
+  }
   function renderHome() {
     paintTabletGreeting();
     const group = (kind, label) => '<div class="tb-launch-' + kind + '" role="group" aria-label="' + esc(label) + '">';
     const en = tabletLang === 'en';
     tbGrid.innerHTML = group('folders', en ? 'Folders' : 'Klasörler') + FOLDERS.map(f => {
-      const apps = folderApps(f), n = f === 'blog' ? POSTS.filter(p => p.kind !== 'note').length : 0;
+      const apps = folderApps(f);
       return '<button class="tb-fold" type="button" data-folder="' + f + '" style="--g1:' + FCOL[f][0] + ';--g2:' + FCOL[f][1] + '">' +
-        '<span class="tb-fbox">' + apps.slice(0, 4).map(a => glyph(a, 'tb-mini')).join('') + (n ? '<b class="tb-badge">' + n + '</b>' : '') + '</span>' +
+        '<span class="tb-fbox">' + folderPreview(f,apps) + '</span>' +
         '<span class="tb-name">' + esc(tt(FNAME[f])) + '</span></button>';
     }).join('') + '</div>' + group('apps', en ? 'Apps' : 'Uygulamalar') +
       homeApps().filter(a => !a.id.startsWith('utility-')).map(a =>
@@ -495,16 +500,15 @@
     $('#tablet-dev').dataset.activeApp=f;
     $$('.tapp', tbView).forEach(sec => { sec.hidden = sec.id !== f; });
     const sec = $('#' + f);
+    if(f==='yetenekler')renderSkills();
+    if(f==='egitim')renderCourses();
     olderPost = null;
-    if (f === 'blog') {
-      if(id!=='hepsi')fetchOlderPost(id);
-      renderBlog(); loadPosts();
-    }
+    if (f === 'blog' && id!=='hepsi') fetchOlderPost(id);
     showPart(sec, id);
-    if(f==='blog')paintBlogResume();
     tbHome.hidden = true; tbFolder.hidden = true; tbApp.hidden = false;
     tablet.classList.add('in-app'); tablet.classList.remove('in-folder');
     tbTitle.textContent = appName(f, id); labelAppBack(f);
+    if (f==='blog') { renderBlog(); if (id==='hepsi') loadPosts(); }
     tbView.scrollTop = 0;
     if (f === 'oyunlar') {
       if (!gamesMounted) { Games.mount($('#games-body'), { t: k => tt(k), onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
@@ -624,23 +628,48 @@
     if(window.GKAccountState?.remove('blog','lastArticle'))paintBlogResume();
   });
   document.addEventListener('gk:account-state',()=>{
-    if(curFolder==='blog'&&curApp)renderBlog();
-    else paintBlogResume();
+    rememberBlogArticle();
+    paintBlogResume();
   });
 
   /* ---------- blog (tablette) ---------- */
+  let renderedBlog = null;
+  function rememberBlogArticle(){
+    const id = renderedBlog?.reader?.id;
+    const state = window.GKAccountState;
+    if(curFolder==='blog'&&curApp===id&&renderedBlog.state==='ok'&&storyId(id)&&
+      window.GKDeviceAuth.session()?.kind==='member'&&state?.get('blog','lastArticle','')!==id)state?.set('blog','lastArticle',id);
+  }
   function renderBlog() {
-    if(curFolder==='blog'&&curApp==='hepsi')window.GKBlogCommunity?.mount($('#blog-community'),tabletLang,POSTS);
-    const list = $('#post-list');
-    const all = POSTS.filter(p => p.kind !== 'note');
-    const selected = curFolder === 'blog' && curApp && curApp !== 'hepsi' && curApp !== 'giris' ? curApp : '';
+    if (curFolder!=='blog'||!curApp||curApp==='giris') return;
+    const selected = curApp==='hepsi' ? '' : curApp;
+    if (selected&&!publicById.has(selected)&&olderPost?.id!==selected)fetchOlderPost(selected);
+    const detail = selected&&olderPost?.id===selected ? olderPost : null;
+    const catalogued = selected ? publicById.get(selected) : null;
+    const reader = catalogued || (localDels.has(selected)?null:detail?.post) || null;
+    const state = selected&&!catalogued ? (detail?.state||'loading') : postsState;
+    // Route changes may restore attributes even when the same reader DOM can be reused.
+    const readerNav = $('#bl-reader-nav');
+    readerNav.dataset.part = selected || '_reader'; readerNav.hidden = !selected;
+    $('#bl-tools').hidden = !!selected || !publicArticles.length;
+    paintBlogResume();
+    const next = {
+      selected,state,reader,
+      articles:selected?null:publicArticles,
+      query:selected?'':blogQ,tag:selected?'':blogTag,lang:tabletLang
+    };
+    if(renderedBlog && Object.keys(next).every(key=>next[key]===renderedBlog[key])){
+      rememberBlogArticle(); return;
+    }
+    renderedBlog = next;
+    const list = $('#post-list'), all=publicArticles;
     const filtering = !selected && (blogTag || blogQ.trim());
-    const detail=selected&&olderPost?.id===selected?olderPost:null;
-    const readerPosts=selected?all.filter(p=>p.id===selected):[];
-    const posts = selected ? (readerPosts.length?readerPosts:detail?.post?[detail.post]:[]) : filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
-    const state=selected&&detail&&!readerPosts.length?detail.state:postsState;
+    const posts = selected ? (reader?[reader]:[]) : filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
+    if (!selected) {
+      window.GKBlogCommunity?.mount($('#blog-community'),tabletLang,POSTS);
+      renderBlogTools(all, posts, filtering);
+    }
     list.classList.toggle('bl-index', !selected && posts.length > 0);
-    renderBlogTools(all, posts, filtering);
     let html = '';
     if (state === 'error') {
       html += '<div class="notice" data-part="*" role="status">' + esc(tt('blog.error')) +
@@ -671,23 +700,17 @@
         esc(BlogStore.formatStamp(p.date, tabletLang)) + '</time><span class="bp-read">' + esc(tt('blog.read').replace('{n}', readMins(p.text))) + '</span></span><button class="bp-link" type="button" data-link="' + esc(p.id) + '">' + esc(tt('blog.copy')) +
         '</button></div><div class="md">' + renderMarkdown(p.text) + '</div>' + tagRow(p) + '</article>').join('');
     }
-    list.innerHTML = html;
-    $$('.bp', list).forEach(addToc);
-    if (curFolder === 'blog' && curApp) { showPart($('#blog'), curApp); if (target) focusTarget(); }
-    if (curApp === 'hepsi' && !all.length) $('#bl-tools').hidden = true;
-    const readerNav = $('#bl-reader-nav');
-    readerNav.setAttribute('data-part', selected || '_reader');
-    readerNav.hidden = !selected;
-    if(selected&&state==='ok'&&posts.length&&storyId(selected)&&window.GKDeviceAuth.session()?.kind==='member')
-      window.GKAccountState?.set('blog','lastArticle',selected);
-    paintBlogResume();
-    renderHome();
-    if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
+    if (list.innerHTML !== html) {
+      list.innerHTML = html;
+      if (selected) $$('.bl-reader', list).forEach(addToc);
+      if (selected && target) focusTarget();
+    }
+    rememberBlogArticle();
   }
   $('#post-list').addEventListener('click', e => {
     if (e.target.closest('[data-blog-retry]')) {
-      if(olderPost?.id===curApp&&olderPost.state==='error')fetchOlderPost(curApp);
-      loadPosts();
+      if (curApp!=='hepsi' && !publicById.has(curApp)) { fetchOlderPost(curApp,true); renderBlog(); }
+      else loadPosts(true);
     }
     if (e.target.closest('[data-blog-clear]')) {
       blogQ = ''; blogTag = ''; $('#bl-ara').value = '';
@@ -1027,8 +1050,10 @@
   function onAuthFail(e) { if (e && (e.code === 'auth' || e.code === 'locked')) { PasskeyBlog.session.clear(); showLogin(); } }
   function refreshMine() {
     PasskeyBlog.readPosts().then(list => {
-      myPosts = BlogStore.normalizePosts(list); POSTS = merge(myPosts); postsState = 'ok';
-      renderMine(); renderBlog(); renderTicker();
+      myPosts = BlogStore.normalizePosts(list);
+      const changed = replacePosts(myPosts);
+      postsState = 'ok'; postsSettledAt = Date.now();
+      renderMine(); paintFeed(changed);
     }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
   }
   function renderMine() {
@@ -1048,9 +1073,9 @@
     PasskeyBlog.create(area.value, kind, kind === 'note' || $('#post-announce').checked).then(post => {
       localAdds = localAdds.concat([post]);
       myPosts = BlogStore.normalizePosts([post].concat(myPosts));
-      POSTS = merge(myPosts); postsState = 'ok';
+      const changed = replacePosts(myPosts); postsState = 'ok';
       area.value = ''; $('#post-count').textContent = '0 ' + t('term.chars'); $('#post-announce').checked = false;
-      renderMine(); renderBlog(); renderTicker();
+      renderMine(); paintFeed(changed);
       log('[ OK ] ' + t('term.done') + ' (' + BlogStore.formatStamp(post.date, lang) + ')', 'ok');
     }).catch(e => { log('[HATA] ' + errMsg(e), 'err'); onAuthFail(e); }).then(() => setBusy(false));
   }
@@ -1065,8 +1090,10 @@
     setBusy(true); b.disabled = true;
     PasskeyBlog.remove(id).then(() => {
       localDels.add(id); localAdds = localAdds.filter(p => p.id !== id);
-      myPosts = myPosts.filter(p => p.id !== id); POSTS = merge(myPosts);
-      renderMine(); renderBlog(); renderTicker();
+      detailCache.delete(id);
+      myPosts = myPosts.filter(p => p.id !== id);
+      const changed = replacePosts(myPosts);
+      renderMine(); paintFeed(changed);
       log('[ OK ] ' + t('term.deleted'), 'ok');
     }).catch(err => { log('[HATA] ' + errMsg(err), 'err'); onAuthFail(err); }).then(() => setBusy(false));
   }
@@ -1124,8 +1151,10 @@
   });
 
   /* ---------- bölüm dersleri ---------- */
+  let coursesMarkupLang=null;
   function renderCourses() {
-    if (typeof COURSES === 'undefined' || !$('#crs-now')) return;
+    if(coursesMarkupLang===tabletLang||typeof COURSES === 'undefined' || !$('#crs-now')) return;
+    coursesMarkupLang=tabletLang;
     const li = (c, i) => '<li><span class="crs-order" aria-hidden="true">' + String(i + 1).padStart(2, '0') +
       '</span><div><strong>' + esc(tabletPick(c)) + '</strong><span class="crs-meta"><code>' + esc(c.c) +
       '</code>' + (c.el ? ' <em>' + esc(tt('crs.elective')) + '</em>' : '') + '</span></div></li>';
@@ -1167,8 +1196,6 @@
   /* ---------- başlat ---------- */
   $('#year').textContent = new Date().getFullYear();
   applyI18n();
-  renderSkills();
-  renderCourses();
 
   placeTimeline();
   updateClock();
@@ -1178,7 +1205,6 @@
   route();
   const h0 = location.hash.slice(1);
   if (h0 && h0 !== 'terminal' && h0 !== 'tablet' && !isHomeApp(h0) && FOLDERS.indexOf(h0.split('/')[0]) < 0 && h0.indexOf('yazi-') !== 0) { const el = document.getElementById(h0); if (el) el.scrollIntoView(); }
-  boot(() => { decrypt(); });
   if (motionPreference && motionPreference.addEventListener) motionPreference.addEventListener('change', event => {
     reduced = event.matches;
   });
@@ -1187,5 +1213,11 @@
 
 /* çevrimdışı destek: siteyi bir kez açan, bağlantı kopsa da açabilir */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+  const cacheAfterPaint=()=> {
+    const register=()=>navigator.serviceWorker.register('/sw.js').catch(() => {});
+    if('requestIdleCallback' in window)window.requestIdleCallback(register,{timeout:2200});
+    else setTimeout(register,800);
+  };
+  if(document.readyState==='complete')cacheAfterPaint();
+  else window.addEventListener('load',cacheAfterPaint,{once:true});
 }
