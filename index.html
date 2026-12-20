@@ -35,7 +35,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/early.js?v=1.0.0-paint"></script>
-<link rel="stylesheet" href="css/portfolio.bundle.css?v=deeadf31b975e8">
+<link rel="stylesheet" href="css/portfolio.bundle.css?v=ae889e96662e7f">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -230,7 +230,7 @@
         <button class="device-mute" data-device-mute="tablet" type="button" aria-pressed="false" aria-label="Tablet sesi"></button>
         <button class="tb-key" id="tb-key" type="button" data-i18n-label="lock.key" aria-label="Kilit tuşu"></button>
         <div class="tb-screen">
-          <div class="tb-status"><span id="tb-time" aria-hidden="true"></span><nav class="tb-status-tools" aria-label="Tablet"><button type="button" class="tb-status-widget" data-home-app="utility-clock"></button><button type="button" class="tb-status-widget" data-home-app="utility-calendar"></button></nav><div class="device-status" data-device-status><span class="device-readings"><button type="button" class="device-status-key" data-device-net aria-expanded="false" aria-controls="device-tablet-details">Wi-Fi</button><button type="button" class="device-status-key device-charge" data-device-charge aria-expanded="false" aria-controls="device-tablet-details"><span class="device-cell" aria-hidden="true"></span><span data-device-battery>%76</span></button></span><small data-device-name>Sanal</small><div class="device-panel" id="device-tablet-details" data-device-panel role="group" aria-labelledby="device-tablet-details-title" hidden><span class="device-panel-title" id="device-tablet-details-title" data-device-panel-title></span><span data-device-panel-copy></span><dl class="device-detail-rows" data-device-panel-rows></dl><button type="button" class="device-panel-action" data-device-toggle></button></div></div></div>
+          <div class="tb-status"><span id="tb-time" aria-hidden="true"></span><nav class="tb-status-tools" aria-label="Tablet"><button type="button" class="tb-status-widget" data-home-app="utility-clock" aria-controls="tb-productivity-drawer" aria-expanded="false"></button><button type="button" class="tb-status-widget" data-home-app="utility-calendar" aria-controls="tb-productivity-drawer" aria-expanded="false"></button></nav><div class="device-status" data-device-status><span class="device-readings"><button type="button" class="device-status-key" data-device-net aria-expanded="false" aria-controls="device-tablet-details">Wi-Fi</button><button type="button" class="device-status-key device-charge" data-device-charge aria-expanded="false" aria-controls="device-tablet-details"><span class="device-cell" aria-hidden="true"></span><span data-device-battery>%76</span></button></span><small data-device-name>Sanal</small><div class="device-panel" id="device-tablet-details" data-device-panel role="group" aria-labelledby="device-tablet-details-title" hidden><span class="device-panel-title" id="device-tablet-details-title" data-device-panel-title></span><span data-device-panel-copy></span><dl class="device-detail-rows" data-device-panel-rows></dl><button type="button" class="device-panel-action" data-device-toggle></button></div></div></div>
           <div class="lock tb-lock" id="tb-lock">
             <div class="lk-top"><b class="lk-clock"></b><span class="lk-date"></span></div>
             <button class="lk-fp" type="button" data-i18n-label="lock.label" aria-label="Parmak iziyle kilidi aç"><svg class="fp" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg><span class="lk-scan" aria-hidden="true"></span></button>
@@ -238,6 +238,7 @@
           </div>
           <div class="tb-home" id="tb-home">
             <p class="tb-hello"><b id="tb-hello-title" tabindex="-1">Zihnime ve hayatıma hoş geldin.</b><bdi class="device-welcome-name" id="tb-hello-name" dir="auto" hidden></bdi><span data-i18n="tab.helloDetail">Yaptıklarım, öğrendiklerim ve sıradaki fikirlerim burada.</span></p>
+            <div class="member-profile-slot" data-member-profile="tablet" hidden></div>
             <details class="tb-welcome-setup" id="tb-welcome-setup" hidden>
               <summary id="tb-welcome-summary">Adını ve soyadını ekle</summary>
               <form id="tb-welcome-form" aria-labelledby="tb-welcome-summary">
@@ -444,6 +445,7 @@
               <p id="cp-welcome-detail"></p>
             </div>
           </div>
+          <div class="member-profile-slot" data-member-profile="phone" hidden></div>
           <div class="cp-head">
             <img class="cp-av" src="img/contact-profile.jpg" width="58" height="58" alt="" loading="lazy" decoding="async">
             <b>Geylani Karagenç</b>
@@ -500,7 +502,7 @@
               </div>
             </details>
           </div>
-          <section class="cp-utility" id="cp-utility" aria-labelledby="cp-utility-title" hidden><button class="cp-utility-back" type="button">‹ Ana ekran</button><h2 class="cp-utility-title" id="cp-utility-title"></h2><div class="productivity-host" data-utility-content></div></section>
+          <section class="cp-utility" id="cp-utility" role="region" aria-labelledby="cp-utility-title" hidden><header class="cp-utility-head"><button class="cp-utility-back" type="button">‹ Ana ekran</button><h2 class="cp-utility-title" id="cp-utility-title"></h2></header><div class="cp-utility-scroll"><div class="productivity-host" data-utility-content></div></div></section>
           <p id="copy-status" class="sr" aria-live="polite"></p>
           <button type="button" class="cp-bar" id="cp-homebar" aria-label="Ana ekran"></button>
         </div>
@@ -655,29 +657,28 @@
 <script src="js/blog-owner.js?v=1.0.0-admin-session" defer></script>
 <script src="js/games-core.js?v=1.0.0-c4f658f72" defer></script>
 <script src="js/password-view.js?v=1.0.0-0ec458b55" defer></script>
-<script src="js/games.js?v=1.0.0-account-sync" defer></script>
+<script src="js/games.js?v=1.0.0-game-welcome" defer></script>
 <script src="js/achv.js?v=1.0.0-account-sync" defer></script>
 <script src="js/settings.js?v=1.0.0-account-sync" defer></script>
 <script src="js/productivity-notes.js?v=1.0.0-consent-perf" defer></script>
 <script src="js/productivity-time.js?v=1.0.0-productivity-perf" defer></script>
-<script src="js/productivity.js?v=1.0.0-productivity-perf" defer></script>
+<script src="js/productivity.js?v=1.0.0-utility-windows" defer></script>
 <script src="js/about-linux.js?v=1.0.0-bf94c93a2" defer></script>
 <script src="js/device-auth-config.js?v=1.0.0-account-sync" defer></script>
 <script src="js/blog-public-feed.js?v=1.0.0-feed-performance" defer></script>
-<script src="js/device-auth.js?v=1.0.0-site-account" defer></script>
+<script src="js/device-auth.js?v=1.0.0-profile-device" defer></script>
 <script src="js/codlab-demo.js?v=1.0.0-fedd80cd1" defer></script>
 <script src="js/device-navigation.js?v=1.0.0-da9c909b9" defer></script>
-<script src="js/main.js?v=1.0.0-site-account" defer></script>
+<script src="js/main.js?v=1.0.0-window-motion" defer></script>
 <script src="js/atelier-blog.js?v=1.0.0-48de49374" defer></script>
 <script src="js/work.js?v=1.0.0-856670883" defer></script>
 <script src="js/site-sound.js?v=1.0.0-melodies" defer></script>
 <script src="js/rocket.js?v=1.0.0-fc13ac80d" defer></script>
 <script src="js/site-settings.js?v=1.0.0-site-account" defer></script>
 <script src="js/helm-navigation.js?v=1.0.0-nav-icons" defer></script>
-<script src="js/support-config.js?v=1" defer></script>
-<script src="js/support-chat.js?v=quatro-mascot-1" defer></script>
-<script src="js/tablet-fullscreen.js?v=1.0.0-f34d75abe" defer></script>
-<script src="js/contact-phone.js?v=1.0.0-site-profile" defer></script>
-<script src="js/device-status.js?v=1.0.0-site-profile" defer></script>
+<script src="js/tablet-fullscreen.js?v=1.0.0-portrait-focus" defer></script>
+<script src="js/contact-phone.js?v=1.0.0-profile-card" defer></script>
+<script src="js/member-profile.js?v=1.0.0" defer></script>
+<script src="js/device-status.js?v=1.0.0-shared-virtual-device" defer></script>
 </body>
 </html>

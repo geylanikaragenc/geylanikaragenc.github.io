@@ -1,0 +1,43 @@
+/* Clock and calendar take the same contained, scrollable window form as a device tray. */
+#tablet-dev .tb-screen #tb-productivity-drawer[data-utility-window] {
+  z-index:10;inset:51px 0 29px;margin-inline:auto;width:min(438px,calc(100% - 24px));border-radius:15px
+}
+#tablet-dev .tb-screen #tb-productivity-drawer[data-utility-window] .tb-drawer-scroll {overflow-x:hidden}
+#iletisim .cphone #cp-utility[data-utility-window] {
+  display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;
+  z-index:8;inset:47px 12px 35px;padding:0;
+  border:1px solid var(--atelier-edge,var(--cp-line));border-radius:14px;
+  background:var(--atelier-screen,var(--cp-card));color:var(--atelier-ink,var(--cp-text));
+  box-shadow:0 12px 32px #07102891;overflow:hidden
+}
+#iletisim .cphone #cp-utility[hidden] {display:none!important}
+#iletisim .cphone #cp-utility[data-utility-window] .cp-utility-head {
+  display:grid;grid-template-areas:"title close";grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:8px;padding:5px 8px 5px 12px;background:var(--atelier-surface,var(--cp-card));
+  border-bottom:1px solid var(--atelier-edge,var(--cp-line))
+}
+#iletisim .cphone #cp-utility[data-utility-window] .cp-utility-title {
+  grid-area:title;margin:0;font:750 1.05rem/1.18 var(--disp,system-ui);color:inherit;overflow-wrap:anywhere
+}
+#iletisim .cphone #cp-utility[data-utility-window] .cp-utility-back {
+  grid-area:close;display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:0;
+  border-radius:8px;font:600 1.6rem/1 var(--sans,system-ui);
+  background:var(--atelier-screen,var(--cp-card));color:var(--atelier-accent,var(--cp-accent));border-color:var(--atelier-edge,var(--cp-line))
+}
+#iletisim .cphone #cp-utility[data-utility-window] .cp-utility-scroll {
+  min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;padding:8px;overscroll-behavior-y:contain;touch-action:pan-y;scroll-padding-block:8px
+}
+:is(#tablet-dev,#iletisim) [data-utility-window] .gkt-title {display:none}
+:is(#tablet-dev,#iletisim) [data-utility-window] .gkt {min-width:0;max-width:100%;margin-inline:auto}
+:is(#tablet-dev,#iletisim) [data-window-phase=open] {
+  transform-origin:center top;animation:gk-window-open 155ms cubic-bezier(.2,.72,.25,1) both
+}
+:is(#tablet-dev,#iletisim) [data-window-phase=close] {
+  transform-origin:center top;animation:gk-window-close 125ms ease both;pointer-events:none
+}
+@keyframes gk-window-open {from{opacity:0;transform:translateY(7px) scale(.982)}to{opacity:1;transform:none}}
+@keyframes gk-window-close {from{opacity:1;transform:none}to{opacity:0;transform:translateY(5px) scale(.99)}}
+@media(prefers-reduced-motion:reduce){
+  :is(#tablet-dev,#iletisim) [data-window-phase] {animation:none!important}
+}
+.az :is(#tablet-dev,#iletisim) [data-window-phase] {animation:none!important}

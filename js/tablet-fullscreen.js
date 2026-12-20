@@ -1,4 +1,4 @@
-/* Native fullscreen when supported; move the same device into a dialog otherwise. */
+/* Tablet supports native fullscreen. Phone stays portrait in a modal over the site. */
 (() => {
   'use strict';
   const device = (frameSelector, prefix, names) => {
@@ -20,6 +20,7 @@
   function restore(){
     if(!fallback&&!shell.contains(frame))return;
     fallback=false;anchor.after(frame);
+    if(prefix==='cp')frame.style.removeProperty('--cp-expanded-width');
     if(shell.open)shell.close();
     document.documentElement.classList.remove(freeze);
     window.scrollTo({top:beforeScroll,behavior:'instant'});
@@ -32,10 +33,11 @@
     if(document.fullscreenElement||document.querySelector('dialog[id$="-fullscreen-shell"][open]'))return;
     pending=true;beforeScroll=window.scrollY;
     try{
-      if(frame.requestFullscreen&&document.fullscreenEnabled){
+      if(prefix==='tb'&&frame.requestFullscreen&&document.fullscreenEnabled){
         try{await frame.requestFullscreen();if(native()){if(prefix==='tb')window.Achv?.unlock('wide_screen');paint();refocus();return;}}catch{}
       }
       if(typeof shell.showModal!=='function')return;
+      if(prefix==='cp')frame.style.setProperty('--cp-expanded-width',frame.getBoundingClientRect().width+'px');
       fallback=true;shell.append(frame);
       try{shell.showModal();}catch{restore();return;}
       document.documentElement.classList.add(freeze);
@@ -45,6 +47,7 @@
   }
   control.addEventListener('click',toggle);
   document.addEventListener('fullscreenchange',()=>{const was=frame.hasAttribute(mode);paint();if(was&&!active())refocus();});
+  if(prefix==='cp')shell.addEventListener('click',event=>{if(event.target===shell)restore();});
   shell.addEventListener('cancel',event=>{event.preventDefault();restore();});
   shell.addEventListener('close',restore);
   document.addEventListener('keydown',event=>{

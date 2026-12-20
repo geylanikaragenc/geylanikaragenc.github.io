@@ -18,8 +18,8 @@
       playing:'QuaTro portföy, tablet, Blog ve iletişim hakkında yanıt verebilir.',secret:'Parola, doğrulama kodu veya kişisel bilgi paylaşma.',
       intro:'Merhaba, ben QuaTro! Sana nasıl yardımcı olabilirim?',
       offline:'Yapay zekâ sohbeti şu anda açık değil.',
-      signIn:'Sohbet etmek için e-postası doğrulanmış hesabınla Tablete giriş yap.',
-      tablet:'Tablete git',contact:'İletişim',clear:'Sohbeti temizle',
+      signIn:'Sohbet etmek için e-postası doğrulanmış site hesabınla giriş yap.',
+      tablet:'Tablete git',contact:'İletişim',clear:'Sohbeti temizle',login:'Giriş yap',
       network:'Gönderdiğin mesaj ve yakın sohbet geçmişi, yanıt üretmek için OpenAI’a iletilir.',
       unknown:'Şu anda yanıt alamadım. Biraz sonra tekrar deneyebilirsin.',
       offer:'Destek formunu açayım mı?',yes:'Evet, destek formunu aç',no:'Hayır',declined:'Peki. Başka bir şey sorabilirsin.',
@@ -33,8 +33,8 @@
       playing:'QuaTro can answer questions about the portfolio, tablet, Blog and contact details.',secret:'Do not share passwords, verification codes or personal information.',
       intro:'Hi, I’m QuaTro! How can I help?',
       offline:'AI chat isn’t available right now.',
-      signIn:'Sign into the Tablet with an email-verified account to chat.',
-      tablet:'Open Tablet',contact:'Contact',clear:'Clear chat',
+      signIn:'Sign in to the site with an email-verified account to chat.',
+      tablet:'Open Tablet',contact:'Contact',clear:'Clear chat',login:'Sign in',
       network:'Your message and recent chat history are sent to OpenAI to generate a reply.',
       unknown:'I didn’t get a reply this time. You can try again in a moment.',
       offer:'Open the support form?',yes:'Yes, open support form',no:'No',declined:'Okay. You can ask me something else.',
@@ -58,8 +58,67 @@
     if(fn)b.addEventListener('click',fn);return b;
   };
   function mascot(cls){return el('img',{class:cls,src:'/img/quatro-mascot.svg',alt:'',width:84,height:117,decoding:'async'});}
+  // Launcher copy of the official robot; only its right shoulder joint moves.
+  const launchArt=`<svg xmlns="http://www.w3.org/2000/svg" class="gkh-launch-mascot" aria-hidden="true" focusable="false" width="112" height="117" viewBox="8 1 112 117">
+      <defs><linearGradient id="gkh-launch-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a80ff"/><stop offset="1" stop-color="#5a3ae6"/></linearGradient>
+      <radialGradient id="gkh-launch-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ef2ff" stop-opacity=".75"/><stop offset="1" stop-color="#5ef2ff" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="60" cy="114" rx="22" ry="3.2" fill="#000" opacity=".22"/>
+      <g class="mq-body">
+        <g fill="#4b2fcf"><rect x="45" y="90" width="9" height="15" rx="4"/><rect x="66" y="90" width="9" height="15" rx="4"/></g>
+        <g fill="url(#gkh-launch-purple)"><rect x="40" y="102" width="17" height="8" rx="4"/><rect x="63" y="102" width="17" height="8" rx="4"/></g>
+        <g transform="rotate(10 32 66)"><rect x="28" y="64" width="8" height="24" rx="4" fill="#4b2fcf"/><circle cx="32" cy="90" r="5.5" fill="url(#gkh-launch-purple)"/></g>
+        <g class="gkh-wave-arm"><g transform="rotate(-10 88 66)"><rect x="84" y="64" width="8" height="24" rx="4" fill="#4b2fcf"/><circle cx="88" cy="90" r="5.5" fill="url(#gkh-launch-purple)"/></g></g>
+        <rect x="55" y="56" width="10" height="8" rx="2" fill="#2a2350"/>
+        <rect x="37" y="61" width="46" height="32" rx="11" fill="url(#gkh-launch-purple)"/>
+        <rect x="47" y="69" width="26" height="13" rx="4" fill="#0b0e1a"/><circle cx="53" cy="75.5" r="2.8" fill="#5ef2ff"/><rect x="59" y="72" width="2.4" height="7" rx="1" fill="#ffb020"/><rect x="63" y="72" width="2.4" height="7" rx="1" fill="#7c5cff"/><rect x="67" y="72" width="2.4" height="7" rx="1" fill="#5ef2ff"/>
+        <g transform="translate(24 -1) scale(.6)">
+        <path d="M60 30V17" stroke="#7f63ff" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="13" r="5.5" fill="#ffb020"/><circle cx="58.3" cy="11.3" r="1.8" fill="#fff" opacity=".8"/>
+        <rect x="14" y="52" width="9" height="20" rx="4.5" fill="#4b2fcf"/><rect x="97" y="52" width="9" height="20" rx="4.5" fill="#4b2fcf"/>
+        <rect x="21" y="28" width="78" height="70" rx="22" fill="url(#gkh-launch-purple)"/>
+        <path d="M33 31h54a18 18 0 0 1 10 3" stroke="#c9bcff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+        <rect x="31" y="40" width="58" height="44" rx="14" fill="#0b0e1a"/>
+        <rect x="31" y="40" width="58" height="44" rx="14" fill="none" stroke="#2c2272" stroke-width="2"/>
+        <rect x="44" y="48" width="9" height="14" rx="4.5" fill="#5ef2ff"/><rect x="67" y="48" width="9" height="14" rx="4.5" fill="#5ef2ff"/><rect x="46" y="50" width="3" height="4" rx="1.5" fill="#fff" opacity=".85"/><rect x="69" y="50" width="3" height="4" rx="1.5" fill="#fff" opacity=".85"/><path d="M52 69q8 7 16 0" stroke="#5ef2ff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>`;
+  const launchMascot=new DOMParser().parseFromString(launchArt,'image/svg+xml').documentElement;
   const launcher=button('',toggle,{id:'gk-help-launch','aria-haspopup':'dialog','aria-expanded':'false','aria-controls':'gk-help-panel'});
-  launcher.append(el('span',{class:'gkh-launch-label'}),mascot('gkh-launch-mascot'));
+  launcher.append(el('span',{class:'gkh-launch-label'}),launchMascot);
+  const reducedWave=matchMedia('(prefers-reduced-motion: reduce)');
+  const rootMotion=document.documentElement.classList;
+  if(!reducedWave.matches&&!rootMotion.contains('az')){
+    const arm=launchMascot.querySelector('.gkh-wave-arm');
+    const watch=new MutationObserver(startWave);
+    function stopWatching(){
+      watch.disconnect();
+      document.removeEventListener('visibilitychange',startWave);
+    }
+    function endWave(){
+      stopWatching();
+      launcher.classList.remove('gkh-pending-wave','gkh-waving');
+      reducedWave.removeEventListener('change',endWave);
+    }
+    function startWave(){
+      if(reducedWave.matches||rootMotion.contains('az')){endWave();return;}
+      if(document.hidden||document.querySelector('dialog:modal:not(#gk-help-panel)'))return;
+      stopWatching();
+      launcher.classList.replace('gkh-pending-wave','gkh-waving');
+    }
+    launcher.classList.add('gkh-pending-wave');
+    arm.addEventListener('animationend',endWave,{once:true});
+    arm.addEventListener('animationcancel',endWave,{once:true});
+    reducedWave.addEventListener('change',endWave);
+    // The site opens an account dialog on load. Wave once it no longer covers the robot.
+    const ready=()=>{
+      for(const dialog of document.querySelectorAll('dialog:not(#gk-help-panel)'))watch.observe(dialog,{attributeFilter:['open']});
+      watch.observe(document.documentElement,{attributeFilter:['class']});
+      document.addEventListener('visibilitychange',startWave);
+      startWave();
+    };
+    if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',ready,{once:true});
+    else ready();
+  }
   const panel=el('dialog',{id:'gk-help-panel','aria-labelledby':'gk-help-title'});
   document.body.append(launcher,panel);
   let log=[],order=0,lastTopic='',offer=false,waiting=false,view='chat',generation=0,draft={email:'',message:''},replyTouched=false;
@@ -136,9 +195,12 @@
   function chatPane(L,lang){
     const member=window.GKDeviceAuth?.session()?.kind==='member';
     if(!canChat||!member){
-      const href=canChat?'#tablet':'#cp-screen',label=canChat?L.tablet:L.contact;
+      const action=canChat?button(L.login,()=>{
+        panel.close();
+        window.GKDeviceAuth?.openSite({returnTo:launcher,onAuthorized:()=>{if(!panel.open)toggle();}});
+      },{class:'gkh-primary'}):el('a',{href:'#cp-screen'},L.contact);
       return el('div',{class:'gkh-unavailable'},mascot('gkh-welcome-mascot'),
-        el('p',{role:'status'},canChat?L.signIn:L.offline),el('a',{href},label));
+        el('p',{role:'status'},canChat?L.signIn:L.offline),action);
     }
     const clear=button(L.clear,()=>{generation++;for(const abort of inFlight)abort.abort();inFlight.clear();log=[];waiting=false;offer=false;lastTopic='';draw('input');});
     const toolbar=el('div',{class:'gkh-toolbar'},el('p',{class:'gkh-guide'},L.playing),clear);
@@ -150,7 +212,7 @@
     input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}});
     if(!log.length)entry('assistant',L.intro);
     const wrap=el('div',{class:'gkh-content'},toolbar,stream,
-      el('p',{class:'gkh-privacy'},L.network+' '+L.secret+' ',el('a',{href:lang==='en'?'/yasal/#english':'/yasal/'},L.privacy)),form);
+      el('p',{class:'gkh-privacy'},L.network+' '+L.secret+' ',el('a',{href:lang==='en'?'/yasal/uyelik/#english':'/yasal/uyelik/'},L.privacy)),form);
     queueMicrotask(paintLog);
     return wrap;
   }

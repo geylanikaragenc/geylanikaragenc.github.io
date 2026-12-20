@@ -395,6 +395,7 @@
     const inside = tablet.contains(document.activeElement);
     goHome();
     tbScreen.classList.remove('unlocked');
+    clearClosedApp();
     paintTabletGreeting();
     clearLockScan(tbLock);
     tbLock.classList.remove('in'); void tbLock.offsetWidth;
@@ -460,11 +461,18 @@
     focusQ($('.tf-app', tfGrid));
     if (scroll) showTablet();
   }
+  let appCleanupTimer=0, appEntry=null;
+  function clearClosedApp(){
+    clearTimeout(appCleanupTimer);appCleanupTimer=0;
+    if(tbApp.hidden)$$('.tapp',tbView).forEach(sec=>{sec.hidden=true;});
+  }
   function closeApp() {
     if (curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
     curApp = null; tbApp.hidden = true; tablet.classList.remove('in-app');
     $('#tablet-dev').removeAttribute('data-active-app');
-    $$('.tapp', tbView).forEach(sec => { sec.hidden = true; });
+    appEntry?.cancel();appEntry=null;
+    if(reduced||root.classList.contains('az')||!tbScreen.classList.contains('unlocked'))clearClosedApp();
+    else{clearTimeout(appCleanupTimer);appCleanupTimer=setTimeout(clearClosedApp,172);}
   }
   function showPart(sec, part) {
     $$('[data-part]', sec).forEach(el => { const p = el.getAttribute('data-part').split(' '); el.hidden = !(p.indexOf('*') >= 0 || p.indexOf(part) >= 0); });
@@ -472,6 +480,19 @@
   }
   function appName(f, id) { const a = (isHomeApp(f) ? homeApps() : f === 'projeler' ? projectApps() : folderApps(f)).find(x => x.id === id); return a ? a.name : tt(FNAME[f]); }
   function openApp(f, id, scroll) {
+    if (f==='utility-clock'||f==='utility-calendar') {
+      if (!tbScreen.classList.contains('unlocked')) return;
+      const trigger=$('[data-home-app="' + f + '"]',tbScreen);
+      if (!trigger) return;
+      if (curApp||curFolder) goHome();
+      tabletNavigation.remember({
+        key:f+'/'+id,label:()=>appName(f,id),
+        open:()=>{setHash(f);openApp(f,id);}
+      });
+      Productivity.openTabletUtilityWindow(f.slice(8),trigger);
+      if (scroll) showTablet();
+      return;
+    }
     Productivity.closeTabletDrawer();
     if (f==='projeler' && !projectApps().some(a=>a.id===id)) {
       setHash('projeler');openFolder('projeler',scroll);return;
@@ -479,6 +500,8 @@
     if (f === 'codlab-lite' && !tbScreen.classList.contains('unlocked')) return;
     if (f === 'blog' && id === 'giris') { openFolder('blog', false); location.hash = 'terminal'; return; }
     if (curApp && curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
+    const switches=!tbApp.hidden&&(curFolder!==f||curApp!==id);
+    clearTimeout(appCleanupTimer);appCleanupTimer=0;
     curFolder = f; curApp = id;
     if(f==='blog' && id==='hepsi')window.Achv?.unlock('reader');
     if(f==='yetenekler' && SKILLS.some(g=>g.cat===id))window.Achv?.track('skill-areas',id,3,'skills_map',SKILLS.map(g=>g.cat));
@@ -499,6 +522,10 @@
     tbTitle.textContent = appName(f, id); labelAppBack(f);
     if (f==='blog') { renderBlog(); if (id==='hepsi') loadPosts(); }
     tbView.scrollTop = 0;
+    if(switches&&!reduced&&!root.classList.contains('az')&&typeof tbView.animate==='function'){
+      appEntry?.cancel();
+      appEntry=tbView.animate([{opacity:.55,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:156,easing:'cubic-bezier(.2,.7,.24,1)'});
+    }
     if (f === 'oyunlar') {
       if (!gamesMounted) { Games.mount($('#games-body'), { t: k => tt(k), onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
       Games.start(id); gamesOpen = true;
@@ -545,13 +572,20 @@
   $('#tb-back').addEventListener('click', goBack);
   const tabletNavigation=window.GKDeviceNavigation.install({
     screen:tbScreen,button:$('#tb-homebar'),language:$('#tablet-dev'),
-    home:()=>{goHome();setHash('tablet');focusQ($('.tb-fold',tbGrid));}
+    home:()=>{
+      if(Productivity.closeTabletUtilityWindow())return;
+      goHome();setHash('tablet');focusQ($('.tb-fold',tbGrid));
+    }
+  });
+  tbScreen.addEventListener('gk:tablet-utility-window-close',e=>{
+    if (location.hash==='#utility-'+e.detail.key) try { history.replaceState(null,'','#tablet'); } catch (_) {}
   });
   $('.tb-status-tools',tbScreen).addEventListener('click',e=>{
     const shortcut=e.target.closest('[data-home-app]');
     if(!shortcut||!tbScreen.classList.contains('unlocked'))return;
     const id=shortcut.dataset.homeApp;
-    setHash(id);openApp(id,id);
+    if(location.hash!=='#'+id)setHash(id);
+    openApp(id,id);
   });
   tbGrid.addEventListener('click', e => {
     const studio=e.target.closest('.tb-web-app');
@@ -1121,7 +1155,7 @@
       });
       return;
     }
-    if (h === 'tablet') { goHome(); showTablet(); return; }
+    if (h === 'tablet') { if(!Productivity.closeTabletUtilityWindow())goHome(); showTablet(); return; }
     if (!h) goHome();
   }
   window.addEventListener('hashchange', () => { $('#bar').classList.remove('open'); route(); });

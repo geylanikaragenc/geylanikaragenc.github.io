@@ -31,8 +31,10 @@
   "tablet-dossier.css",
   "flow.css",
   "helm-navigation.css",
-  "support-chat.css",
   "blog-studio.css",
   "storage-consent.css",
-  "site-sound.css"
+  "site-sound.css",
+  "member-profile.css",
+  "utility-windows.css",
+  "app-motion.css"
 ]

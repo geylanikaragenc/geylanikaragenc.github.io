@@ -63,6 +63,44 @@ var Games = (function () {
 
   function mount(el, a) { root = el; api = a; menu(); }
   var result = null;
+  var greeting = null, greetingFrame = 0, greetingTimer = 0;
+  function clearGreeting() {
+    cancelAnimationFrame(greetingFrame);
+    clearTimeout(greetingTimer);
+    if (greeting) greeting.remove();
+    greeting = null;
+  }
+  function showGreeting() {
+    if (document.hidden || document.documentElement.classList.contains('az') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var header = root.querySelector('.game-title-strip');
+    if (!header) return;
+    var auth = window.GKDeviceAuth, session = auth?.session();
+    var name = session?.kind === 'member' ? auth.fullName() : '';
+    var intro = document.createElement('div'), line = document.createElement('span');
+    var title = L('Hoş geldin', 'Welcome');
+    intro.className = 'game-entry-greeting';
+    intro.setAttribute('role', 'status');
+    intro.lang = isEn() ? 'en' : 'tr';
+    intro.append(line);
+    greeting = intro;
+    header.append(intro);
+    greetingFrame = requestAnimationFrame(function () {
+      if (greeting !== intro || !intro.isConnected) return;
+      if (session !== auth?.session()) { clearGreeting(); return; }
+      line.append(title);
+      if (name) {
+        var person = document.createElement('bdi');
+        person.textContent = name;
+        line.append(', ', person);
+      }
+      line.append('.');
+      intro.classList.add('ready');
+    });
+    greetingTimer = setTimeout(clearGreeting, 1550);
+  }
+  document.addEventListener('gk:device-session', clearGreeting);
+  window.addEventListener('pagehide', clearGreeting);
   function resultOpen() { return Boolean(result && result.open); }
   function clearResult() {
     if (!result) return;
@@ -71,13 +109,14 @@ var Games = (function () {
     old.remove();
     if (root) { var trigger = root.querySelector('[data-result]'); if (trigger) trigger.hidden = true; }
   }
-  function stop() { clearResult(); if (active && active.stop) active.stop(); active = null; activeId = null; activeLevel = undefined; activeScope = undefined; }
+  function stop() { clearGreeting(); clearResult(); if (active && active.stop) active.stop(); active = null; activeId = null; activeLevel = undefined; activeScope = undefined; }
   function key(e) {
     if (resultOpen() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || inField(e)) return;
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button,a,summary')) return;
     if (active && active.key) active.key(e);
   }
   document.addEventListener('visibilitychange', function () {
+    if (document.hidden) clearGreeting();
     if (active && active.visibility) active.visibility(document.hidden);
   });
 
@@ -865,16 +904,19 @@ var Games = (function () {
   }
 
   var GAMES = { g2048: g2048, mines: mines, sudoku: sudoku, kelime: kelime, blok: blok, yilan: yilan, xox: xox, hafiza: hafiza, oltalama: oltalama, sifre: sifre };
-  function start(id, level) {
+  function start(id, level, opts) {
+    var nextId = Object.hasOwn(GAMES,id) ? id : 'g2048';
+    var entering = nextId !== activeId && !opts?.quiet;
     stop();
-    activeId = Object.hasOwn(GAMES,id) ? id : 'g2048';
+    activeId = nextId;
     activeLevel = level || undefined;
     activeScope = progressScope();
     active = GAMES[activeId](activeLevel);
+    if (entering) showGreeting();
   }
   function refreshScope() {
     if (!root) return;
-    if (activeId && activeScope !== progressScope()) start(activeId, activeLevel);
+    if (activeId && activeScope !== progressScope()) start(activeId, activeLevel, {quiet:true});
     else if (!activeId && !root.closest('[hidden]')) menu();
   }
   document.addEventListener('gk:account-state', refreshScope);

@@ -96,3 +96,11 @@
   .gka-site-header{margin-bottom:10px}
 }
 @media print {#site-auth,#site-auth::backdrop{display:none!important}}
+
+/* Optional appearance preference; native select remains usable on touch and keyboard. */
+.gka-shell .gka-avatar-choice select {
+  box-sizing:border-box;min-height:44px;max-width:100%;width:100%;
+  background:var(--bg);color:var(--ink);border:1px solid var(--line);
+  border-radius:9px;padding:8px;font:inherit
+}
+.gka-shell .gka-avatar-choice select:focus-visible {outline:2px solid var(--aqua);outline-offset:2px}

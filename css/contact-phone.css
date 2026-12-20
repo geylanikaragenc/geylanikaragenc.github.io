@@ -414,20 +414,26 @@ html.az #iletisim .cp-welcome :is(svg,h3,#cp-welcome-name:not([hidden]),#cp-welc
 #iletisim .cp-screen>.tb-status {padding-inline-start:44px}
 #cp-fullscreen-shell:not([open]) {display:none}
 #cp-fullscreen-shell[open] {
-  position:fixed;inset:0;margin:0;padding:0;border:0;
-  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#0a0815;
+  position:fixed;inset:0;margin:0;padding:0;border:0;box-sizing:border-box;
+  width:100%;height:100dvh;max-width:none;max-height:none;
+  display:grid;place-items:center;overflow:hidden;background:transparent;
+  padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)
+}
+#cp-fullscreen-shell::backdrop {
+  background:rgb(9 15 27 / .47);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
 }
 html.gk-cp-fullscreen {overflow:hidden}
 #iletisim .cphone[data-cp-fullscreen] {
-  box-sizing:border-box;width:100%;height:100%;max-width:none;min-height:0;margin:0;
-  display:grid;place-items:stretch center;background:var(--atelier-screen,#151124);box-shadow:none;border:0;border-radius:0;
-  padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+  box-sizing:border-box;width:min(var(--cp-expanded-width,408px),calc(100% - 12px));
+  height:100%;max-width:none;min-width:0;min-height:0;margin:0;
+  display:grid;grid-template-rows:minmax(0,1fr);padding:5px;border-radius:clamp(21px,6vw,37px)
 }
-#iletisim .cphone[data-cp-fullscreen]::before,#iletisim .cphone[data-cp-fullscreen]::after {display:none}
-#iletisim .cphone[data-cp-fullscreen] .cp-screen {width:min(100%,560px);height:100%;min-height:0;box-sizing:border-box;border-radius:12px}
-#iletisim .cphone[data-cp-fullscreen] #cp-expand {
-  left:max(12px,calc((100% - 560px)/2 + 13px),env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));
+#iletisim .cphone[data-cp-fullscreen] .cp-screen {
+  width:100%;height:100%;min-height:0;box-sizing:border-box;border-radius:clamp(16px,5vw,31px);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin
 }
+#iletisim .cphone[data-cp-fullscreen] #cp-expand {left:12px;top:12px}
 @media(max-height:535px) {
   #iletisim .cphone[data-cp-fullscreen] .cp-screen {gap:5px;padding-bottom:15px}
   #iletisim .cphone[data-cp-fullscreen] .cp-head {padding:4px 7px}

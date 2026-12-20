@@ -56,7 +56,6 @@
     lang=read('lang','tr')==='en'?'en':'tr';
     setPrefs();
     setTheme(read('theme','dark'));
-    paintAccountCard();
   }
   applyAccountPreferences();
   document.addEventListener('gk:account-state',applyAccountPreferences);
@@ -68,25 +67,6 @@
     hint.textContent = tr(key);
   };
   const focus = el => el.focus({ preventScroll:true });
-  function paintAccountCard(){
-    const old=q('.cp-account-card');
-    if(!screen.classList.contains('unlocked')||window.GKDeviceAuth?.session()?.kind!=='member'){
-      old?.remove();return;
-    }
-    const name=window.GKDeviceAuth.fullName();
-    const parts=typeof name==='string'?name.trim().split(/\s+/u).filter(Boolean):[];
-    const initials=[parts[0],parts.length>1?parts[parts.length-1]:null].filter(Boolean)
-      .map(part=>Array.from(part)[0].toLocaleUpperCase(lang==='tr'?'tr-TR':'en')).join('');
-    const card=old||document.createElement('section');
-    card.className='cp-account-card';
-    card.setAttribute('aria-label',lang==='en'?'Your account':'Hesabın');
-    const mark=document.createElement('span'), label=document.createElement('bdi'), status=document.createElement('small');
-    mark.className='cp-account-initials';mark.setAttribute('aria-hidden','true');mark.textContent=initials||'✓';
-    label.className='cp-account-name';label.dir='auto';label.textContent=name||(lang==='en'?'Your account':'Hesabın');
-    status.textContent=lang==='en'?'Signed in':'Oturum açık';
-    card.replaceChildren(mark,label,status);
-    if(!old)q('.cp-head').before(card);
-  }
   const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('az');
   function clearOpening() {
     clearTimeout(scanTint);
@@ -121,7 +101,6 @@
       clearOpening();
       lock.hidden = true;
       screen.classList.add('unlocked');
-      paintAccountCard();
       focus(q('.cp-widget')||q('.cp-act'));
     }, motionReduced() ? 650 : 1750);
   }
@@ -149,9 +128,7 @@
   window.addEventListener('pagehide', () => {
     const opening = lock.dataset.stage || lock.classList.contains('scan');
     if (opening) clearOpening();
-    q('.cp-account-card')?.remove();
   });
-  window.addEventListener('pageshow',paintAccountCard);
 
   const apps = all('.cp-acts > details');
   const phoneNavigation=window.GKDeviceNavigation.install({
@@ -209,8 +186,7 @@
       lang = target.value === 'en' ? 'en' : 'tr';
       save('lang', lang);
       setPrefs();
-      paintAccountCard();
-    } else if (target.name === 'cp-theme') {
+      } else if (target.name === 'cp-theme') {
       setTheme(target.value);
       save('theme', phone.dataset.theme);
     }
@@ -226,7 +202,6 @@
     q('#phone-slot').replaceChildren(reveal);
     reveal.textContent = tr('contact.phoneBtn');
     screen.classList.remove('unlocked');
-    paintAccountCard();
     clearOpening();
     lock.hidden = false;
     if (moveFocus) focus(fingerprint);

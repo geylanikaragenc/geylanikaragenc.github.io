@@ -1,0 +1,74 @@
+/* Animate launch and dismissed windows without queuing extra route navigation. */
+@media (prefers-reduced-motion:no-preference){
+  :root:not(.az) :is(
+    .tb-screen.unlocked > .tb-folder,
+    .tb-screen.unlocked > .tb-app,
+    .tb-screen.unlocked > .device-recents,
+    .cp-screen.unlocked > .device-recents
+  ) {
+    transform-origin:50% 54%;
+    opacity:1;translate:0 0;scale:1;
+    transition:opacity 136ms ease-out,translate 154ms cubic-bezier(.2,.7,.24,1),scale 154ms cubic-bezier(.2,.7,.24,1),display 154ms allow-discrete;
+  }
+  :root:not(.az) :is(
+    .tb-screen.unlocked > .tb-folder,
+    .tb-screen.unlocked > .tb-app,
+    .tb-screen.unlocked > .device-recents,
+    .cp-screen.unlocked > .device-recents
+  )[hidden] {
+    opacity:0;translate:0 6px;scale:.986;pointer-events:none
+  }
+  /* The app shell must not compete for the flex row with the revealed launcher. */
+  :root:not(.az) .tb-screen.unlocked > .tb-app[hidden] {
+    position:absolute;inset:40px 0 16px;z-index:3;
+  }
+  :root:not(.az) .tb-screen.unlocked > .tb-app {animation:none}
+  @starting-style{
+    :root:not(.az) :is(
+      .tb-screen.unlocked > .tb-folder,
+      .tb-screen.unlocked > .tb-app,
+      .tb-screen.unlocked > .device-recents,
+      .cp-screen.unlocked > .device-recents
+    ):not([hidden]){opacity:0;translate:0 7px;scale:.982}
+  }
+  /* Phone app tiles retain their native details semantics and keyboard behavior. */
+  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details::details-content {
+    content-visibility:hidden;
+    transition:content-visibility 154ms allow-discrete;
+  }
+  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details[open]::details-content {content-visibility:visible}
+  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details > .cp-mail-panel {
+    opacity:0;translate:0 7px;scale:.982;pointer-events:none;
+    transition:opacity 136ms ease-out,translate 154ms cubic-bezier(.2,.7,.24,1),scale 154ms cubic-bezier(.2,.7,.24,1)
+  }
+  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details[open] > .cp-mail-panel {
+    opacity:1;translate:0 0;scale:1;pointer-events:auto
+  }
+  :root:not(.az) :is(#tablet-dev,#iletisim) :is(.tb-fold,.tf-app,.tb-status-widget,.cp-widget,.cp-act){
+    transition:scale 116ms ease-out
+  }
+  :root:not(.az) :is(#tablet-dev,#iletisim) :is(.tb-fold,.tf-app,.tb-status-widget,.cp-widget,.cp-act):active{scale:.97}
+}
+@media (prefers-reduced-motion:no-preference){
+  :root:not(.az) .tb-screen.unlocked > .tb-folder,
+  :root:not(.az) .tb-screen.unlocked > .tb-folder :is(.tf-panel,.tf-app){animation:none}
+  :root:not(.az) #term {
+    opacity:1;translate:0 0;
+    transition:opacity 136ms ease-out,translate 154ms ease-out,display 154ms allow-discrete
+  }
+  :root:not(.az) #term[hidden]{opacity:0;translate:0 6px;pointer-events:none}
+  @starting-style{
+    :root:not(.az) #term:not([hidden]) {opacity:0;translate:0 6px}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #tablet-dev :is(.tb-folder,.tf-panel,.tf-app,.tb-app,.tb-productivity-drawer),
+  #iletisim :is(.cp-mail-panel,.cp-utility),#term,.device-recents{animation:none!important;transition:none!important}
+}
+@media (prefers-reduced-motion:no-preference){
+  @starting-style{
+    :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details[open] > .cp-mail-panel {
+      opacity:0;translate:0 7px;scale:.982
+    }
+  }
+}

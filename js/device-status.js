@@ -7,7 +7,7 @@
     wifiName:'Ağ adı (SSID)', mac:'Wi-Fi MAC adresi', model:'Model adı', status:'Durum', level:'Pil düzeyi',
     charging:'Şarj oluyor', idle:'Şarj olmuyor', connect:'Sanal ağa bağlan', disconnect:'Sanal bağlantıyı kes',
     startCharging:'Sanal şarjı başlat', stopCharging:'Sanal şarjı durdur',
-    note:'Bu bilgiler simülasyondur. Gerçek cihazından okunmaz.',
+    note:'Kimlik, Wi-Fi ve MAC simülasyondur. Hesabın açıksa iki cihazda aynı sanal kimlik görünür; gerçek cihaz bilgisi okunmaz.',
     phone:'Sanal Telefon', tablet:'Sanal Tablet', accountName:'Hesap adı ve soyadı', accountEmail:'Hesap e-postası'
   };
   const en = {
@@ -16,7 +16,7 @@
     wifiName:'Network name (SSID)', mac:'Wi-Fi MAC address', model:'Model name', status:'Status', level:'Battery level',
     charging:'Charging', idle:'Not charging', connect:'Connect to virtual network', disconnect:'Disconnect virtual network',
     startCharging:'Start virtual charging', stopCharging:'Stop virtual charging',
-    note:'These values are simulated. They are not read from your actual device.',
+    note:'The ID, Wi-Fi and MAC are simulated. Both devices show the same virtual identity when signed in. Real device information is not read.',
     phone:'Virtual Phone', tablet:'Virtual Tablet', accountName:'Account full name', accountEmail:'Account email'
   };
   const surfaces = [...document.querySelectorAll('[data-device-status]')].map(el => {
@@ -37,28 +37,34 @@
       active: null, identity:null, privateOpen:false, privateVersion:0
     };
   });
-  function randomMac(avoid) {
-    let mac;
-    do {
-      mac = ['02', ...Array.from({ length:5 }, () =>
-        Math.floor(Math.random()*256).toString(16).padStart(2,'0').toUpperCase())].join(':');
-    } while (mac === avoid);
-    return mac;
+  let aliasVersion=0;
+  function guestAlias(){
+    const values=crypto.getRandomValues(new Uint8Array(10));
+    const words=[...values].map(n=>n.toString(16).padStart(2,'0').toUpperCase());
+    const code=words.slice(0,5).join('');
+    return {id:'GK-'+code,ssid:'Sanal_GK_'+code.slice(0,6),mac:['02',...words.slice(5)].join(':')};
   }
-  function reset() {
-    // Simulated identifiers never include a guest's or a member's identity.
-    const base='Sanal_Cihaz';
-    const tabletSuffix = Math.floor(Math.random()*10000);
-    const phoneSuffix = (tabletSuffix + 1 + Math.floor(Math.random()*9999)) % 10000;
-    const tabletMac = randomMac();
-    for (const item of surfaces) {
-      const number = String(item.phone ? phoneSuffix : tabletSuffix).padStart(4,'0');
-      item.mock = {
-        id: base + '_' + number, ssid: base + '_wifi', mac: item.phone ? randomMac(tabletMac) : tabletMac,
-        connected:true, charging:false, level:item.phone ? .64 : .76
-      };
-      openPanel(item, null);
+  let guest=guestAlias(),shownMember=false;
+  function displayAlias(alias){
+    for(const item of surfaces)Object.assign(item.mock,alias);
+  }
+  function reset(){
+    for(const item of surfaces){
+      item.mock={...guest,connected:true,charging:false,level:item.phone?.64:.76};
+      openPanel(item,null);
     }
+  }
+  async function syncAlias(){
+    const ticket=++aliasVersion;
+    const auth=window.GKDeviceAuth,member=auth?.session()?.kind==='member';
+    if(!member&&shownMember){guest=guestAlias();reset();}
+    shownMember=member;
+    if(!member){displayAlias(guest);render();return;}
+    try{
+      const alias=await auth.virtualIdentity?.();
+      if(ticket!==aliasVersion||!alias||auth.session()?.kind!=='member')return;
+      displayAlias(alias);render();
+    }catch{/* Display neutral virtual values if modern browser support is unavailable. */}
   }
   function rows(list, pairs) {
     list.replaceChildren(...pairs.map(([label,value]) => {
@@ -171,12 +177,12 @@
   });
   document.addEventListener('gk:device-session', () => {
     for(const item of surfaces)dropIdentity(item);
-    reset();
+    void syncAlias();
     render();
     for(const item of surfaces)refreshIdentity(item);
   });
   window.addEventListener('pagehide',()=>{for(const item of surfaces)dropIdentity(item);render();});
   window.addEventListener('pageshow',()=>{for(const item of surfaces)refreshIdentity(item);});
   reset();
-  render();
+  void syncAlias();
 })();

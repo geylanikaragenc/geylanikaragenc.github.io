@@ -12,7 +12,8 @@
       return Object.freeze({url:url.origin,key:opts.publishableKey});
     }catch{return null;}
   })();
-  let info=null,memberId=null,pendingClient=null,busy=false,generation=0;
+  let info=null,memberId=null,pendingClient=null,busy=false,generation=0,phoneAvatar='';
+  const avatarValue=value=>value==='masculine'||value==='feminine'?value:'';
   const keyOf=err=>err?.code||err?.message||'';
   const i18n={
     tr:{login:'Giriş yap',register:'Kayıt ol',verify:'E-postanı doğrula',back:'Blog',
@@ -42,6 +43,7 @@
     changed:'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.',badLink:'Bu bağlantı geçersiz, kullanılmış veya süresi dolmuş. Yeni bir bağlantı iste.',
     same_password:'Öncekinden farklı bir şifre belirle.',weak_password:'Daha güçlü bir şifre seç. En az 8 karakter kullan.',
     account:'Hesap',close:'Kapat',dismiss:'Portföye devam et',returnToLogin:'Girişe dön',
+    avatar:'Avatar görünümü (isteğe bağlı)',avatarNone:'Daha sonra seç',avatarMale:'Erkek avatar',avatarFemale:'Kadın avatar',
     read:'Gizlilik bildirimini okudum.',readNeeded:'Kayıt olmak için gizlilik bildirimini oku ve kutuyu işaretle.',
     syncTitle:'Hesap eşitleme izni',syncChoice:'Uygulama verilerimin hesabımla eşitlenmesine izin veriyorum (isteğe bağlı).',
     syncNote:'İzin vermesen de kayıt olabilirsin. İzni Ayarlar → Veri izni bölümünden değiştirebilirsin.',
@@ -56,6 +58,7 @@
     changed:'Your password has been updated. Sign in with the new password.',badLink:'This link is invalid, expired or already used. Request a new link.',
     same_password:'Choose a different password.',weak_password:'Choose a stronger password with at least 8 characters.',
     account:'Account',close:'Close',dismiss:'Continue to portfolio',returnToLogin:'Back to sign-in',
+    avatar:'Avatar appearance (optional)',avatarNone:'Choose later',avatarMale:'Masculine avatar',avatarFemale:'Feminine avatar',
     read:'I have read the privacy notice.',readNeeded:'To create an account, read the privacy notice and check the box.',
     syncTitle:'Account sync permission',syncChoice:'Allow my app data to sync with my account (optional).',
     syncNote:'You can register without giving permission. Change your choice under Settings → Data permission.',
@@ -80,11 +83,11 @@
   const verified=u=>!!(u?.id&&u.email&&u.email_confirmed_at&&!u.is_anonymous);
   function update(next) {
     info=next?Object.freeze(next):null;
-    if(!next){memberId=null;window.GKAccountState?.clear();}
+    if(!next){memberId=null;phoneAvatar='';window.GKAccountState?.clear();}
     document.dispatchEvent(new CustomEvent('gk:device-session',{detail:info}));
   }
   function acceptMember(user) {
-    memberId=user.id;
+    memberId=user.id;phoneAvatar=avatarValue(user?.user_metadata?.phone_avatar);
     update({kind:'member',label:metadataName(user,'first_name'),surname:metadataName(user,'last_name'),fullName:memberName(user)});
   }
   // This is only the current verified member's own missing display name.
@@ -105,6 +108,26 @@
       if(result.error||!stillCurrent()||!verified(saved)||saved.id!==id||
          metadataName(saved,'first_name')!==first_name||metadataName(saved,'last_name')!==last_name)throw Error('name_not_saved');
       acceptMember(saved);
+    }finally{busy=false;}
+  }
+  // Cosmetic account preference, not a gender field and never an authorization input.
+  async function saveAvatar(value){
+    if(value!==''&&!avatarValue(value))throw Error('invalid_avatar');
+    const id=memberId, rev=generation;
+    const current=()=>info?.kind==='member'&&memberId===id&&generation===rev;
+    if(!id||!current()||busy)throw Error('member_required');
+    if(phoneAvatar===value)return value;
+    busy=true;
+    try {
+      const api=await client(),{data,error}=await api.auth.getUser();
+      if(error||!current()||!verified(data?.user)||data.user.id!==id)throw Error('member_required');
+      const result=await api.auth.updateUser({data:{phone_avatar:value}});
+      const saved=result.data?.user;
+      if(result.error||!current()||!verified(saved)||saved.id!==id||
+         avatarValue(saved.user_metadata?.phone_avatar)!==value)throw Error('avatar_not_saved');
+      phoneAvatar=value;
+      document.dispatchEvent(new Event('gk:phone-avatar'));
+      return value;
     }finally{busy=false;}
   }
   async function client() {
@@ -253,6 +276,11 @@
         if(mode==='verify')form.append(inp(L.otp,{name:'token',inputmode:'numeric',autocomplete:'one-time-code',pattern:'[0-9]{6}',minlength:6,maxlength:6,placeholder:'000000',required:''}));
         else if(mode==='signin'||mode==='signup')form.append(pw(mode==='signup'));
         if(mode==='signup'){
+          const avatar=node('select',{name:'phone_avatar'},
+            node('option',{value:''},L.avatarNone),
+            node('option',{value:'masculine'},L.avatarMale),
+            node('option',{value:'feminine'},L.avatarFemale));
+          form.append(node('label',{class:'gka-avatar-choice'},L.avatar,avatar));
           form.append(check('privacy_read',true,v=>noticeRead=v,L.read));
           if(window.GKAccountState?.enabled()){
             form.append(node('fieldset',{class:'gka-sync'},node('legend',{},L.syncTitle),
@@ -288,7 +316,9 @@
               return;
             }
             if(mode==='signup'){
-              const res=await api.auth.signUp({email:emailCache,password:values.password,options:{data:{first_name:values.first_name.trim(),last_name:values.last_name.trim()}}});
+              const avatar=avatarValue(values.phone_avatar);
+              const metadata={first_name:values.first_name.trim(),last_name:values.last_name.trim(),...(avatar?{phone_avatar:avatar}:{})};
+              const res=await api.auth.signUp({email:emailCache,password:values.password,options:{data:metadata}});
               if(res.error)throw res.error;
               if(res.data?.session){await discard(api);throw Error('confirm_required');}
               if(current()){
@@ -321,7 +351,7 @@
           });
         }));
       }
-      if(!enabled)form.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+      if(!enabled)form.querySelectorAll('input,select,button').forEach(el=>el.disabled=true);
       const back=button(site?(mode==='signin'?L.dismiss:mode==='renew'?L.close:L.returnToLogin):L.back,()=>{
         if(mode==='signin'||mode==='renew')return cancel();
         const input=form.elements.namedItem('email');
@@ -362,6 +392,16 @@
     const start=generation,api=await client(), {data,error}=await api.auth.getUser();
     if(error||generation!==start||!verified(data?.user)||info?.kind!=='member'||data.user.id!==memberId)throw Error('member_required');
     return {api,id:data.user.id,email:data.user.email,name:memberName(data.user)};
+  }
+  async function virtualIdentity(){
+    const id=memberId,rev=generation;
+    if(!id||info?.kind!=='member')return null;
+    // One decorative account alias for both simulations; no hardware reads or raw IDs in the UI.
+    const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('geylanikaragenc.com:virtual-device:v1:'+id));
+    if(generation!==rev||memberId!==id||info?.kind!=='member')return null;
+    const digest=[...new Uint8Array(raw)].map(n=>n.toString(16).padStart(2,'0').toUpperCase());
+    const code=digest.slice(0,5).join('');
+    return Object.freeze({id:'GK-'+code,ssid:'Sanal_GK_'+code.slice(0,6),mac:['02',...digest.slice(5,10)].join(':')});
   }
   const dialog=document.getElementById('site-auth'),host=document.getElementById('site-auth-host');
   const launcher=document.getElementById('site-auth-open'),close=document.getElementById('site-auth-close');
@@ -416,5 +456,5 @@
     paintSite();
     if(!dialog?.open)openSite();
   },{once:true});
-  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,isCurrentMember:id=>!!id&&memberId===id&&info?.kind==='member',signOut,present,openSite,saveWelcomeName});
+  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,isCurrentMember:id=>!!id&&memberId===id&&info?.kind==='member',signOut,present,openSite,saveWelcomeName,virtualIdentity,avatar:()=>info?.kind==='member'?phoneAvatar:'',saveAvatar});
 })();
