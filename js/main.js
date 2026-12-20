@@ -246,7 +246,7 @@
     if (f === 'egitim') return [
       { id: 'okul', name: tt('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: tt('app.courses'), ic: IC.dersler, c: PAL[0] },
       { id: 'sertifika', name: tt('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: tt('edu.langs'), ic: IC.diller, c: PAL[4] }];
-    if (f === 'blog') return (window.GKPublicBlogFeed ? [] : [{ id: 'giris', name: tt('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }])
+    if (f === 'blog') return [{ id: 'giris', name: tt('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }]
       .concat([{ id: 'hepsi', name: tt('app.all'), ic: IC.hepsi, c: PAL[2] }])
       .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, tabletLang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
     if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: tt('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
@@ -258,6 +258,7 @@
     ...Productivity.tabletEntries(tabletLang),
     { id: 'basarim', name: tt('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] },
     { id: 'ayarlar', name: tt('app.settings'), ic: IC.ayarlar, c: ['#94a3b8', '#475569'] },
+    { id: 'blog-giris', name: tt('app.login'), ic: IC.giris, c: ['#6366f1', '#312e81'], lock: true },
     { id: 'codlab-lite', name: 'QuaTro CodLab Lite', ic: '<img class="tb-official-mark" src="img/quatro-codlab-icon-192.png" width="192" height="192" alt="" decoding="async">', c: ['#b66eff', '#5a376f'] },
   ];
   const isHomeApp = id => HOME_APP_IDS.includes(id);
@@ -330,7 +331,7 @@
     if (lock === tbLock) paintTabletGreeting();
   }
   function needTabletAccess(next) {
-    if (window.GKDeviceAuthConfig.publicGuest || window.GKDeviceAuth.session()?.kind === "member") {
+    if ((next && window.GKDeviceAuthConfig.publicGuest) || window.GKDeviceAuth.session()?.kind === "member") {
       unlock(tbLock, tbScreen);
       next?.();
       if (!next) focusQ($('#tb-hello-title'));
@@ -341,14 +342,16 @@
     tbLock.hidden = true;
     namePrompt.hidden = false;
     stopTabletAuth?.();
+    const continueToTablet = () => {
+      const action = pendingTabletRoute;
+      pendingTabletRoute = null;
+      unlock(tbLock, tbScreen);
+      if (action) action(); else focusQ($('#tb-hello-title'));
+    };
     stopTabletAuth = window.GKDeviceAuth.present(authHost, {
       lang: tabletLang,
-      onAuthorized: () => {
-        const action = pendingTabletRoute;
-        pendingTabletRoute = null;
-        unlock(tbLock, tbScreen);
-        if (action) action(); else focusQ($('#tb-hello-title'));
-      },
+      onAuthorized: continueToTablet,
+      onGuest: window.GKDeviceAuthConfig.publicGuest ? continueToTablet : undefined,
       onCancel: lockTablet
     });
   }
@@ -509,14 +512,14 @@
       return;
     }
     const direct = e.target.closest('[data-home-app]');
-    if (direct) { const id = direct.dataset.homeApp; setHash(id); openApp(id, id); return; }
+    if (direct) { const id = direct.dataset.homeApp; if(id==='blog-giris'){location.hash='blog/giris';return;} setHash(id); openApp(id, id); return; }
     const b = e.target.closest('[data-folder]'); if (!b) return;
     const f = b.dataset.folder; setHash(f); openFolder(f);
   });
   tfGrid.addEventListener('click', e => {
     const b = e.target.closest('[data-app]'); if (!b) return;
     const id = b.getAttribute('data-app'); target = null;
-    if (curFolder === 'blog' && id === 'giris') { location.hash = 'terminal'; return; }
+    if (curFolder === 'blog' && id === 'giris') { location.hash = 'blog/giris'; return; }
     setHash(curFolder + '/' + id); openApp(curFolder, id);
   });
   tbFolder.addEventListener('click', e => { if (e.target === tbFolder) goBack(); });
@@ -893,7 +896,7 @@
     if (!termOpen) return;
     GKPassword.mask(term);
     term.hidden = true; termOpen = false; document.body.style.overflow = '';
-    if (!fromRoute && location.hash === '#terminal') clearHash();
+    if (!fromRoute && ['#terminal','#blog/giris','#blog-giris'].includes(location.hash)) clearHash();
     if (termOpener && termOpener.focus) termOpener.focus();
   }
 
@@ -979,7 +982,7 @@
     }
     let h='';try{h=decodeURIComponent(location.hash.slice(1));}catch{clearHash();}
     if (!namePrompt.hidden) { hideNamePrompt(); pendingTabletRoute = null; tbLock.hidden = false; }
-    if (h === 'terminal') { openTerm(); return; }
+    if (h === 'terminal' || h === 'blog/giris' || h === 'blog-giris') { openTerm(); return; }
     closeTerm(true);
     const parts = h.split('/');
     if ((h === 'codlab-lite' || (parts[0] === 'araclar' && parts[1] === 'codlab-lite')) && !tbScreen.classList.contains('unlocked')) {

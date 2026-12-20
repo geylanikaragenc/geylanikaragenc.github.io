@@ -1,1 +1,1 @@
-window.GKDeviceAuthConfig=Object.freeze({enabled:false,socialEnabled:false,publicGuest:true,url:"https://hfckqnhdqsvfsteaicja.supabase.co",publishableKey:"sb_publishable_834r3bRfozhy_H9IUwZQIA_x_ZGOgjR"});
+window.GKDeviceAuthConfig=Object.freeze({enabled:true,socialEnabled:false,publicGuest:true,url:"https://hfckqnhdqsvfsteaicja.supabase.co",publishableKey:"sb_publishable_834r3bRfozhy_H9IUwZQIA_x_ZGOgjR"});
