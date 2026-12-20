@@ -717,7 +717,9 @@ async function offline(browser,base) {
   });
   const keys=await page.evaluate(()=>caches.keys());
   assert.ok(keys.includes('another-app-v1'));
-  assert.ok(keys.includes('gk-portfolio-v2'), JSON.stringify(keys));
+  const cacheName = (await readFile(path.join(root, 'sw.js'), 'utf8')).match(/var CACHE = '(gk-portfolio-v[0-9]+)'/);
+  assert.ok(cacheName, 'No versioned portfolio cache found in sw.js');
+  assert.ok(keys.includes(cacheName[1]), JSON.stringify(keys));
   assert.ok(!keys.includes('gk-v1'));
   await ctx.setOffline(true);
   const res=await page.goto(base+'/cv/');
