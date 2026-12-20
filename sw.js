@@ -2,11 +2,11 @@
    aynı alan adındaki başka projeler (/codlab/, /quatro-web/ ...) ve
    Supabase gibi dış adresler olduğu gibi ağdan gelir. */
 'use strict';
-var CACHE = 'gk-portfolio-v3';
+var CACHE = 'gk-portfolio-v4';
 function obsoletePortfolioCache(name) {
   return name !== CACHE && (name === 'gk-v1' || /^gk-portfolio-v[0-9]+$/.test(name));
 }
-var OWN = ['', 'index.html', '404.html', 'cv', 'projeler', 'sertifika', 'demos', 'quatro-store-demo', 'profesyonel',
+var OWN = ['', 'index.html', '404.html', 'cv', 'projeler', 'sertifika', 'demos', 'quatro-store-demo', 'profesyonel', 'yasal',
   'css', 'js', 'fonts', 'img', 'favicon.ico', 'favicon.svg', 'site.webmanifest'];
 
 function own(url) {

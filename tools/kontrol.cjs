@@ -14,6 +14,8 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://geylanikaragenc.com/';
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.github', 'tools', 'fonts']);
+// Harici medya/oturum ekranları denetlenir, ancak ortak çevrimdışı önbelleğe alınmaz.
+const NETWORK_ONLY_DIRS = new Set(['spotify-kitaplik', 'youtube-player']);
 const errors = [];
 /* bu depoda olmayan ama aynı alan adında başka depodan yayınlanan sayfalar (ör. /codlab/): canlıda açılıyor mu diye bakılır */
 const remote = [];
@@ -139,7 +141,7 @@ for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.j
   const own = (sw.match(/var OWN = \[([^\]]*)\]/) || [, ''])[1];
   for (const d of fs.readdirSync(ROOT)) {
     if (SKIP_DIRS.has(d) || d.startsWith('.') || !fs.statSync(path.join(ROOT, d)).isDirectory()) continue;
-    if (!walk(path.join(ROOT, d), []).length) continue;
+    if (NETWORK_ONLY_DIRS.has(d) || !walk(path.join(ROOT, d), []).length) continue;
     if (!own.includes("'" + d + "'")) errors.push("sw.js: OWN listesinde yok: " + d + '/');
   }
 }
