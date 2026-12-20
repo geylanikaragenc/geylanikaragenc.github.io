@@ -258,7 +258,6 @@
     ...Productivity.tabletEntries(tabletLang),
     { id: 'basarim', name: tt('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] },
     { id: 'ayarlar', name: tt('app.settings'), ic: IC.ayarlar, c: ['#94a3b8', '#475569'] },
-    { id: 'blog-giris', name: tt('app.login'), ic: IC.giris, c: ['#6366f1', '#312e81'], lock: true },
     { id: 'codlab-lite', name: 'QuaTro CodLab Lite', ic: '<img class="tb-official-mark" src="img/quatro-codlab-icon-192.png" width="192" height="192" alt="" decoding="async">', c: ['#b66eff', '#5a376f'] },
   ];
   const isHomeApp = id => HOME_APP_IDS.includes(id);
@@ -331,7 +330,7 @@
     if (lock === tbLock) paintTabletGreeting();
   }
   function needTabletAccess(next) {
-    if ((next && window.GKDeviceAuthConfig.publicGuest) || window.GKDeviceAuth.session()?.kind === "member") {
+    if (window.GKDeviceAuth.session()?.kind === "member") {
       unlock(tbLock, tbScreen);
       next?.();
       if (!next) focusQ($('#tb-hello-title'));
@@ -351,7 +350,6 @@
     stopTabletAuth = window.GKDeviceAuth.present(authHost, {
       lang: tabletLang,
       onAuthorized: continueToTablet,
-      onGuest: window.GKDeviceAuthConfig.publicGuest ? continueToTablet : undefined,
       onCancel: lockTablet
     });
   }
@@ -512,7 +510,7 @@
       return;
     }
     const direct = e.target.closest('[data-home-app]');
-    if (direct) { const id = direct.dataset.homeApp; if(id==='blog-giris'){location.hash='blog/giris';return;} setHash(id); openApp(id, id); return; }
+    if (direct) { const id = direct.dataset.homeApp; setHash(id); openApp(id, id); return; }
     const b = e.target.closest('[data-folder]'); if (!b) return;
     const f = b.dataset.folder; setHash(f); openFolder(f);
   });
@@ -896,7 +894,7 @@
     if (!termOpen) return;
     GKPassword.mask(term);
     term.hidden = true; termOpen = false; document.body.style.overflow = '';
-    if (!fromRoute && ['#terminal','#blog/giris','#blog-giris'].includes(location.hash)) clearHash();
+    if (!fromRoute && ['#terminal','#blog/giris'].includes(location.hash)) clearHash();
     if (termOpener && termOpener.focus) termOpener.focus();
   }
 
@@ -982,7 +980,7 @@
     }
     let h='';try{h=decodeURIComponent(location.hash.slice(1));}catch{clearHash();}
     if (!namePrompt.hidden) { hideNamePrompt(); pendingTabletRoute = null; tbLock.hidden = false; }
-    if (h === 'terminal' || h === 'blog/giris' || h === 'blog-giris') { openTerm(); return; }
+    if (h === 'terminal' || h === 'blog/giris') { openTerm(); return; }
     closeTerm(true);
     const parts = h.split('/');
     if ((h === 'codlab-lite' || (parts[0] === 'araclar' && parts[1] === 'codlab-lite')) && !tbScreen.classList.contains('unlocked')) {

@@ -16,7 +16,7 @@
   const keyOf=err=>err?.code||err?.message||'';
   const i18n={
     tr:{login:'Giriş yap',register:'Kayıt ol',verify:'E-postanı doğrula',back:'Blog',
-      guest:'Misafir olarak devam et',authOff:'Hesap girişi şu anda kapalı',noData:'Önizleme: Bu alanlar kapalı. Hiçbir hesap bilgisi toplanmaz.',shared:'Bu oturum tablet ve telefonda ortak, yalnızca bu sayfa açıkken geçerli.',
+      authOff:'Hesap girişi şu anda kapalı',noData:'Önizleme: Bu alanlar kapalı. Hiçbir hesap bilgisi toplanmaz.',shared:'Bu oturum tablet ve telefonda ortak, yalnızca bu sayfa açıkken geçerli.',
       first:'Ad',last:'Soyad',email:'E-posta',pw:'Şifre',otp:'E-postadaki kod',request:'Doğrulama kodu gönder',resend:'Yeni kod iste',
       otpNote:'Kayıt sırasında kullandığın e-postaya gelen kodu gir. Kod gelmediyse gelen ve istenmeyen kutularına bak.',privacy:'Gizlilik bildirimi',
       submitNote:'Bilgiler, giriş ve doğrulama için hesap hizmetine gönderilir.',busy:'İşlem sürüyor…',generic:'İşlem tamamlanamadı. Biraz sonra tekrar dene.',invalid_credentials:'E-posta veya şifre doğru değil.',
@@ -25,7 +25,7 @@
       unverified:'E-posta doğrulaması tamamlanmadan giriş açılamaz.',confirm_required:'Bu ortamda e-posta doğrulaması doğru yapılandırılmamış. Kayıt kullanıma kapalı.',
       sent:'Adres doğrulamaya uygunsa bir kod gönderildi.',firstLastMissing:'Ad ve soyadı gir.',workingElsewhere:'Diğer cihazdaki hesap işleminin bitmesini bekle.'},
     en:{login:'Sign in',register:'Create account',verify:'Verify your email',back:'Blog',
-      guest:'Continue as a guest',authOff:'Account access is unavailable',noData:'Preview: these fields are disabled. No account information is collected.',shared:'The tablet and phone share this session while this page is open.',
+      authOff:'Account access is unavailable',noData:'Preview: these fields are disabled. No account information is collected.',shared:'The tablet and phone share this session while this page is open.',
       first:'First name',last:'Last name',email:'Email',pw:'Password',otp:'Code from email',request:'Send verification code',resend:'Request another code',
       otpNote:'Enter the code sent to the email you signed up with. Check your inbox and spam folder.',privacy:'Privacy notice',
       submitNote:'Your details are sent to the account service for sign-in and verification.',busy:'Working…',generic:'This could not be completed. Try again in a moment.',invalid_credentials:'That email or password is not correct.',
@@ -88,7 +88,7 @@
     out.append(...children.flat(Infinity).filter(x=>x!==null&&x!==undefined));
     return out;
   }
-  function present(host,{lang='tr',onAuthorized,onGuest,onCancel,recovery=null}={}){
+  function present(host,{lang='tr',onAuthorized,onCancel,recovery=null}={}){
     const isEnglish=lang==='en',L=i18n[isEnglish?'en':'tr'];
     let alive=true,waiting=false,emailCache='',resetClient=null;
     const wrap=node('div',{class:'gka-shell',lang:isEnglish?'en':'tr'});
@@ -231,10 +231,7 @@
         });
         const go=to=>{const field=form.elements.namedItem('email');if(field)emailCache=field.value.trim();render(to);};
         if(mode==='signin')form.append(button(L.forgot,()=>go('forgot'),'gka-link'));
-        if(mode==='signin'){
-          foot.append(button(L.register,()=>go('signup')));
-          if(typeof onGuest==='function')foot.append(button(L.guest,()=>{cleanup();onGuest();}));
-        }
+        if(mode==='signin')foot.append(button(L.register,()=>go('signup')));
         if(enabled&&mode==='verify')foot.append(button(L.resend,()=>{
           const field=form.elements.namedItem('email');
           if(!field.reportValidity())return;
