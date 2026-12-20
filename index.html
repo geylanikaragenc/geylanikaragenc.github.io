@@ -35,7 +35,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/early.js?v=1.0.0-paint"></script>
-<link rel="stylesheet" href="css/portfolio.bundle.css?v=605a1acfaa8cb9">
+<link rel="stylesheet" href="css/portfolio.bundle.css?v=25a51eb60135fd">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -238,7 +238,6 @@
           </div>
           <div class="tb-home" id="tb-home">
             <p class="tb-hello"><b id="tb-hello-title" tabindex="-1">Zihnime ve hayatıma hoş geldin.</b><bdi class="device-welcome-name" id="tb-hello-name" dir="auto" hidden></bdi><span data-i18n="tab.helloDetail">Yaptıklarım, öğrendiklerim ve sıradaki fikirlerim burada.</span></p>
-            <div class="member-profile-slot" data-member-profile="tablet" hidden></div>
             <details class="tb-welcome-setup" id="tb-welcome-setup" hidden>
               <summary id="tb-welcome-summary">Adını ve soyadını ekle</summary>
               <form id="tb-welcome-form" aria-labelledby="tb-welcome-summary">
@@ -400,7 +399,7 @@
   </section>
   <section id="ayarlar" class="tapp band tools" hidden>
     <div class="wrap">
-      <div data-part="*"><p class="sub" data-i18n="st.lead">Tablet tercihleri diğer ekranlardan bağımsızdır.</p><div id="st-body"></div><section class="virtual-about" data-virtual-about><h3 data-virtual-title>Cihaz hakkında</h3><p data-virtual-note></p><dl class="device-detail-rows" data-virtual-rows></dl></section></div>
+      <div data-part="*"><div class="member-profile-slot" data-member-profile="tablet" hidden></div><p class="sub" data-i18n="st.lead">Tablet tercihleri diğer ekranlardan bağımsızdır.</p><div id="st-body"></div><section class="virtual-about" data-virtual-about><h3 data-virtual-title>Cihaz hakkında</h3><p data-virtual-note></p><dl class="device-detail-rows" data-virtual-rows></dl></section></div>
     </div>
   </section>
   <section id="oyunlar" class="tapp band" hidden>
@@ -680,7 +679,7 @@
 <script src="js/helm-navigation.js?v=1.0.0-helm-geometry" defer></script>
 <script src="js/tablet-fullscreen.js?v=1.0.0-portrait-focus" defer></script>
 <script src="js/contact-phone.js?v=1.0.0-profile-card" defer></script>
-<script src="js/member-profile.js?v=1.0.0-settings-profile" defer></script>
+<script src="js/member-profile.js?v=1.0.0-profile-modal" defer></script>
 <script src="js/device-status.js?v=1.0.0-shared-virtual-device" defer></script>
 </body>
 </html>

@@ -92,7 +92,7 @@ try{
   await phone.locator('.lk-fp').click({timeout:8000});
   await phone.locator('#cp-screen.unlocked').waitFor({timeout:8000});
   assert.equal(await phone.locator('#cp-name-form').isVisible(),false);
-  assert.equal(await phone.locator('.cp-account-name').textContent(),'Ada Örnek');
+  assert.equal(await phone.locator('[data-member-profile=phone] .member-profile-name').textContent(),'Ada Örnek');
   assert.equal(await phone.locator('.cp-head b').textContent(),'Geylani Karagenç');
   if(process.env.PREVIEW_DIR&&width===390)await phone.screenshot({path:path.join(process.env.PREVIEW_DIR,'telefon-hesabi.png'),animations:'disabled'});
   await phone.locator('#cp-settings summary').click();
