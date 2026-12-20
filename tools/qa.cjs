@@ -26,7 +26,7 @@ async function exercise(browser, base, viewport) {
   const errors = [];
   page.on('pageerror', e=>errors.push(e.message));
   let failBlog = false;
-  await ctx.route('**/rest/v1/blog_posts?*', route=>route.fulfill({status:failBlog?503:200,json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*', route=>route.fulfill({status:failBlog?503:200,json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await page.goto(base+'/#blog/hepsi');
   await page.getByText('İlk yazı yolda.',{exact:true}).waitFor();
   failBlog=true;
@@ -116,7 +116,7 @@ async function exercise(browser, base, viewport) {
 }
 async function about(browser, base, viewport) {
   const ctx=await browser.newContext({viewport, reducedMotion:'no-preference', serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*', route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*', route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.addInitScript(()=>sessionStorage.setItem('booted','1'));
@@ -180,7 +180,7 @@ async function about(browser, base, viewport) {
 }
 async function notices(browser,base) {
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.goto(base+'/#tablet');
@@ -210,7 +210,7 @@ async function notices(browser,base) {
 }
 async function shortcuts(browser,base,viewport) {
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.addInitScript(()=>localStorage.setItem('gk.achv', JSON.stringify({got:{first_flag:Date.now()},sets:{folders:['araclar']}})));
@@ -257,7 +257,7 @@ async function shortcuts(browser,base,viewport) {
 }
 async function games(browser,base,viewport,full) {
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -367,7 +367,7 @@ async function games(browser,base,viewport,full) {
 }
 async function skills(browser,base,viewport){
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   await page.goto(base+'/#yetenekler');
@@ -394,7 +394,7 @@ async function skills(browser,base,viewport){
 }
 async function tabletName(browser,base){
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   const sent=[];page.on('request',r=>sent.push([r.url(),r.postData()]));
@@ -443,7 +443,7 @@ async function tabletName(browser,base){
 }
 async function contactPhone(browser,base,viewport){
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -490,7 +490,7 @@ async function contactPhone(browser,base,viewport){
 }
 async function permissionsAndRocket(browser,base){
   const ctx=await browser.newContext({viewport:{width:390,height:780},reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(() => {
     const state={reads:0, online:true};
     const conn=new EventTarget();conn.type='wifi';
@@ -543,7 +543,7 @@ async function permissionsAndRocket(browser,base){
 }
 async function utilityPanels(browser,base,width) {
   const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(()=>localStorage.setItem('gk_device_display_v1','no'));
   const page=await ctx.newPage();
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
@@ -574,7 +574,7 @@ async function utilityPanels(browser,base,width) {
 }
 async function phoneAlignment(browser,base,width) {
   const ctx=await browser.newContext({viewport:{width,height:850},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(()=>localStorage.setItem('gk_device_display_v1','no'));
   const page=await ctx.newPage();
   await page.goto(base+'/#cp-screen');
@@ -610,7 +610,7 @@ async function phoneAlignment(browser,base,width) {
 }
 async function siteSound(browser,base){
   const ctx=await browser.newContext({viewport:{width:390,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(() => {
     localStorage.setItem('gk_device_display_v1','no');localStorage.removeItem('gk_site_sounds_v1');
     window._audioQa={contexts:0,notes:0};
@@ -648,7 +648,7 @@ async function siteSound(browser,base){
 }
 async function deviceSettingsIsolation(browser,base) {
   const ctx=await browser.newContext({viewport:{width:390,height:850},reducedMotion:'reduce',serviceWorkers:'block'});
-  await ctx.route('**/rest/v1/blog_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*',route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await ctx.addInitScript(()=>localStorage.setItem('gk_device_display_v1','no'));
   const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
   await page.goto(base+'/');
@@ -700,7 +700,7 @@ async function offline(browser,base) {
   const ctx=await browser.newContext({reducedMotion:'reduce'});
   await ctx.addInitScript(origin=>{if(location.origin===origin)try{localStorage.setItem('gk_device_display_v1','no')}catch{}},base);
   const page=await ctx.newPage();
-  await ctx.route('**/rest/v1/blog_posts?*', route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
+  await ctx.route('**/rest/v1/blog_editor_posts?*', route=>route.fulfill({json:[],headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey'}}));
   await page.goto(base+'/404.html');
   await page.evaluate(()=>Promise.all(['another-app-v1','gk-v1'].map(key=>caches.open(key))));
   await page.goto(base+'/');
