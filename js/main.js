@@ -494,6 +494,9 @@
       return;
     }
     Productivity.closeTabletDrawer();
+    if (f==='oyunlar' && !Games.supports(id)) {
+      setHash('oyunlar');openFolder('oyunlar',scroll);return;
+    }
     if (f==='projeler' && !projectApps().some(a=>a.id===id)) {
       setHash('projeler');openFolder('projeler',scroll);return;
     }
@@ -1169,7 +1172,7 @@
   window.addEventListener('hashchange', () => { $('#bar').classList.remove('open'); route(); });
   document.addEventListener('keydown', e => {
     if (gamesOpen && Games.resultOpen()) return;
-    if (e.key !== 'Escape') { if (gamesOpen && tabletInView()) Games.key(e); return; }
+    if (e.key !== 'Escape') { if (gamesOpen && tabletInView() && tablet.contains(document.activeElement)) Games.key(e); return; }
     if (termOpen) closeTerm(false); else if ((curApp || curFolder) && tablet.contains(document.activeElement)) goBack();
   });
 

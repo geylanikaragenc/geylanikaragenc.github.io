@@ -139,6 +139,92 @@
       focus(q('.cp-widget')||q('.cp-act'));
     }
   });
+  // Phone games and tablet games share a score adapter, not a live game instance.
+  const phoneGames=Games.createPhone(), gameGrid=q('.cp-acts');
+  const gameLauncher=document.createElement('button'), gamePanel=document.createElement('section');
+  const gameChoices=document.createElement('div');
+  gameChoices.className='cp-game-choices';
+  gameLauncher.className='cp-act cp-games-launcher';gameLauncher.type='button';
+  gameLauncher.setAttribute('aria-controls','cp-games');gameLauncher.setAttribute('aria-expanded','false');
+  gameLauncher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 8h8c1.9 0 3.2 1.1 3.7 2.8l1.1 3.5c.6 2-1.4 3.5-3 2.3l-2.5-2H8.7l-2.5 2c-1.6 1.2-3.6-.3-3-2.3l1.1-3.5C4.8 9.1 6.1 8 8 8Z"/><path d="M7 11v3m-1.5-1.5h3m7.5-.5h.1m1.9 1.5h.1"/></svg><span></span>';
+  gameGrid.append(gameLauncher);
+  gamePanel.id='cp-games';gamePanel.className='cp-utility cp-games-panel';gamePanel.hidden=true;
+  gamePanel.setAttribute('role','region');gamePanel.setAttribute('aria-labelledby','cp-games-title');
+  gamePanel.innerHTML='<header class="cp-utility-head"><h2 class="cp-utility-title" id="cp-games-title"></h2><button class="cp-utility-back" type="button">×</button></header><div class="cp-utility-scroll"><div class="cp-games-host" data-games-host></div></div>';
+  screen.insertBefore(gamePanel,q('#cp-homebar'));
+  const gameClose=gamePanel.querySelector('header button'), gameTitle=gamePanel.querySelector('h2');
+  const gameScroll=gamePanel.querySelector('.cp-utility-scroll'), gameHost=gamePanel.querySelector('[data-games-host]');
+  let gameAnimation=null,gameOpen=false,currentGame=null;
+  const gamesTitle=()=>tr('games.title');
+  const paintGames=()=>{
+    gameTitle.textContent=gamesTitle();gameLauncher.lastElementChild.textContent=gamesTitle();
+    const close=tr('kvkk.close');gameClose.setAttribute('aria-label',close);gameClose.title=close;
+    for(const b of gameChoices.children)b.lastElementChild.textContent=tr('g.'+b.dataset.game+'.name');
+  };
+  for(const game of phoneGames.list()){
+    const b=document.createElement('button');b.type='button';b.className='cp-game-tile';b.dataset.game=game.id;b.dataset.tone=game.tone;
+    b.innerHTML=game.icon+'<span></span>';
+    gameChoices.append(b);
+  }
+  const animateGames=(opening,finish)=>{
+    gameAnimation?.cancel();gameAnimation=null;
+    if(motionReduced()||typeof gamePanel.animate!=='function'){finish?.();return;}
+    const closed={opacity:0,transform:'translateY(6px) scale(.982)'},open={opacity:1,transform:'none'};
+    const a=gameAnimation=gamePanel.animate(opening?[closed,open]:[open,closed],{duration:opening?154:125,easing:'ease-out'});
+    a.finished.then(()=>{if(gameAnimation===a){gameAnimation=null;finish?.();}},()=>{});
+  };
+  function showGameChoices(returnTo){
+    currentGame=null;phoneGames.stop();
+    gameHost.replaceChildren(gameChoices);gameScroll.scrollTop=0;
+    (returnTo&&gameChoices.querySelector('[data-game="'+returnTo+'"]')||gameChoices.firstElementChild)?.focus({preventScroll:true});
+  }
+  function closeGames(restoreFocus=false,withMotion=restoreFocus){
+    if(!gameOpen){if(!withMotion&&gameAnimation){gameAnimation.cancel();gameAnimation=null;gamePanel.hidden=true;gamePanel.inert=false;gameHost.replaceChildren();}return;}
+    gameOpen=false;currentGame=null;phoneGames.stop();
+    gameGrid.inert=false;gamePanel.inert=true;gameLauncher.setAttribute('aria-expanded','false');
+    if(restoreFocus)focus(gameLauncher);
+    const finish=()=>{gamePanel.hidden=true;gamePanel.inert=false;gameHost.replaceChildren();};
+    if(withMotion)animateGames(false,finish);else{gameAnimation?.cancel();gameAnimation=null;finish();}
+  }
+  function openGames(id){
+    if(!screen.classList.contains('unlocked'))return;
+    screen.dispatchEvent(new Event('gk:phone-games-opening'));
+    apps.forEach(app=>{app.open=false;});
+    if(!gameOpen){
+      gameOpen=true;gamePanel.hidden=false;gamePanel.inert=false;gameGrid.inert=true;
+      gameLauncher.setAttribute('aria-expanded','true');
+      phoneGames.mount(gameHost,{t:tr,entrySurfaces:()=>[gamePanel],onMenu:()=>showGameChoices(currentGame)});
+      animateGames(true);
+    }
+    if(id&&phoneGames.supports(id)){phoneGames.start(id);rememberGame(id);}
+    else showGameChoices();
+    phoneNavigation.remember({key:'phone-games',label:gamesTitle,icon:()=>gameLauncher.querySelector('svg').cloneNode(true),open:()=>openGames()});
+  }
+  function rememberGame(id){
+    currentGame=id;gameScroll.scrollTop=0;focus(gameClose);
+    window.Achv?.track('games',id,3,'gamer');
+    phoneNavigation.remember({key:'phone-game-'+id,label:()=>tr('g.'+id+'.name'),open:()=>openGames(id)});
+  }
+  gameChoices.addEventListener('click',event=>{
+    const choice=event.target.closest('[data-game]');
+    if(gameOpen&&choice){phoneGames.start(choice.dataset.game);rememberGame(choice.dataset.game);}
+  });
+  gameLauncher.addEventListener('click',()=>openGames());
+  gameClose.addEventListener('click',()=>closeGames(true));
+  gamePanel.addEventListener('keydown',event=>{
+    if(!gameOpen||phoneGames.resultOpen()||event.defaultPrevented)return;
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeGames(true);}
+    else phoneGames.key(event);
+  });
+  screen.addEventListener('gk:phone-home',()=>closeGames(false,true));
+  screen.addEventListener('gk:phone-utility-opening',()=>closeGames());
+  window.addEventListener('hashchange',()=>{if(!/^#(?:cp-screen|iletisim)(?:[/]|$)/.test(location.hash))closeGames();});
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting&&!phone.hasAttribute('data-cp-fullscreen'))closeGames();
+  }).observe(phone);
+  new MutationObserver(paintGames).observe(phone,{attributeFilter:['lang']});
+  paintGames();
+
   screen.addEventListener('click',event=>{
     const app=event.target.closest('.cp-widget,.cp-acts>a.cp-act');
     if(!app)return;
@@ -196,6 +282,7 @@
   function lockPhone(moveFocus) {
     counter++;
     apps.forEach(app => { app.open = false; });
+    closeGames();
     clearTimeout(copyTimer);
     copyMessage = '';
     q('#copy-status').textContent = '';

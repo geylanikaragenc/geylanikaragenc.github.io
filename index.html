@@ -35,14 +35,19 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/early.js?v=1.0.0-paint"></script>
-<link rel="stylesheet" href="css/portfolio.bundle.css?v=ed51a370d4cfcb">
+<link rel="stylesheet" href="css/portfolio.bundle.css?v=f6629788e207e3">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
 
 <header class="bar" id="bar">
   <div class="bar-row">
-    <a class="logo" href="#top" aria-label="Geylani Karagenç, başa dön">gk<span class="cur">_</span></a>
+    <a class="logo gk-path-logo" href="#top" aria-label="Geylani Karagenç, başa dön"><span class="gk-logo-mark" aria-hidden="true">gk</span><span class="gk-logo-paths" aria-hidden="true">
+      <span class="gk-logo-phrase"><span lang="tr">/dosyalar</span><span lang="en">/files</span><span class="gk-logo-cursor">_</span></span>
+      <span class="gk-logo-phrase"><span lang="tr">/hakkımda</span><span lang="en">/about</span><span class="gk-logo-cursor">_</span></span>
+      <span class="gk-logo-phrase"><span lang="tr">/oyunlar</span><span lang="en">/games</span><span class="gk-logo-cursor">_</span></span>
+      <span class="gk-logo-phrase"><span>/blog</span><span class="gk-logo-cursor">_</span></span>
+    </span></a>
     <nav id="nav-links" class="links helm-nav" aria-label="Bölümler">
       <div class="helm-rotor" aria-hidden="true">
         <svg viewBox="0 0 96 96" focusable="false">
@@ -406,8 +411,8 @@
   <section id="oyunlar" class="tapp band" hidden>
     <div class="wrap">
       <h2 class="sh"><span class="path" aria-hidden="true">~/</span><span data-i18n="games.title">Oyunlar</span></h2>
-      <p class="sub" data-i18n="games.lead">Sekiz klasik bulmaca ve oyun, iki de güvenlik uygulaması. Bir mola ver.</p>
-      <div class="gm-body" id="games-body" data-part="*"></div>
+      <p class="sub" data-i18n="games.lead">Üç klasik oyun ve iki güvenlik oyunu.</p>
+      <div class="gm-body" id="games-body" data-games-host data-part="*"></div>
     </div>
   </section>
             </div>
@@ -650,7 +655,7 @@
 
 <script src="js/storage-consent.js?v=1.0.0-site-signup" defer></script>
 <script src="js/account-state.js?v=1.0.0-consent" defer></script>
-<script src="js/i18n.js?v=1.0.0-music-credits" defer></script>
+<script src="js/i18n.js?v=1.0.0-device-games-i18n" defer></script>
 <script src="js/markdown.js?v=1.0.0-eeffeeafa" defer></script>
 <script src="js/blogstore.js?v=1.0.0-cfc17f3b2" defer></script>
 <script src="js/skills.js?v=1.0.0-7f3e32203" defer></script>
@@ -659,28 +664,28 @@
 <script src="js/blog-owner.js?v=1.0.0-admin-session" defer></script>
 <script src="js/games-core.js?v=1.0.0-c4f658f72" defer></script>
 <script src="js/password-view.js?v=1.0.0-0ec458b55" defer></script>
-<script src="js/games.js?v=1.0.0-game-entry-sequence" defer></script>
+<script src="js/games.js?v=1.0.0-device-games" defer></script>
 <script src="js/achv.js?v=1.0.0-account-sync" defer></script>
 <script src="js/settings.js?v=1.0.0-account-sync" defer></script>
 <script src="js/productivity-notes.js?v=1.0.0-consent-perf" defer></script>
 <script src="js/productivity-time.js?v=1.0.0-productivity-perf" defer></script>
-<script src="js/productivity.js?v=1.0.0-utility-windows" defer></script>
+<script src="js/productivity.js?v=1.0.0-device-games" defer></script>
 <script src="js/about-linux.js?v=1.0.0-bf94c93a2" defer></script>
 <script src="js/device-auth-config.js?v=1.0.0-account-sync" defer></script>
 <script src="js/blog-public-feed.js?v=1.0.0-feed-performance" defer></script>
 <script src="js/device-auth.js?v=1.0.0-account-notices" defer></script>
 <script src="js/codlab-demo.js?v=1.0.0-fedd80cd1" defer></script>
 <script src="js/device-navigation.js?v=1.0.0-da9c909b9" defer></script>
-<script src="js/main.js?v=1.0.0-final-app-entry" defer></script>
+<script src="js/main.js?v=1.0.0-device-games" defer></script>
 <script src="js/blog-reader-members.js?v=1.0.0-blog-layout" defer></script>
 <script src="js/atelier-blog.js?v=1.0.0-48de49374" defer></script>
 <script src="js/work.js?v=1.0.0-856670883" defer></script>
 <script src="js/site-sound.js?v=1.0.0-licensed-music" defer></script>
 <script src="js/rocket.js?v=1.0.0-fc13ac80d" defer></script>
 <script src="js/site-settings.js?v=1.0.0-profile-first" defer></script>
-<script src="js/helm-navigation.js?v=1.0.0-helm-geometry" defer></script>
-<script src="js/tablet-fullscreen.js?v=1.0.0-dialog-focus" defer></script>
-<script src="js/contact-phone.js?v=1.0.0-profile-card" defer></script>
+<script src="js/helm-navigation.js?v=1.0.0-helm-fit" defer></script>
+<script src="js/tablet-fullscreen.js?v=1.0.0-game-dialog-focus" defer></script>
+<script src="js/contact-phone.js?v=1.0.0-device-games" defer></script>
 <script src="js/member-profile.js?v=1.0.0-profile-modal" defer></script>
 <script src="js/device-status.js?v=1.0.0-shared-virtual-device" defer></script>
 </body>

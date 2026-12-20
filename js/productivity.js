@@ -286,6 +286,7 @@ const Productivity = (() => {
       const btn=event.target.closest('[data-phone-utility]');
       if(!btn||!screen.classList.contains('unlocked'))return;
       const key=btn.dataset.phoneUtility;
+      screen.dispatchEvent(new Event('gk:phone-utility-opening'));
       close(false);trigger=btn;
       panel.toggleAttribute('data-utility-window',isUtilityWindow(key));panel.dataset.utilityKind=key;
       labels();panel.hidden=false;grid.inert=true;btn.setAttribute('aria-expanded','true');
@@ -296,6 +297,7 @@ const Productivity = (() => {
     });
     back.addEventListener('click',()=>close());
     screen.addEventListener('gk:phone-home',()=>close(false,true));
+    screen.addEventListener('gk:phone-games-opening',()=>close(false));
     window.addEventListener('hashchange',()=>{
       if(!/^#(?:cp-screen|iletisim)(?:[/]|$)/.test(location.hash))close(false);
     });

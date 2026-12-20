@@ -23,7 +23,7 @@
   function orient(value){
     angle=value;
     nav.style.setProperty('--helm-turn',angle+'deg');
-    const radius=(nav.clientWidth<160?67:74),yr=37;
+    const compact=nav.clientWidth<150,radius=compact?66:72,yr=compact?36:37;
     ends.forEach((end,i)=>{
       const r=(base[i]+angle)*Math.PI/180;
       end.style.setProperty('--helm-x',Math.round(Math.cos(r)*radius*10)/10+'px');

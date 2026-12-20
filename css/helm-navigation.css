@@ -3,13 +3,13 @@
   --helm-ink:var(--neon-text,var(--ink,#f9f4fe));
   --helm-accent:var(--neon-hot,var(--aqua,#ad92ff));
   --helm-surface:var(--neon-raised,var(--bg2,#261c35));
-  position:relative;display:block;flex:none;width:160px;height:98px;inset:auto;margin:0 0 0 auto;
+  position:relative;display:block;flex:none;width:160px;height:94px;inset:auto;margin:0 0 0 auto;
   padding:0;border:0;background:transparent;isolation:isolate
 }
-#bar .bar-row:has(.helm-nav){min-height:104px;padding-block:3px;}
+#bar .bar-row:has(.helm-nav){min-height:100px;padding-block:3px;}
 #bar .bar-row:has(.helm-nav) .menu-btn{display:none}
 #bar .bar-row:has(.helm-nav) .bar-r:not(:has(> button:not([hidden], .menu-btn))){display:none}
-.helm-rotor{position:absolute;inset:50% auto auto 50%;width:98px;height:98px;
+.helm-rotor{position:absolute;inset:50% auto auto 50%;width:88px;height:88px;
   --helm-wheel-highlight:#8299ff;--helm-wheel-shadow:#4356dc;
   transform:translate(-50%,-50%) rotate(var(--helm-turn,0deg));
   pointer-events:none}
@@ -29,19 +29,22 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) translate(var(--helm-x),var(--helm-y));
   display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;
   box-sizing:border-box;padding:0;border-radius:13px;cursor:pointer;
-  border:1px solid color-mix(in srgb,var(--app-edge) 60%,var(--app-base));
-  background:linear-gradient(150deg,var(--app-top),var(--app-base) 80%);color:#fff;
-  box-shadow:inset 0 1px 0 #ffffff3b,0 3px 7px #08102050;
-  text-decoration:none;
+  border:0;background:transparent;color:#fff;box-shadow:none;text-decoration:none;
+}
+#bar #nav-links .helm-end::before{
+  content:"";position:absolute;inset:2px;pointer-events:none;border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--app-edge) 58%,var(--app-base));
+  background:linear-gradient(150deg,var(--app-top),var(--app-base) 82%);
+  box-shadow:inset 0 1px 0 #ffffff3b,0 3px 7px #08102050
 }
 #bar #nav-links .helm-end[hidden]{display:none}
 #bar #nav-links .helm-end .helm-icon{
-  display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;
+  display:block;position:relative;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
 }
-#bar #nav-links .helm-end:hover,#bar #nav-links .helm-end[data-helm-selected]{
-  color:#fff;border-color:var(--app-edge);
-  box-shadow:inset 0 1px 0 #ffffff70,0 0 0 2px var(--helm-surface),0 0 0 3px var(--app-edge);
+#bar #nav-links .helm-end:is(:hover,[data-helm-selected]){color:#fff;background:transparent}
+#bar #nav-links .helm-end:is(:hover,[data-helm-selected])::before{
+  border-color:var(--app-edge);box-shadow:inset 0 1px 0 #ffffff70,0 0 0 2px var(--helm-surface),0 0 0 3px var(--app-edge)
 }
 #bar #nav-links .helm-end:focus-visible{outline:2px solid var(--helm-accent);outline-offset:3px}
 .helm-about{--helm-x:-52px;--helm-y:-26px;--app-top:#7445be;--app-base:#362557;--app-edge:#c5a5fa}
@@ -69,15 +72,50 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
 #tablet-dev #tb-back.blog-exit{gap:0;justify-content:center;padding-inline:0;min-width:44px;min-height:44px;max-width:48px}
 #tablet-dev #tb-back.blog-exit .tb-blog-x{display:block;width:20px;height:20px;margin:0}
 @media(max-width:480px){
-  #bar #nav-links.helm-nav{width:148px}
+  #bar #nav-links.helm-nav{width:144px;height:90px}
+  #bar .bar-row:has(.helm-nav){min-height:96px}
+  #bar #nav-links .helm-end::before{inset:4px;border-radius:11px}
+  #bar #nav-links .helm-end .helm-icon{width:19px;height:19px}
   .helm-about,.helm-settings{--helm-x:-47px}.helm-tablet,.helm-phone{--helm-x:47px}
-  .helm-rotor{width:88px;height:88px}
+  .helm-rotor{width:76px;height:76px}
 }
 @media(prefers-reduced-motion:reduce){.helm-projector{display:none!important}}
 @media(forced-colors:active){
   .helm-projector{display:none!important}
   .helm-structure{stroke:ButtonText}.helm-cap{fill:ButtonText}.helm-core{fill:ButtonFace}
   #bar #nav-links .helm-end{background:ButtonFace;color:ButtonText;border-color:ButtonText}
-  #bar #nav-links .helm-end:hover,#bar #nav-links .helm-end[data-helm-selected]{color:HighlightText;background:Highlight}
+  #bar #nav-links .helm-end::before{background:ButtonFace;border-color:ButtonText}
+  #bar #nav-links .helm-end:is(:hover,[data-helm-selected]){color:HighlightText;background:transparent}
+  #bar #nav-links .helm-end:is(:hover,[data-helm-selected])::before{background:Highlight;border-color:Highlight}
   #bar #nav-links .helm-end:focus-visible{outline-color:Highlight}
 }
+
+/* The masthead keeps a quiet home link and groups the wheel with the action controls. */
+#bar .bar-row:has(.helm-nav) .bar-r{margin-left:0}
+#bar .gk-path-logo{display:inline-flex;gap:.56rem;align-items:baseline;min-width:0;white-space:nowrap;text-decoration:none}
+#bar .gk-logo-mark{font:780 clamp(1.48rem,2.1vw,2.05rem)/1 var(--sans);letter-spacing:-.075em;color:var(--neon-text)}
+#bar .gk-logo-paths{display:inline-grid;min-width:10.7ch;max-width:100%;font:600 .91rem/1.25 var(--mono);letter-spacing:-.045em;color:var(--neon-hot)}
+#bar .gk-logo-phrase{grid-area:1/1;min-width:0;display:inline-block;opacity:0;visibility:hidden}
+#bar .gk-logo-phrase:first-child{opacity:1;visibility:visible}
+#bar .gk-logo-cursor{margin-inline-start:2px}
+html:not([lang^=en]) .gk-logo-phrase [lang=en],html[lang^=en] .gk-logo-phrase [lang=tr]{display:none}
+@media(min-width:960px){
+  #bar .bar-row:has(.helm-nav){box-sizing:border-box;width:100%;max-width:none;padding-inline-start:max(var(--folio-page),calc((100% - var(--folio-max))/2));padding-inline-end:clamp(14px,2vw,38px)}
+}
+@media(max-width:480px){
+  #bar .gk-path-logo{display:grid;gap:3px;align-content:center;padding-inline:0}
+  #bar .gk-logo-paths{font-size:.62rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  :root:not(.az) #bar .gk-logo-phrase{animation:gk-masthead-route 12.8s linear infinite;opacity:0;visibility:hidden}
+  :root:not(.az) #bar .gk-logo-phrase:nth-child(2){animation-delay:3.2s}
+  :root:not(.az) #bar .gk-logo-phrase:nth-child(3){animation-delay:6.4s}
+  :root:not(.az) #bar .gk-logo-phrase:nth-child(4){animation-delay:9.6s}
+  :root:not(.az) #bar .gk-logo-cursor{animation:gk-masthead-cursor 1.05s steps(1,end) infinite}
+}
+@keyframes gk-masthead-route{
+  0%{visibility:visible;opacity:0;clip-path:inset(0 100% 0 0)}
+  10%,22%{visibility:visible;opacity:1;clip-path:inset(0)}
+  25%,100%{visibility:hidden;opacity:0;clip-path:inset(0)}
+}
+@keyframes gk-masthead-cursor{0%,63%{opacity:1}64%,100%{opacity:0}}

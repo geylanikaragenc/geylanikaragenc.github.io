@@ -1,6 +1,8 @@
-/* Tabletteki Oyunlar klasörü: 8 oyun ve 2 güvenlik uygulaması. Kurallar games-core.js'te.
+/* Telefon ve tablet için bağımsız oyun oturumları. Kurallar games-core.js'te.
    Hepsi bu site için sıfırdan yazıldı; adlar, görünüm ve kod bize ait. */
 var Games = (function () {
+  var phoneIds = new Set(['blok','g2048','hafiza','xox','sudoku']);
+  function create(surface) {
   var api = null, root = null, active = null, activeId = null, activeLevel, activeScope;
   var C = GamesCore;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -48,6 +50,10 @@ var Games = (function () {
     { id: 'sifre', tone: 'g10', icon: SVG('<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>') }
   ];
 
+  var deviceList = LIST.filter(function (game) { return phoneIds.has(game.id) === (surface === 'phone'); });
+  var supports = function (id) { return deviceList.some(function (game) { return game.id === id; }); };
+  var stageId = surface === 'phone' ? 'cp-game-stage' : 'gm-stage';
+  var resultTitleId = stageId+'-result-title', resultMessageId = stageId+'-result-message';
   var GUIDES={
     g2048:['Sayılar','Numbers','Birleşmeye yer açmak için yüksek taşlarını bir köşede tutmayı dene.','Keep your biggest tiles in one corner to leave room for merges.'],
     mines:['Mantık','Logic','Bir sayının gösterdiği komşu mayınları işaretledikten sonra güvenli kareleri aç.','Once the adjacent mines are flagged, open the safe squares around that number.'],
@@ -136,7 +142,7 @@ var Games = (function () {
 
   function menu() {
     stop();
-    root.innerHTML = '<div class="gm-list">' + LIST.map(function (g) {
+    root.innerHTML = '<div class="gm-list">' + deviceList.map(function (g) {
       var b = best(g.id);
       return '<article class="gm-card ' + g.tone + '"><div class="gm-ic" aria-hidden="true">' + g.icon + '</div><div class="gm-info"><h3>' + esc(t('g.' + g.id + '.name')) + '</h3>' +
         '<p>' + esc(t('g.' + g.id + '.desc')) + '</p><p class="gm-meta"><span class="gm-chip">' + esc(t('g.' + g.id + '.dur')) + '</span>' + (b && g.id !== 'sifre' && g.id !== 'oltalama' ? '<span class="gm-chip best">★ ' + esc(t('games.best')) + ': ' + b + '</span>' : '') + '</p></div>' +
@@ -150,10 +156,10 @@ var Games = (function () {
     var guide=GUIDES[id], displayName=t('g.'+id+'.name');
     root.innerHTML = '<div class="gm-top"><button class="mini" type="button" data-menu>' + esc(t('games.back')) + '</button>' +
       '<button class="mini gm-result-link" type="button" data-result hidden>' + esc(L('Sonucu göster', 'Show result')) + '</button></div>'+
-      '<div class="gm-term gm-' + id + '" id="gm-stage">'+
+      '<div class="gm-term gm-' + id + '" id="' + stageId + '">'+
       '<header class="game-title-strip"><span class="game-emblem" aria-hidden="true">'+(item?.icon||'')+'</span><div><small>'+esc(L(guide[0],guide[1]))+'</small><h3>'+esc(displayName)+'</h3></div></header>'+
       '<div class="game-play-area">'+inner+'</div><details class="game-brief"><summary>'+esc(L('Oyun ipucu','Play tip'))+'</summary><p>'+esc(L(guide[2],guide[3]))+'</p></details></div>';
-    var stage = root.querySelector('#gm-stage');
+    var stage = root.querySelector('#'+stageId);
     stage.dataset.tone = item ? item.tone : 'g1';
     stage.dataset.level = level || '';
     stage.dataset.initialBest = best(id);
@@ -166,7 +172,7 @@ var Games = (function () {
     return stage;
   }
   function endScreen(stage, id, score, win, msg, opts) {
-    if (progressScope() !== activeScope || !stage.isConnected || !root.contains(stage) || root.querySelector('#gm-stage') !== stage) return;
+    if (progressScope() !== activeScope || !stage.isConnected || !root.contains(stage) || root.querySelector('#'+stageId) !== stage) return;
     clearResult();
     opts = opts || {};
     var prev = Number(stage.dataset.initialBest) || 0, rec = opts.record !== false && score > prev;
@@ -181,11 +187,11 @@ var Games = (function () {
     var rows = opts.stats || [[t('g.score'), score], [t('games.best'), Math.max(best(id), score)]];
     var dialog = document.createElement('dialog');
     dialog.className = 'gm-result ' + outcome;
-    dialog.setAttribute('aria-labelledby', 'gm-result-title');
-    dialog.setAttribute('aria-describedby', 'gm-result-message');
+    dialog.setAttribute('aria-labelledby', resultTitleId);
+    dialog.setAttribute('aria-describedby', resultMessageId);
     dialog.innerHTML = '<div class="gm-result-inner"><button type="button" class="gm-result-x" aria-label="' + esc(L('Sonucu kapat', 'Close result')) +
       '">×</button><p class="gm-result-kicker">' + esc(t('g.' + id + '.name')) + '</p>' +
-      '<h3 id="gm-result-title">' + esc(title) + '</h3><p id="gm-result-message">' + esc(msg) + '</p>' +
+      '<h3 id="' + resultTitleId + '">' + esc(title) + '</h3><p class="gm-result-message" id="' + resultMessageId + '">' + esc(msg) + '</p>' +
       (rows.length ? '<dl class="gm-result-stats">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
       (rec ? '<p class="gm-result-record">★ ' + esc(t('games.newbest')) + '</p>' : '') +
       '<div class="gm-result-actions">' + (opts.retry === false ? '' : '<button class="tbtn" type="button" data-result-retry>' + esc(opts.action || t('games.again')) + '</button>') +
@@ -919,7 +925,8 @@ var Games = (function () {
 
   var GAMES = { g2048: g2048, mines: mines, sudoku: sudoku, kelime: kelime, blok: blok, yilan: yilan, xox: xox, hafiza: hafiza, oltalama: oltalama, sifre: sifre };
   function start(id, level, opts) {
-    var nextId = Object.hasOwn(GAMES,id) ? id : 'g2048';
+    if (!root || !supports(id)) return false;
+    var nextId = id;
     var entering = nextId !== activeId && !opts?.quiet;
     stop();
     activeId = nextId;
@@ -927,6 +934,7 @@ var Games = (function () {
     activeScope = progressScope();
     active = GAMES[activeId](activeLevel);
     if (entering) showGreeting();
+    return true;
   }
   function refreshScope() {
     if (!root) return;
@@ -940,9 +948,11 @@ var Games = (function () {
     if (!root || !root.contains(e.target)) return;
     if (e.target.closest('[data-result]')) { if (result && !result.open) result.showModal(); return; }
     var g = e.target.closest('[data-game]');
-    if (g) { start(g.getAttribute('data-game')); return; }
+    if (g && !root.closest('[hidden],[inert]')) { start(g.getAttribute('data-game')); return; }
     if (e.target.closest('[data-menu]')) { if (api && api.onMenu) { stop(); api.onMenu(); } else menu(); }
   });
 
-  return { mount: mount, menu: menu, stop: stop, key: key, resultOpen: resultOpen, start: start, list: function () { return LIST; } };
+  return { mount: mount, menu: menu, stop: stop, key: key, resultOpen: resultOpen, start: start, supports: supports, list: function () { return deviceList.slice(); } };
+  }
+  return Object.assign(create('tablet'), {createPhone: () => create('phone')});
 })();

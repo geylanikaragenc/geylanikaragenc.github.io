@@ -51,7 +51,7 @@
   shell.addEventListener('cancel',event=>{event.preventDefault();restore();});
   shell.addEventListener('close',restore);
   document.addEventListener('keydown',event=>{
-    const nested=event.target.closest?.('dialog[open]');
+    const nested=event.target.closest?.('dialog[open],#cp-games:not([hidden]):not([inert])');
     if(event.key==='Escape'&&active()&&(!nested||nested===shell)&&!frame.querySelector('.device-recents:not([hidden])')){
       event.preventDefault();event.stopPropagation();toggle();
     }
