@@ -3,12 +3,21 @@
   if (!phone) return;
   const q = selector => phone.querySelector(selector);
   const all = selector => [...phone.querySelectorAll(selector)];
-  const read = (key, fallback) => {
-    try { return localStorage.getItem('gk_contact_' + key) || fallback; }
-    catch (_) { return fallback; }
+  const preferenceKeys={lang:'phoneLang',theme:'phoneTheme'};
+  const currentScope=()=>window.GKAccountState ? window.GKAccountState.scope() : 'device';
+  const read=(key,fallback)=>{
+    const scope=currentScope();
+    try {
+      if(scope==='device')return localStorage.getItem('gk_contact_'+key)||fallback;
+      return scope ? window.GKAccountState.get('preferences',preferenceKeys[key],fallback) : fallback;
+    } catch (_) { return fallback; }
   };
-  const save = (key, value) => {
-    try { localStorage.setItem('gk_contact_' + key, value); } catch (_) { /* optional */ }
+  const save=(key,value)=>{
+    const scope=currentScope();
+    try {
+      if(scope==='device')localStorage.setItem('gk_contact_'+key,value);
+      else if(scope)window.GKAccountState.set('preferences',preferenceKeys[key],value);
+    } catch (_) { /* optional */ }
   };
   let lang = read('lang', 'tr') === 'en' ? 'en' : 'tr';
   const tr = key => (I18N[lang] && I18N[lang][key]) || I18N.tr[key] || key;
@@ -41,8 +50,14 @@
     q('#cp-color-note').hidden = phone.dataset.theme!=='color-access';
     all('[name="cp-theme"]').forEach(el => { el.checked = el.value === phone.dataset.theme; });
   }
-  setPrefs();
-  setTheme(read('theme', 'dark'));
+  function applyAccountPreferences() {
+    lang=read('lang','tr')==='en'?'en':'tr';
+    setPrefs();
+    setTheme(read('theme','dark'));
+  }
+  applyAccountPreferences();
+  document.addEventListener('gk:account-state',applyAccountPreferences);
+  document.addEventListener('gk:device-session',()=>queueMicrotask(applyAccountPreferences));
   setInterval(updateClock, 20000);
 
   const setHint = key => {

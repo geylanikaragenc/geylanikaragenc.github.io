@@ -72,7 +72,7 @@
   const verified=u=>!!(u?.id&&u.email&&u.email_confirmed_at&&!u.is_anonymous);
   function update(next) {
     info=next?Object.freeze(next):null;
-    if(!next)memberId=null;
+    if(!next){memberId=null;window.GKAccountState?.clear();}
     document.dispatchEvent(new CustomEvent('gk:device-session',{detail:info}));
   }
   function acceptMember(user) {
@@ -182,6 +182,7 @@
         if(current())throw Error('unverified');
         return;
       }
+      window.GKAccountState?.start(api,data.user.id);
       acceptMember(data.user);
       grant();
     }
@@ -292,7 +293,10 @@
       const arrow=document.querySelector('#tb-back svg');
       back.prepend(arrow?arrow.cloneNode(true):node('span',{'aria-hidden':'true'},'‹'));
       const bar=node('div',{class:'gka-bar'},back,title);
-      const notice=enabled?node('p',{class:'gka-note'},L.submitNote,' ',node('a',{href:isEnglish?'/yasal/uyelik/#english':'/yasal/uyelik/',target:'_blank',rel:'noopener noreferrer'},L.privacy)):null;
+      const memory=window.GKAccountState?.enabled()&&(mode==='signin'||mode==='signup')
+        ? (isEnglish?' Your app settings and activity are saved to your account after sign-in.':' Girişten sonra uygulama verileri ve ayarların hesabına kaydedilir.')
+        : '';
+      const notice=enabled?node('p',{class:'gka-note'},L.submitNote,memory,' ',node('a',{href:isEnglish?'/yasal/uyelik/#english':'/yasal/uyelik/',target:'_blank',rel:'noopener noreferrer'},L.privacy)):null;
       wrap.replaceChildren(...[bar,body,notice,form,message,foot].filter(Boolean));
       host.scrollTop=0; show(feedback);
       // Keep the back control below the page navigation, even with announcements open.
@@ -318,8 +322,8 @@
   async function account(){
     if(!policy||info?.kind!=='member')throw Error('member_required');
     const start=generation,api=await client(), {data,error}=await api.auth.getUser();
-    if(error||generation!==start||!verified(data?.user)||info?.kind!=='member')throw Error('member_required');
+    if(error||generation!==start||!verified(data?.user)||info?.kind!=='member'||data.user.id!==memberId)throw Error('member_required');
     return {api,id:data.user.id,email:data.user.email,name:memberName(data.user)};
   }
-  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,signOut,present,saveWelcomeName});
+  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,isCurrentMember:id=>!!id&&memberId===id&&info?.kind==='member',signOut,present,saveWelcomeName});
 })();

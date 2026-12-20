@@ -1,5 +1,5 @@
 /* Başarımlar: siteyi gezerken açılan küçük rozetler ve birkaç gizli sürpriz.
-   Her şey yalnızca bu tarayıcıda (localStorage) saklanır; sunucuya bir şey gitmez. */
+   Doğrulanmış hesap kendi rozetlerini kullanır; cihaz geçmişi ayrı kalır. */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
@@ -43,16 +43,52 @@
   // Retired tools cannot earn new badges. Already earned badges remain in the collection.
   const RETIRED = new Set(['first_flag', 'all_flags', 'daily', 'streak3', 'streak7', 'sudo', 'rm']);
   const KEY = 'gk.achv';
-  function load() {
-    try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object') return { got: o.got && typeof o.got === 'object' ? o.got : {}, sets: o.sets && typeof o.sets === 'object' ? o.sets : {} }; } catch (e) { /* bozuk kayıt */ }
-    return { got: {}, sets: {} };
+  const ARCADE = ['g2048','mines','sudoku','kelime','blok','yilan','xox','hafiza'];
+  const SET_IDS = {
+    folders:['yetenekler','projeler','egitim','blog','oyunlar'],
+    games:ARCADE.concat(['oltalama','sifre']),
+    'games-finished':ARCADE,
+    'new-education-apps':['okul','dersler','sertifika','diller'],
+    'productivity-apps':['utility-clock','utility-calendar','utility-todo','utility-notes'],
+    'skill-areas':['dev','ops','sec','soft']
+  };
+  const scope = () => window.GKAccountState ? window.GKAccountState.scope() : 'device';
+  function clean(o) {
+    const got = {}, sets = {};
+    for (const id of IDS) {
+      const date = o?.got?.[id];
+      if (Number.isSafeInteger(date) && date > 0 && date <= 4102444800000) got[id] = date;
+    }
+    for (const [key, ids] of Object.entries(SET_IDS)) {
+      const list = o?.sets?.[key];
+      if (Array.isArray(list)) sets[key] = ids.filter(value => list.includes(value));
+    }
+    return {got, sets};
   }
-  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* gizli sekme */ } }
+  function load() {
+    const current = scope();
+    try {
+      if (current === 'device') return clean(JSON.parse(localStorage.getItem(KEY) || '{}'));
+      if (current) return clean(window.GKAccountState.get('achievements','state',null));
+    } catch (_) { /* malformed data */ }
+    return clean(null);
+  }
+  function save(st) {
+    const current = scope();
+    if (!current) return false;
+    try {
+      const state = clean(st);
+      if (current === 'device') localStorage.setItem(KEY, JSON.stringify(state));
+      else if (window.GKAccountState.set('achievements','state',state) === false) return false;
+      return true;
+    } catch (_) { return false; }
+  }
 
   /* ---------- bildirim ---------- */
-  let toastEl = null, toastTimer = 0;
+  let toastEl = null, toastTimer = 0, exitTimer = 0, toastScope = scope();
   const queue = [];
   function toast(id) {
+    toastScope = scope();
     queue.push(id);
     if (queue.length === 1) nextToast();
   }
@@ -72,7 +108,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.add('out');
-      setTimeout(() => { toastEl.hidden = true; queue.shift(); nextToast(); }, 300);
+      exitTimer=setTimeout(() => { toastEl.hidden = true; queue.shift(); nextToast(); }, 300);
     }, 3600);
   }
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -82,13 +118,14 @@
     if (IDS.indexOf(id) < 0) return false;
     const st = load();
     if (st.got[id]) return false;
-    st.got[id] = Date.now(); save(st);
+    st.got[id] = Date.now(); if (!save(st)) return false;
     if (!quiet) toast(id);
     const el = $('#ac-body');
     if (el && !el.closest('[hidden]')) render(el);
     return true;
   }
   function track(set, value, need, id, allowed) {
+    if (!Object.hasOwn(SET_IDS,set) || !SET_IDS[set].includes(value)) return;
     const st = load(), old = Array.isArray(st.sets[set]) ? st.sets[set] : [];
     const a = allowed ? old.filter(v => allowed.includes(v)) : old.slice();
     if (!a.includes(value)) a.push(value);
@@ -98,6 +135,7 @@
 
   /* daha önce bulunan bayrakları ve bulmaca serisini sessizce say */
   function sync() {
+    if (scope() !== 'device') return;
     try {
       const f = JSON.parse(localStorage.getItem('gk.flags') || '[]');
       if (Array.isArray(f) && f.length) { unlock('first_flag', true); if (f.length >= 6) unlock('all_flags', true); }
@@ -165,7 +203,22 @@
     list: () => LIST.map(a => a.id),
     _reset() { save({ got: {}, sets: {} }); }
   };
+  function refreshScope() {
+    if (toastScope !== scope()) {
+      clearTimeout(toastTimer);
+      clearTimeout(exitTimer);
+      queue.length = 0;
+      kpos = 0;
+      if (toastEl) toastEl.hidden = true;
+      toastScope = scope();
+    }
+    const el = $('#ac-body');
+    if (el && !el.closest('[hidden]')) render(el);
+  }
+  document.addEventListener('gk:account-state', refreshScope);
+  document.addEventListener('gk:device-session', () => queueMicrotask(refreshScope));
   sync();
   const h = new Date().getHours();
-  if (h >= 0 && h < 5) setTimeout(() => unlock('night'), 4000);
+  const initialScope=scope();
+  if (h >= 0 && h < 5) setTimeout(() => { if (scope() === initialScope) unlock('night'); }, 4000);
 })();

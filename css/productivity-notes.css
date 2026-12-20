@@ -71,3 +71,5 @@
 .gkp-task-check input{flex:0 0 auto;margin:0;width:20px;height:20px;accent-color:var(--accent)}
 .gkp-done .gkp-task-check span{text-decoration:line-through;color:var(--muted)}
 @container (max-width:300px){.gkp-head{padding-top:12px}.gkp-local{flex-basis:100%}.gkp-task-item>.gkp-actions{margin-left:auto}.gkp-pane{padding-top:7px}.gkp-app button{padding-inline:9px}}
+
+.gkp-media-disclosure {padding:6px clamp(9px,4.5cqi,32px) 0}

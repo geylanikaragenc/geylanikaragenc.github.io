@@ -1377,6 +1377,11 @@ I18N.tr['footer.version']='Sürüm 1.0.0';I18N.en['footer.version']='Version 1.0
 
 Object.assign(I18N.tr,{
   "portfolio.quatro": "Cyber Simulator",
+  "portfolio.maestro": "Emre Maestro Studio",
+  "portfolio.maestro.tag": "Dijital yayın",
+  "portfolio.maestro.summary": "Stüdyonun dizilerini, bölümlerini ve karakterlerini tek yerde buluşturan yayın sitesi.",
+  "portfolio.visit": "Siteyi aç",
+  "portfolio.github": "GitHub deposu",
   "portfolio.quatro.tag": "Strateji",
   "portfolio.quatro.summary": "Hikâyedeki ipuçlarını takip et, görevleri çöz ve kararlarının sonuçlarını gör.",
   "portfolio.open": "Demoyu aç",
@@ -1417,6 +1422,11 @@ Object.assign(I18N.tr,{
 
 Object.assign(I18N.en,{
   "portfolio.quatro": "Cyber Simulator",
+  "portfolio.maestro": "Emre Maestro Studio",
+  "portfolio.maestro.tag": "Digital publishing",
+  "portfolio.maestro.summary": "A publishing site for the studio’s series, episodes, and characters.",
+  "portfolio.visit": "Open site",
+  "portfolio.github": "GitHub repository",
   "portfolio.quatro.tag": "Strategy",
   "portfolio.quatro.summary": "Follow the clues, complete missions and see how each decision changes the story.",
   "portfolio.open": "Open demo",

@@ -23,25 +23,46 @@ const Productivity = (() => {
     };
   }
   const tablet=document.querySelector('#tablet-dev'), tabletScreen=tablet?.querySelector('.tb-screen');
-  let tabletSummary={}, tabletRead=0;
-  function tabletWidgetMarkup(locale,esc) {
-    return keys.map(key=>{
-      const label=esc(name(key,locale)), [top,base]=apps[key][2], id='tb-widget-'+key;
-      return '<button class="tb-widget" type="button" data-home-app="utility-'+key+'" aria-label="'+label+
-        '" aria-describedby="'+id+'" style="--widget-top:'+top+';--widget-base:'+base+'">'+
-        '<span class="tb-widget-top">'+apps[key][3]+'<span>'+label+'</span></span>'+
-        '<span class="tb-widget-reading" id="'+id+'"><strong class="tb-widget-main"></strong> <small class="tb-widget-foot"></small></span></button>';
-    }).join('');
-  }
+  let tabletSummary={}, tabletRead=0, releaseDrawer, drawerTrigger=null;
+  const railButtons=[...(tabletScreen?.querySelectorAll('[data-tablet-dock]')||[])];
+  const statusTools=tabletScreen?.querySelector('.tb-status-tools');
+  const drawer=tabletScreen?.querySelector('#tb-productivity-drawer'), drawerClose=drawer?.querySelector('button');
+  const drawerTitle=drawer?.querySelector('h2'), drawerBody=drawer?.querySelector('[data-drawer-content]');
+  const home=tabletScreen?.querySelector('#tb-home'), folder=tabletScreen?.querySelector('#tb-folder');
+  const activeHome=()=>tabletScreen?.classList.contains('unlocked')&&!home.hidden&&folder.hidden;
+  const localeNames=()=>{
+    const locale=lang(tablet),en=locale==='en';
+    return {locale,en,tools:en?'Tablet widgets':'Tablet widget’ları',close:en?'Close':'Kapat'};
+  };
+  statusTools?.querySelectorAll('[data-home-app]').forEach(button=>{
+    const key=button.dataset.homeApp.slice(8);
+    button.innerHTML=apps[key][3]+'<span class="tb-status-widget-copy"><b></b><small></small></span>';
+  });
+  railButtons.forEach(button=>{
+    button.innerHTML=apps[button.dataset.tabletDock][3]+'<span class="tb-rail-dots" aria-hidden="true"></span>';
+  });
   function paintTabletWidgets() {
     if(!tabletScreen)return;
-    const unlocked=tabletScreen.classList.contains('unlocked');
-    const values=widgetValues(lang(tablet),unlocked?tabletSummary:{},unlocked);
-    tabletScreen.querySelectorAll('.tb-widget[data-home-app]').forEach(button=>{
-      const [value,caption]=values[button.dataset.homeApp.slice(8)];
-      button.querySelector('.tb-widget-main').textContent=value;
-      button.querySelector('.tb-widget-foot').textContent=caption;
+    const {locale,en,tools,close}=localeNames(), unlocked=tabletScreen.classList.contains('unlocked');
+    const values=widgetValues(locale,unlocked?tabletSummary:{},unlocked);
+    const time=new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Istanbul'}).format(new Date());
+    statusTools.setAttribute('aria-label',tools);
+    statusTools.querySelectorAll('[data-home-app]').forEach(button=>{
+      const key=button.dataset.homeApp.slice(8),label=name(key,locale);
+      button.querySelector('b').textContent=key==='clock'?time:values[key][0];
+      button.querySelector('small').textContent=label;
+      button.setAttribute('aria-label',label+': '+button.querySelector('b').textContent);
     });
+    railButtons.forEach(button=>{
+      const key=button.dataset.tabletDock,c=unlocked?tabletSummary[key==='todo'?'todoTotal':'notes']:null;
+      const valid=Number.isInteger(c)&&c>=0;
+      const label=name(key,locale),count=valid?new Intl.NumberFormat(en?'en-GB':'tr-TR').format(c):null;
+      button.setAttribute('aria-label',count===null?label:label+': '+count);
+      button.querySelector('.tb-rail-dots').replaceChildren(...Array.from({length:valid?Math.min(c,5):0},()=>document.createElement('i')));
+      button.hidden=!activeHome();
+    });
+    drawerClose.setAttribute('aria-label',close);
+    if(drawerTrigger)drawerTitle.textContent=name(drawerTrigger.dataset.tabletDock,locale);
   }
   async function refreshTabletWidgets() {
     if(!tabletScreen?.classList.contains('unlocked'))return;
@@ -51,14 +72,47 @@ const Productivity = (() => {
       if(run===tabletRead&&tabletScreen.classList.contains('unlocked')){tabletSummary=value||{};paintTabletWidgets();}
     } catch { if(run===tabletRead){tabletSummary={};paintTabletWidgets();} }
   }
+  function closeTabletDrawer(restoreFocus=false){
+    if(!drawerTrigger)return;
+    const trigger=drawerTrigger;drawerTrigger=null;
+    drawer.hidden=true;home.inert=false;
+    trigger.setAttribute('aria-expanded','false');
+    releaseDrawer?.();releaseDrawer=null;
+    if(restoreFocus&&activeHome())trigger.focus({preventScroll:true});
+  }
   if(tabletScreen){
-    new MutationObserver(()=>{
+    const pathChanged=()=>{
       if(!tabletScreen.classList.contains('unlocked')){++tabletRead;tabletSummary={};}
+      if(!activeHome())closeTabletDrawer();
       paintTabletWidgets();refreshTabletWidgets();
-    }).observe(tabletScreen,{attributeFilter:['class']});
+    };
+    const observer=new MutationObserver(pathChanged);
+    observer.observe(tabletScreen,{attributeFilter:['class']});
+    observer.observe(home,{attributeFilter:['hidden']});
+    observer.observe(folder,{attributeFilter:['hidden']});
+    railButtons.forEach(button=>button.addEventListener('click',()=>{
+      if(!activeHome())return;
+      if(button===drawerTrigger){closeTabletDrawer(true);return;}
+      closeTabletDrawer();
+      const key=button.dataset.tabletDock;
+      drawerTrigger=button;drawer.dataset.side=key;drawer.hidden=false;home.inert=true;
+      button.setAttribute('aria-expanded','true');paintTabletWidgets();
+      releaseDrawer=mount(key,drawerBody,tablet);
+      drawer.querySelector('.tb-drawer-scroll').scrollTop=0;
+      drawerClose.focus({preventScroll:true});
+      window.Achv?.track('productivity-apps','utility-'+key,4,'toolkit',keys.map(k=>'utility-'+k));
+    }));
+    drawerClose.addEventListener('click',()=>closeTabletDrawer(true));
+    drawer.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&!event.defaultPrevented){
+        event.preventDefault();event.stopPropagation();closeTabletDrawer(true);
+      }
+    });
     const update=()=>{paintTabletWidgets();refreshTabletWidgets();};
     document.addEventListener('gk:productivity-changed',update);
+    document.addEventListener('gk:account-state',()=>{++tabletRead;tabletSummary={};update();});
     window.addEventListener('focus',update);
+    new MutationObserver(paintTabletWidgets).observe(tablet,{attributeFilter:['lang']});
     setInterval(()=>{if(!document.hidden&&tabletScreen.classList.contains('unlocked'))paintTabletWidgets();},12000);
   }
   function mount(key,host,langRoot) {
@@ -76,7 +130,10 @@ const Productivity = (() => {
     paint();
     const observer=new MutationObserver(paint);
     observer.observe(langRoot,{attributeFilter:['lang']});
-    return ()=>{observer.disconnect();if(typeof cleanup==='function')cleanup();host.replaceChildren();};
+    const accountChanged=()=>{currentLang=null;paint();};
+    const isNotes=key==='notes'||key==='todo';
+    if(isNotes)document.addEventListener('gk:account-state',accountChanged);
+    return ()=>{observer.disconnect();document.removeEventListener('gk:account-state',accountChanged);if(typeof cleanup==='function')cleanup();host.replaceChildren();};
   }
   document.querySelectorAll('[data-utility-mount]').forEach(host=>{
     const pane=host.closest('.tapp');
@@ -158,9 +215,10 @@ const Productivity = (() => {
     }).observe(screen,{attributeFilter:['class']});
     new MutationObserver(labels).observe(phone,{attributeFilter:['lang']});
     document.addEventListener('gk:productivity-changed',()=>{paintWidgets();refreshWidgets();});
+    document.addEventListener('gk:account-state',()=>{++widgetRead;summary={};paintWidgets();refreshWidgets();});
     window.addEventListener('focus',()=>{paintWidgets();refreshWidgets();});
     setInterval(()=>{if(!document.hidden&&screen.classList.contains('unlocked'))paintWidgets();},12000);
     labels();
   }
-  return {keys,tabletEntries,tabletWidgetMarkup,paintTabletWidgets};
+  return {keys,tabletEntries,paintTabletWidgets,closeTabletDrawer};
 })();

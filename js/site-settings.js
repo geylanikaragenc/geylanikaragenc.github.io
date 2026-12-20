@@ -19,7 +19,15 @@
   };
   let notices = true, ended = false, signoutFailed = false;
   let returnTo = launcher;
-  try { notices = localStorage.getItem(noteKey) !== 'off'; } catch (_) { /* Default on. */ }
+  const currentScope=()=>window.GKAccountState ? window.GKAccountState.scope() : 'device';
+  function rereadNotices(){
+    const scope=currentScope();
+    try {
+      const value=scope==='device' ? localStorage.getItem(noteKey) : scope ? window.GKAccountState.get('preferences','siteNotices','on') : 'on';
+      notices=value!=='off';
+    }catch(_){notices=true;}
+  }
+  rereadNotices();
   function paintNotices() {
     const ticker=q('ticker');
     notes.checked=notices;
@@ -65,11 +73,15 @@
   window.addEventListener('gk-theme', paint);
   notes.addEventListener('change', () => {
     notices = notes.checked;
-    try { localStorage.setItem(noteKey, notices ? 'on' : 'off'); } catch (_) { /* Current tab still changes. */ }
+    const scope=currentScope(),value=notices?'on':'off';
+    try {
+      if(scope==='device')localStorage.setItem(noteKey,value);
+      else if(scope)window.GKAccountState.set('preferences','siteNotices',value);
+    }catch(_){ /* Current tab still changes. */ }
     paintNotices();
   });
   window.addEventListener('storage', event => {
-    if (event.key !== noteKey && event.key !== null) return;
+    if(currentScope()!=='device'||(event.key!==noteKey&&event.key!==null))return;
     notices = event.newValue !== 'off';
     paintNotices();
   });
@@ -80,7 +92,9 @@
     ended=ok; signoutFailed=!ok; paint();
     q('ss-close').focus({preventScroll:true});
   });
-  document.addEventListener('gk:device-session', () => { ended=false; signoutFailed=false; paint(); });
+  function applyAccountPreferences(){rereadNotices();paintNotices();paint();}
+  document.addEventListener('gk:account-state',applyAccountPreferences);
+  document.addEventListener('gk:device-session', () => { ended=false; signoutFailed=false; queueMicrotask(applyAccountPreferences); });
 
   new MutationObserver(paint).observe(root, { attributes:true, attributeFilter:['lang'] });
   launcher.hidden = false;

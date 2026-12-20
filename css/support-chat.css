@@ -7,14 +7,34 @@
   box-sizing:border-box;
   color:var(--gkh-ink);
 }
+/* A real speech bubble and the official QuaTro robot, not a guide badge. */
 #gk-help-launch {
-  position:fixed;z-index:61;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-width:52px;min-height:52px;
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 11px;
-  border:1px solid var(--gkh-accent);border-radius:18px;background:var(--gkh-panel);
-  box-shadow:0 8px 24px #0004;font:650 12px/1.2 var(--sans,system-ui);cursor:pointer;
+  position:fixed;z-index:61;right:max(14px,env(safe-area-inset-right));
+  bottom:max(12px,env(safe-area-inset-bottom));min-height:54px;
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0;
+  border:0;border-radius:20px;background:none;
+  font:700 13px/1.25 var(--sans,system-ui);cursor:pointer;
 }
-#gk-help-launch svg{width:24px;height:24px;color:var(--gkh-accent)}
-#gk-help-launch[aria-expanded=true] .gkh-launch-label{display:none}
+#gk-help-launch .gkh-launch-label {
+  position:relative;display:block;padding:9px 11px;
+  color:var(--gkh-ink);border:1px solid var(--gkh-accent);border-radius:15px;background:var(--gkh-panel);
+  box-shadow:0 5px 20px #0004;white-space:nowrap;
+}
+#gk-help-launch .gkh-launch-label::after {
+  content:"";position:absolute;right:-5px;top:calc(50% - 5px);width:8px;height:8px;
+  transform:rotate(45deg);background:var(--gkh-panel);
+  border-right:1px solid var(--gkh-accent);border-top:1px solid var(--gkh-accent);
+}
+.gkh-launch-mascot {display:block;width:auto;height:58px;filter:drop-shadow(0 3px 6px #5a3ae65c);transition:transform .16s ease;}
+#gk-help-launch:hover .gkh-launch-mascot {transform:translateY(-3px)}
+#gk-help-launch[aria-expanded=true] .gkh-launch-label {visibility:hidden}
+.gkh-head-mascot {width:auto;height:40px}
+.gkh-heading {flex:1;min-width:0}
+.gkh-unavailable {flex:1;display:grid;min-height:0;align-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;overflow:auto}
+.gkh-welcome-mascot {width:auto;height:100px;max-height:26vh}
+.gkh-toolbar {display:flex;align-items:center;gap:7px;justify-content:space-between}
+.gkh-toolbar button {flex:none;max-width:47%}
+@media(prefers-reduced-motion:reduce){.gkh-launch-mascot{transition:none}}
 #gk-help-panel {
   position:fixed;z-index:62;inset:auto max(14px,env(safe-area-inset-right)) max(76px,calc(env(safe-area-inset-bottom) + 62px)) auto;
   width:min(390px,calc(100vw - 28px));height:min(570px,calc(100vh - 100px));height:min(570px,calc(100dvh - 100px));
@@ -26,7 +46,7 @@
 #gk-help-panel :where(p,h2,ol){margin:0}
 .gkh-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--gkh-line);background:var(--gkh-panel)}
 .gkh-head p{color:var(--gkh-muted);font-size:11px}.gkh-head h2{font:700 23px/1.2 var(--disp,var(--sans,system-ui))}
-.gkh-content{min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:7px;padding:10px;flex:1}
+.gkh-content{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:7px;padding:10px;flex:1}
 .gkh-guide,.gkh-privacy{font-size:12px;color:var(--gkh-muted)}
 .gkh-shortcuts,.gkh-buttons{display:flex;gap:5px;flex-wrap:wrap}
 #gk-help-panel button{min-height:42px;padding:6px 9px;background:var(--gkh-panel);color:var(--gkh-ink);border:1px solid var(--gkh-line);border-radius:8px;cursor:pointer;font:650 13px/1.2 var(--sans,system-ui)}
@@ -46,6 +66,12 @@
 .gkh-support{display:grid;gap:8px;padding:11px;min-height:0;overflow:auto;overscroll-behavior:contain}
 .gkh-support label{display:grid;gap:3px}
 .gkh-support input[readonly]{font-size:14px}
-@media(max-width:390px){#gk-help-launch{min-width:52px;padding:7px}#gk-help-launch .gkh-launch-label{display:none}#gk-help-panel button{min-height:44px}.gkh-shortcuts button{flex:1 1 42%}}
+@media(max-width:390px){#gk-help-launch{right:max(9px,env(safe-area-inset-right))}#gk-help-launch .gkh-launch-label{padding:7px 8px}#gk-help-panel button{min-height:44px}}
 @media(max-height:510px){#gk-help-panel{inset:auto max(9px,env(safe-area-inset-right)) 8px auto;height:calc(100dvh - 16px)}.gkh-shortcuts{display:none}}
 @media print{#gk-help-panel,#gk-help-launch{display:none!important}}
+/* Leave the tablet home gesture clear when the launcher shares a narrow viewport. */
+@media (max-width:480px) {
+  body:has(#tablet-dev .tb-screen.unlocked) #gk-help-launch {
+    bottom:calc(44px + env(safe-area-inset-bottom, 0px));
+  }
+}

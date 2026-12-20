@@ -1,16 +1,42 @@
 (() => {
   const KEY = 'gk_productivity_time_v1';
-  function getStored() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } }
-  const stored=getStored();
-  const cleanList=key=>Array.isArray(stored[key]) ? stored[key].filter(x=>x && typeof x==='object').slice(0,200) : [];
-  const state={
-    alarms:cleanList('alarms'),events:cleanList('events'),
-    stopwatch:{run:Number(stored.stopwatch?.run)||0,total:Number(stored.stopwatch?.total)||0,
-      laps:Array.isArray(stored.stopwatch?.laps) ? stored.stopwatch.laps.filter(Number.isFinite).slice(0,50) : []},
-    timer:{end:Number(stored.timer?.end)||0,left:Number(stored.timer?.left)||0,locale:stored.timer?.locale,scope:stored.timer?.scope,span:Number(stored.timer?.span)||0},
-    zones:Array.isArray(stored.zones) ? stored.zones.filter(x=>typeof x==='string').slice(0,9) : []
-  };
-  function save() { try { localStorage.setItem(KEY,JSON.stringify(state)); } catch (_) { /* private mode */ } }
+  const scope=()=>window.GKAccountState?window.GKAccountState.scope(): 'device';
+  const member=key=>typeof key==='string'&&key!==''&&key!=='device'&&key!=='loading'&&key!=='unknown';
+  const list=(value,max)=>Array.isArray(value)?value.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).slice(0,max):[];
+  const text=(v,limit=80)=>typeof v==='string'?v.slice(0,limit):'';
+  const alarmData=(alarms)=>list(alarms,30).filter(a=>typeof a.id==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time)).map(a=>({
+    id:a.id,time:a.time,label:text(a.label),enabled:a.enabled===true,locale:a.locale==='en'?'en':'tr',scope:a.scope==='phone'?'phone':'tablet'
+  }));
+  const eventData=(events)=>list(events,200).filter(e=>typeof e.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.day)).map(e=>({
+    id:e.id,day:e.day,title:text(e.title),time:typeof e.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time)?e.time:''
+  }));
+  function readDevice() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } }
+  function read(key) {
+    const legacy=key==='device'?readDevice():{},cloud=member(key)?window.GKAccountState:null;
+    const clock=cloud?.get('clock','data',{})||legacy,calendar=cloud?.get('calendar','data',[])||legacy.events;
+    const savedAlarms=alarmData(clock.alarms);
+    if(key==='device'){
+      for(const a of savedAlarms)a.next=legacy.alarms?.find?.(old=>old?.id===a.id)?.next;
+    }
+    return {
+      alarms:savedAlarms,events:eventData(calendar),
+      stopwatch:{run:Number(legacy.stopwatch?.run)||0,total:Number(legacy.stopwatch?.total)||0,
+        laps:Array.isArray(legacy.stopwatch?.laps)?legacy.stopwatch.laps.filter(Number.isFinite).slice(0,50):[]},
+      timer:{end:Number(legacy.timer?.end)||0,left:Number(legacy.timer?.left)||0,locale:legacy.timer?.locale,scope:legacy.timer?.scope,span:Number(legacy.timer?.span)||0},
+      zones:Array.isArray(clock.zones)?clock.zones.filter(x=>typeof x==='string').slice(0,9):[]
+    };
+  }
+  let stateScope=scope(),state=read(stateScope);
+  function save(part) {
+    if(scope()!==stateScope)return false;
+    try {
+      if(stateScope==='device')localStorage.setItem(KEY,JSON.stringify(state));
+      else if(member(stateScope)&&part==='clock')return window.GKAccountState.set('clock','data',{alarms:alarmData(state.alarms),zones:state.zones.slice()})!==false;
+      else if(member(stateScope)&&part==='calendar')return window.GKAccountState.set('calendar','data',eventData(state.events))!==false;
+      return true;
+    }catch(_){return false;}
+  }
+  const loading=key=>!member(key)&&key!=='device';
   const strings={
     tr:{clock:'Saat',calendar:'Takvim',alarms:'Alarmlar',stopwatch:'Kronometre',timer:'Sayaç',world:'Dünya saati',
       local:'Yerel saat',alarmTime:'Alarm saati',alarmName:'Alarm adı',optional:'İsteğe bağlı',addAlarm:'Alarm ekle',
@@ -22,7 +48,7 @@
       cityEmpty:'Henüz şehir eklenmedi.',today:'Bugün',prev:'Önceki ay',next:'Sonraki ay',selectDate:'Tarih seç',
       dayEvents:'Günün etkinlikleri',emptyEvents:'Bu tarihte etkinlik yok.',eventTitle:'Etkinlik adı',eventTime:'Saat',
       addEvent:'Etkinlik ekle',allDay:'Tüm gün',dismiss:'Kapat',limit:'Kayıt sınırına ulaşıldı.',required:'Bu alanı doldur.',
-      newAlarm:'Yeni alarm',newEvent:'Yeni etkinlik',addZone:'Yeni şehir',custom:'Süreyi seç',featured:'Yerel zaman',sound:'Alarm ve sayaç sesi',calendarNote:'Etkinlikler bu tarayıcıda saklanır. Takvim, harici hesaplara bağlanmaz.'},
+      newAlarm:'Yeni alarm',newEvent:'Yeni etkinlik',addZone:'Yeni şehir',custom:'Süreyi seç',featured:'Yerel zaman',sound:'Alarm ve sayaç sesi',calendarNote:'Doğrulanmış hesapla etkinlikler hesabına kaydedilir. Harici takvimlere bağlanılmaz.',loading:'Hesap verileri yükleniyor…',saveError:'Değişiklik kaydedilemedi. Yeniden dene.'},
     en:{clock:'Clock',calendar:'Calendar',alarms:'Alarms',stopwatch:'Stopwatch',timer:'Timer',world:'World clock',
       local:'Local time',alarmTime:'Alarm time',alarmName:'Alarm label',optional:'Optional',addAlarm:'Add alarm',
       alarmNote:'Alarms repeat daily in local time. They do not work when the site tab is closed and may be delayed in the background.',
@@ -33,7 +59,7 @@
       cityEmpty:'No cities added yet.',today:'Today',prev:'Previous month',next:'Next month',selectDate:'Select date',
       dayEvents:'Events for this day',emptyEvents:'No events on this date.',eventTitle:'Event title',eventTime:'Time',
       addEvent:'Add event',allDay:'All day',dismiss:'Dismiss',limit:'You’ve reached the record limit.',required:'Fill in this field.',
-      newAlarm:'New alarm',newEvent:'New event',addZone:'New city',custom:'Choose duration',featured:'Local time',sound:'Alarm and timer sound',calendarNote:'Events stay in this browser. The calendar doesn’t connect to external accounts.'}
+      newAlarm:'New alarm',newEvent:'New event',addZone:'New city',custom:'Choose duration',featured:'Local time',sound:'Alarm and timer sound',calendarNote:'Events are saved to your verified account. No external calendar is connected.',loading:'Loading account data…',saveError:'The change was not saved. Try again.'}
   };
   const zones={
     'Europe/Istanbul':['İstanbul','Istanbul'],'Europe/London':['Londra','London'],'Europe/Berlin':['Berlin','Berlin'],
@@ -75,8 +101,28 @@
     while(notices.children.length>5)notices.firstElementChild.remove();
     document.dispatchEvent(new CustomEvent('gk:audio-cue',{detail:{id:'notification',scope}}));
   }
-  const changeSubscribers=new Set();
+  const changeSubscribers=new Set(),reloadSubscribers=new Set();
+  function swapScope(force=false) {
+    const next=scope();
+    if(!force&&next===stateScope)return;
+    const previous=stateScope,old=state,incoming=read(next);
+    const signature=x=>JSON.stringify([alarmData(x.alarms),x.events,x.zones]);
+    if(next===previous&&signature(old)===signature(incoming))return;
+    stateScope=next;state=incoming;
+    // A same-account refresh updates its saved settings without stopping its live session.
+    if(next===previous&&member(next)){
+      state.timer=old.timer;state.stopwatch=old.stopwatch;
+      for(const a of state.alarms){
+        const earlier=old.alarms.find(v=>v.id===a.id&&v.enabled===a.enabled&&v.time===a.time);
+        if(earlier)a.next=earlier.next;
+      }
+    }else notices?.replaceChildren();
+    reloadSubscribers.forEach(render=>render());
+  }
+  document.addEventListener('gk:account-state',()=>swapScope(true));
   function due() {
+    swapScope();
+    if(loading(stateScope))return;
     const now=Date.now();let changed=false,timerExpired=false;
     for(const a of state.alarms){
       if(!knownTime(a.time)||!a.enabled)continue;
@@ -164,8 +210,10 @@
         e.preventDefault();if(!knownTime(time.value))return;
         if(!current&&state.alarms.length>=30){alert.textContent=t('limit');return;}
         const entry={id:current?.id||uid(),time:time.value,label:userText(name.value),enabled:current?.enabled??true,next:nextAlarm(time.value),locale,scope:soundScope};
+        const before=state.alarms.slice();
         if(current)state.alarms[state.alarms.indexOf(current)]=entry;else state.alarms.push(entry);
-        addAlarm=false;alarmId=null;save();draw('.gkt-create');
+        if(!save('clock')){state.alarms=before;alert.textContent=t('saveError');return;}
+        addAlarm=false;alarmId=null;draw('.gkt-create');
       });
       const list=node('div','gkt-list');
       for(const a of state.alarms.filter(a=>knownTime(a.time)).sort((a,b)=>a.time.localeCompare(b.time))){
@@ -173,14 +221,15 @@
         nameLine.append(node('b','',a.time));if(a.label)nameLine.append(node('small','',a.label));
         const controls=node('div','gkt-actions');
         const toggle=btn(t(a.enabled?'on':'off'),()=>{
+          const before={...a};
           a.enabled=!a.enabled;
           if(a.enabled){a.next=nextAlarm(a.time);a.locale=locale;}
-          save();toggle.textContent=t(a.enabled?'on':'off');toggle.setAttribute('aria-pressed',String(a.enabled));
+          if(!save('clock')){Object.assign(a,before);alert.textContent=t('saveError');return;}toggle.textContent=t(a.enabled?'on':'off');toggle.setAttribute('aria-pressed',String(a.enabled));
         });
         toggle.setAttribute('aria-pressed',String(!!a.enabled));
         toggle.setAttribute('aria-label',a.time+' · '+t('alarm'));
         controls.append(toggle,btn(t('edit'),()=>{alarmId=a.id;draw('input[type=time]');}),
-          btn(t('remove'),()=>{state.alarms=state.alarms.filter(item=>item!==a);alarmId=null;addAlarm=false;save();draw('.gkt-create');}));
+          btn(t('remove'),()=>{const before=state.alarms;state.alarms=before.filter(item=>item!==a);if(!save('clock')){state.alarms=before;alert.textContent=t('saveError');return;}alarmId=null;addAlarm=false;draw('.gkt-create');}));
         row.append(nameLine,controls);list.append(row);
       }
       if(!list.children.length)list.append(node('p','gkt-note',t('emptyAlarm')));
@@ -252,7 +301,7 @@
       const box=(name,z)=>{
         const row=node('div','gkt-world-card'), label=node('span','gkt-item-copy'), time=node('b','gkt-world-time');
         const offset=node('small','gkt-note');label.append(node('span','gkt-feature-tag',name),time,offset);times.push([time,z,offset]);row.append(label);
-        if(z)row.append(btn(t('remove'),()=>{state.zones=state.zones.filter(x=>x!==z);save();draw('.gkt-new-zone');}));
+        if(z)row.append(btn(t('remove'),()=>{const before=state.zones;state.zones=before.filter(x=>x!==z);if(!save('clock')){state.zones=before;alert.textContent=t('saveError');return;}draw('.gkt-new-zone');}));
         list.append(row);
       };
       box(t('local'));for(const z of state.zones)if(zones[z])box(zones[z][locale==='en'?1:0],z);
@@ -265,7 +314,7 @@
       const cancel=()=>{addZone=false;draw('.gkt-new-zone');};
       const worldActions=node('div','gkt-actions');worldActions.append(add,btn(t('cancel'),cancel));closeOnEscape(form,cancel);
       form.className='gkt-sheet gkt-form';form.append(lab,worldActions);
-      form.addEventListener('submit',e=>{e.preventDefault();if(zones[select.value]&&!state.zones.includes(select.value)){state.zones.push(select.value);addZone=false;save();draw('.gkt-new-zone');}});
+      form.addEventListener('submit',e=>{e.preventDefault();if(zones[select.value]&&!state.zones.includes(select.value)){state.zones.push(select.value);if(!save('clock')){state.zones.pop();alert.textContent=t('saveError');return;}addZone=false;draw('.gkt-new-zone');}});
       const create=btn('+ '+t('addZone'),()=>{addZone=true;draw('select');},'gkt-btn gkt-primary gkt-new-zone');
       create.disabled=!select.options.length;
       pane.append(list,create);if(addZone)pane.append(form);
@@ -335,7 +384,7 @@
         const row=node('div','gkt-item'), label=node('span','gkt-item-copy'), actions=node('div','gkt-actions');
         label.append(node('b','',event.title),node('small','',event.time||t('allDay')));
         actions.append(btn(t('edit'),()=>{editing=event.id;draw('.gkt-event-title');}),btn(t('remove'),()=>{
-          state.events=state.events.filter(x=>x!==event);editing=null;composing=false;save();document.dispatchEvent(new Event('gk:productivity-changed'));draw('.gkt-new-event');
+          const before=state.events;state.events=before.filter(x=>x!==event);editing=null;composing=false;if(!save('calendar')){state.events=before;draw('.gkt-new-event');return;}document.dispatchEvent(new Event('gk:productivity-changed'));draw('.gkt-new-event');
         }));
         row.append(label,actions);list.append(row);
       }
@@ -353,8 +402,10 @@
         if(!v){error.textContent=t('required');title.focus();return;}
         if(!current&&state.events.length>=200){error.textContent=t('limit');return;}
         const event={id:current?.id||uid(),day:selectedIso,title:v,time:knownTime(when.value)?when.value:''};
+        const before=state.events.slice();
         if(current)state.events[state.events.indexOf(current)]=event;else state.events.push(event);
-        editing=null;composing=false;save();window.Achv?.unlock('planner');document.dispatchEvent(new Event('gk:productivity-changed'));draw('.gkt-new-event');
+        if(!save('calendar')){state.events=before;error.textContent=t('saveError');return;}
+        editing=null;composing=false;window.Achv?.unlock('planner');document.dispatchEvent(new Event('gk:productivity-changed'));draw('.gkt-new-event');
       });
       const create=btn('+ '+t('newEvent'),()=>{composing=true;editing=null;draw('.gkt-event-title');},'gkt-btn gkt-primary gkt-new-event');
       monthPane.append(head,bar,days);
@@ -376,10 +427,17 @@
     return ()=>{};
   }
   window.GKProductivityTime = {
-    eventCount(day) {return state.events.filter(event=>event.day===iso(day)).length;},
+    eventCount(day) {if(scope()!==stateScope)return 0;return state.events.filter(event=>event.day===iso(day)).length;},
     render(id,root,locale='tr') {
       if(!root || !['clock','calendar'].includes(id))return ()=>{};
-      return id==='clock'?buildClock(root,lang(locale)):buildCalendar(root,lang(locale));
+      let cleanup;
+      function mount(){
+        cleanup?.();cleanup=null;
+        if(loading(stateScope)){root.replaceChildren(node('p','gkt-note',tr(locale,'loading')));return;}
+        cleanup=id==='clock'?buildClock(root,lang(locale)):buildCalendar(root,lang(locale));
+      }
+      reloadSubscribers.add(mount);mount();
+      return ()=>{reloadSubscribers.delete(mount);cleanup?.();};
     }
   };
 })();

@@ -1,4 +1,4 @@
-/* Optional portfolio guide and support intake. Messages live only in this page. */
+/* QuaTro AI chat and optional support intake. Messages live only in this page. */
 (() => {
   'use strict';
   const config=window.GK_SUPPORT_CONFIG||{},destination='support@geylanikaragenc.com';
@@ -12,13 +12,16 @@
       return url.href===project.origin+'/functions/v1/site-assistant'?url.href:null;
     }catch{return null;}
   })();
-  const canChat=!!endpoint&&config.aiEnabled===true,canMail=!!endpoint&&config.mailEnabled===true&&window.isSecureContext;
+  const canChat=!!endpoint&&config.aiEnabled===true&&window.isSecureContext,canMail=!!endpoint&&config.mailEnabled===true&&window.isSecureContext;
   const copy={
-    tr:{title:'Site rehberi',subtitle:'Geylani Karagenç · Yardım',ask:'Bir soru yaz',send:'Sor',open:'Site rehberini aç',close:'Kapat',waiting:'Yanıt hazırlanıyor…',
-      playing:'Site, tablet, telefon, Blog ve hesap hakkında sorabilirsin.',secret:'Parola veya doğrulama kodu paylaşma.',intro:'Merhaba! Portföyde aradığını bulmana yardım edebilirim.',
-      ui:['Tablet nasıl açılır?','Hesap ve şifre','Blog nerede?','İletişim yolları'],
-      network:'Yerel rehber çevrim içi hizmet kullanmaz. Giriş yaptıysan tanınmayan sorular, e-posta adresleri çıkarılarak yapay zekâ hizmetine gönderilebilir.',
-      unknown:'Bunun için doğrulanmış bir yanıtım yok.',unresolved:'Bu yanıt işini çözmediyse destek metni hazırlayabiliriz.',
+    tr:{title:'QuaTro',subtitle:'Portföy asistanı',ask:'Bir mesaj yaz',send:'Gönder',bubble:'Yardım Lazım Mı?',open:'QuaTro ile sohbeti aç',close:'Kapat',waiting:'Yanıt hazırlanıyor…',
+      playing:'QuaTro portföy, tablet, Blog ve iletişim hakkında yanıt verebilir.',secret:'Parola, doğrulama kodu veya kişisel bilgi paylaşma.',
+      intro:'Merhaba, ben QuaTro! Sana nasıl yardımcı olabilirim?',
+      offline:'Yapay zekâ sohbeti şu anda açık değil.',
+      signIn:'Sohbet etmek için e-postası doğrulanmış hesabınla Tablete giriş yap.',
+      tablet:'Tablete git',contact:'İletişim',clear:'Sohbeti temizle',
+      network:'Gönderdiğin mesaj ve yakın sohbet geçmişi, yanıt üretmek için OpenAI’a iletilir.',
+      unknown:'Şu anda yanıt alamadım. Biraz sonra tekrar deneyebilirsin.',
       offer:'Destek formunu açayım mı?',yes:'Evet, destek formunu aç',no:'Hayır',declined:'Peki. Başka bir şey sorabilirsin.',
       formTitle:'Destek talebi',to:'Kime',email:'Yanıt e-postası',message:'Mesajın',sendMail:'Destek talebini gönder',back:'Sohbete dön',copyMail:'Metni kopyala',
       sendOff:'Destek e-postası gönderimi bu sürümde açık değil. Burada yazabilir ve metni kopyalayabilirsin. Mesajın gönderilmez.',
@@ -26,11 +29,14 @@
       copied:'Mesaj kopyalandı.',manual:'Otomatik kopyalanamadı. Seçili metni kendin kopyalayabilirsin.',sent:'Destek talebin kabul edildi. Teslimat henüz doğrulanmış değil.',error:'Destek talebi gönderilemedi. Metni kopyalayabilir veya yeniden deneyebilirsin.',submitting:'Talep gönderiliyor…',
       retryExpired:'Önceki talebin teslimatı doğrulanamadı. Aynı metni tekrar göndermeden önce destek e-postasından durumunu sor.',
       privacy:'Gizlilik bildirimi'},
-    en:{title:'Site guide',subtitle:'Geylani Karagenç · Help',ask:'Type a question',send:'Ask',open:'Open site guide',close:'Close',waiting:'Preparing a reply…',
-      playing:'Ask about the site, tablet, phone, Blog or account.',secret:'Do not share passwords or verification codes.',intro:'Hi! I can help you find your way around this portfolio.',
-      ui:['How do I open the tablet?','Account and password','Where is the Blog?','Contact options'],
-      network:'The local guide does not call an online service. If you are signed in, unfamiliar questions may go to the AI service with email addresses removed.',
-      unknown:'I don’t have a verified answer for that.',unresolved:'If that didn’t help, we can prepare a support request.',
+    en:{title:'QuaTro',subtitle:'Portfolio assistant',ask:'Type a message',send:'Send',bubble:'Need Help?',open:'Open chat with QuaTro',close:'Close',waiting:'Preparing a reply…',
+      playing:'QuaTro can answer questions about the portfolio, tablet, Blog and contact details.',secret:'Do not share passwords, verification codes or personal information.',
+      intro:'Hi, I’m QuaTro! How can I help?',
+      offline:'AI chat isn’t available right now.',
+      signIn:'Sign into the Tablet with an email-verified account to chat.',
+      tablet:'Open Tablet',contact:'Contact',clear:'Clear chat',
+      network:'Your message and recent chat history are sent to OpenAI to generate a reply.',
+      unknown:'I didn’t get a reply this time. You can try again in a moment.',
       offer:'Open the support form?',yes:'Yes, open support form',no:'No',declined:'Okay. You can ask me something else.',
       formTitle:'Support request',to:'To',email:'Reply email',message:'Your message',sendMail:'Send support request',back:'Back to chat',copyMail:'Copy message',
       sendOff:'Sending support email is not available in this version. You can write and copy your message here. It won’t be sent.',
@@ -39,15 +45,6 @@
       retryExpired:'Previous delivery could not be verified. Check with support before sending the same text again.',
       privacy:'Privacy notice'}
   };
-  const faq=[
-    {pattern:/tablet|parmak izi|fingerprint|unlock|kilit|codlab|oyun|game|notes|notlar|tasks|takvim|calendar|saat|clock/,tr:'Ana sayfadaki Tablet’i aç ve ekrandaki kilit düğmesine dokun. Parmak izi görüntüsü bir animasyondur; kimlik doğrulaması e-posta hesabıyla yapılır. Tablet içinden Notlar, Takvim ve diğer uygulamalara ulaşabilirsin. QuaTro CodLab Lite için kilit ekranında ayrıca hesapsız deneme bağlantısı bulunur.',en:'Open Tablet on the homepage and tap the lock screen. The fingerprint graphic is an animation; your email account handles sign-in. Notes, Calendar and other tools are inside the tablet. QuaTro CodLab Lite also has a no-account shortcut on the lock screen.',href:'#tablet',trLink:'Tablete git',enLink:'Go to Tablet'},
-    {pattern:/hesap|account|giris|sign in|kaydol|kayit|register|sifre|password|verification|dogrulama|otp|kodum|email code/,tr:'Tablet veya telefonu açıp giriş panelinden kayıt olabilir veya e-postanla giriş yapabilirsin. Doğrulama e-postası gelmediyse spam klasörünü kontrol et. Şifre yenileme seçeneğini giriş panelinde bulabilirsin. Buraya şifreni veya doğrulama kodunu yazma.',en:'Open the tablet or phone to register or sign in from its account panel. If the verification message is missing, check your spam folder. Password reset is available from the sign-in panel. Don’t share your password or verification code here.',href:'#tablet',trLink:'Giriş paneline git',enLink:'Go to the sign-in panel'},
-    {pattern:/blog|yazi|article|topluluk|community|reading|okuma/,tr:'Blog’u tablet ana ekranından açabilirsin. Yazı okumak ve varsa açık olan topluluk alanını kullanmak aynı şey değildir; topluluk için doğrulanmış bir hesap gerekebilir.',en:'Open Blog from the tablet home screen. Reading articles and using community features are separate; if enabled, community features may require a verified account.',href:'#blog',trLink:'Blog’a git',enLink:'Go to Blog'},
-    {pattern:/telefon|phone|contact|iletisim|linkedin|github|instagram|ulas|ulasim|reach|get in touch/,tr:'Ana sayfadaki Telefon / İletişim bağlantısı, portföydeki iletişim telefonunu açar. Burada yayınlanmış iletişim ve sosyal bağlantıları bulabilirsin.',en:'The homepage Phone / Contact link takes you to the portfolio phone, where you can find the posted contact and social links.',href:'#cp-screen',trLink:'Telefona git',enLink:'Go to Phone'},
-    {pattern:/ayar|setting|tema|theme|language|dil|gizlilik|privacy|kvkk|izin|consent/,tr:'Üstteki dümenin Ayarlar kolu site dili, tema ve gizlilik tercihlerini açar. Tablet ve telefonun görünüm ayarları da kendi uygulamalarında bulunur.',en:'Use the helm’s Settings arm for site language, theme and privacy preferences. The tablet and phone also have their own appearance settings.',href:'/yasal/cihaz-tercihleri/',trLink:'Gizlilik tercihleri hakkında',enLink:'Read about privacy preferences'}
-  ];
-  const unresolved=/cozulmedi|cozmedi|ise yaramadi|yardimci olmadi|destek|ulasamiyorum|hala olmuyor|unresolved|support|did not help|didn.t help|still (?:not working|broken)|not solved|need (?:more )?help/;
-  const normalize=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const redact=s=>s.replace(/[\w.!#$%&'*+\/=?^\x60{|}~-]+@[\w.-]+\.[a-z]{2,}/gi,'[email omitted]');
   const language=()=>document.documentElement.lang.startsWith('en')?'en':'tr';
   const el=(tag,attrs={},...items)=>{
@@ -60,25 +57,18 @@
     const b=el('button',{type:'button',...attrs},text);
     if(fn)b.addEventListener('click',fn);return b;
   };
-  const icon=()=>{
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
-    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
-    path.setAttribute('d','M20.5 11.6a7.7 7.7 0 0 1-7.8 7.5c-.8 0-1.6-.1-2.2-.3l-4.2 1 .9-3.1a7.2 7.2 0 0 1-2.2-5.1 7.7 7.7 0 0 1 7.8-7.5c4.3 0 7.7 3.4 7.7 7.5ZM9 12h7m-7-3h5');
-    path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');
-    svg.append(path);return svg;
-  };
+  function mascot(cls){return el('img',{class:cls,src:'/img/quatro-mascot.svg',alt:'',width:84,height:117,decoding:'async'});}
   const launcher=button('',toggle,{id:'gk-help-launch','aria-haspopup':'dialog','aria-expanded':'false','aria-controls':'gk-help-panel'});
-  launcher.append(icon(),el('span',{class:'gkh-launch-label'}));
+  launcher.append(el('span',{class:'gkh-launch-label'}),mascot('gkh-launch-mascot'));
   const panel=el('dialog',{id:'gk-help-panel','aria-labelledby':'gk-help-title'});
   document.body.append(launcher,panel);
   let log=[],order=0,lastTopic='',offer=false,waiting=false,view='chat',generation=0,draft={email:'',message:''},replyTouched=false;
   let supportStatus='',sending=false,authAvailable=false,mailAttempt=null,sendEpoch=0;
   const inFlight=new Set();
   function entry(role,content,link=null){log.push({id:++order,role,content,link});if(log.length>30)log.shift();}
-  function makeOffer(text){entry('assistant',text);offer=true;}
   function setLauncher(){
     const L=copy[language()];
-    launcher.setAttribute('aria-label',L.open);launcher.querySelector('.gkh-launch-label').textContent=L.title;
+    launcher.setAttribute('aria-label',L.open);launcher.querySelector('.gkh-launch-label').textContent=L.bubble;
   }
   setLauncher();
   function toggle(){
@@ -94,7 +84,7 @@
     launcher.focus({preventScroll:true});
   });
   panel.addEventListener('click',event=>{
-    const link=event.target.closest('.gkh-stream a[href]');
+    const link=event.target.closest('.gkh-stream a[href], .gkh-unavailable a[href]');
     if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const url=new URL(link.href,location.href);
     if(url.origin!==location.origin)return;
@@ -117,7 +107,7 @@
     const lang=language(),L=copy[lang];
     const heading=el('h2',{id:'gk-help-title',tabindex:-1},view==='support'?L.formTitle:L.title);
     const close=button('×',()=>panel.close(),{class:'gkh-icon','aria-label':L.close});
-    const head=el('header',{class:'gkh-head'},el('div',{},el('p',{},L.subtitle),heading),close);
+    const head=el('header',{class:'gkh-head'},mascot('gkh-head-mascot'),el('div',{class:'gkh-heading'},el('p',{},L.subtitle),heading),close);
     panel.replaceChildren(head,view==='support'?supportPane(L,lang):chatPane(L,lang));
     if(focus==='title')heading.focus({preventScroll:true});
     else if(focus==='input')panel.querySelector('.gkh-input')?.focus({preventScroll:true});
@@ -144,7 +134,14 @@
     if(near||start||offer)stream.scrollTop=stream.scrollHeight;
   }
   function chatPane(L,lang){
-    const shortcuts=el('div',{class:'gkh-shortcuts'},L.ui.map(q=>button(q,()=>ask(q))));
+    const member=window.GKDeviceAuth?.session()?.kind==='member';
+    if(!canChat||!member){
+      const href=canChat?'#tablet':'#cp-screen',label=canChat?L.tablet:L.contact;
+      return el('div',{class:'gkh-unavailable'},mascot('gkh-welcome-mascot'),
+        el('p',{role:'status'},canChat?L.signIn:L.offline),el('a',{href},label));
+    }
+    const clear=button(L.clear,()=>{generation++;for(const abort of inFlight)abort.abort();inFlight.clear();log=[];waiting=false;offer=false;lastTopic='';draw('input');});
+    const toolbar=el('div',{class:'gkh-toolbar'},el('p',{class:'gkh-guide'},L.playing),clear);
     const stream=el('ol',{class:'gkh-stream',role:'log','aria-live':'polite','aria-relevant':'additions text'});
     const input=el('textarea',{class:'gkh-input',name:'message','aria-label':L.ask,placeholder:L.ask,rows:2,maxlength:800,autocomplete:'off'});
     const submit=el('button',{type:'submit',class:'gkh-primary'},L.send);
@@ -152,8 +149,8 @@
     form.addEventListener('submit',e=>{e.preventDefault();if(!waiting&&input.value.trim()){const question=input.value;input.value='';ask(question);}});
     input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}});
     if(!log.length)entry('assistant',L.intro);
-    const wrap=el('div',{class:'gkh-content'},el('p',{class:'gkh-guide'},L.playing),shortcuts,stream,form,
-      el('p',{class:'gkh-privacy'},canChat?L.network+' '+L.secret:L.secret));
+    const wrap=el('div',{class:'gkh-content'},toolbar,stream,
+      el('p',{class:'gkh-privacy'},L.network+' '+L.secret+' ',el('a',{href:lang==='en'?'/yasal/#english':'/yasal/'},L.privacy)),form);
     queueMicrotask(paintLog);
     return wrap;
   }
@@ -178,14 +175,11 @@
   async function ask(raw){
     if(waiting||view!=='chat')return;
     const msg=String(raw).trim().slice(0,800);if(!msg)return;
-    const lang=language(),L=copy[lang],expanded=normalize(msg);
+    if(!canChat||window.GKDeviceAuth?.session()?.kind!=='member')return;
+    const lang=language(),L=copy[lang];
     const history=log.filter(row=>row.content).slice(-6).map(({role,content})=>({role,content:redact(content).slice(0,500)}));
     entry('user',msg);offer=false;
-    if(unresolved.test(expanded)){if(!lastTopic)lastTopic=msg;makeOffer(L.unresolved);paintLog();return;}
     lastTopic=msg;
-    const answer=faq[1].pattern.test(expanded)?faq[1]:faq.find(x=>x.pattern.test(expanded));
-    if(answer){entry('assistant',answer[lang],{href:answer.href,label:answer[lang+'Link']});paintLog();return;}
-    if(!canChat||window.GKDeviceAuth?.session()?.kind!=='member'){makeOffer(L.unknown);paintLog();return;}
     const marker=generation;
     waiting=true;paintLog();
     try {
@@ -196,7 +190,7 @@
       if(typeof result.answer==='string'&&result.answer.trim())entry('assistant',result.answer.trim().slice(0,1800));
       else if(result.needsSupport!==true)throw Error('invalid answer');
       if(result.needsSupport===true)offer=true;
-    }catch{if(marker===generation)makeOffer(L.unknown);}
+    }catch{if(marker===generation)entry('assistant',L.unknown);}
     finally{if(marker===generation){waiting=false;paintLog();}}
   }
   async function showSupport(){

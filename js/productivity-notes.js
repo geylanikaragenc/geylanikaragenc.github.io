@@ -1,4 +1,4 @@
-/* Device-local Notes and Reminders. No sync, tracking, network requests or HTML input. */
+/* Notes and Reminders: verified account text sync; attachment bytes stay in this browser. */
 (function () {
   'use strict';
   const dict = {
@@ -39,14 +39,85 @@
       request=work(tx.objectStore(store));
     });
   }
-  const list=id=>transact(id,'readonly',store=>store.getAll());
-  const save=async(id,value)=>{
-    const key=await transact(id,'readwrite',store=>store.put(value));
-    if(id==='notes'&&value.id==null)window.Achv?.unlock('quick_note');
-    if(id==='todo'&&value.done)window.Achv?.unlock('check_off');
+  // No account ever inherits legacy device data. Media is stored separately, by member and note ID.
+  const scope=()=>window.GKAccountState?window.GKAccountState.scope():'device';
+  const member=value=>typeof value==='string'&&value!==''&&value!=='device'&&value!=='loading'&&value!=='unknown';
+  let lastScope=scope(),epoch=0,mediaDB;
+  function snapshot(){
+    const value=scope();
+    if(value!==lastScope){lastScope=value;epoch++;}
+    return {value,epoch};
+  }
+  const current=token=>{const now=snapshot();return now.epoch===token.epoch&&now.value===token.value;};
+  document.addEventListener('gk:account-state',snapshot);
+  function mediaTransaction(mode,work) {
+    if(!mediaDB)mediaDB=new Promise((resolve,reject)=>{
+      if(!window.indexedDB){reject(new Error('unavailable'));return;}
+      const request=indexedDB.open('gk-member-note-media-v1',1);
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('media'))request.result.createObjectStore('media');};
+      request.onblocked=()=>reject(new Error('blocked'));
+      request.onerror=()=>reject(request.error);
+      request.onsuccess=()=>{const connection=request.result;connection.onversionchange=()=>{connection.close();mediaDB=null;};resolve(connection);};
+    }).catch(error=>{mediaDB=null;throw error;});
+    return mediaDB.then(connection=>new Promise((resolve,reject)=>{
+      const tx=connection.transaction('media',mode),request=work(tx.objectStore('media'));
+      tx.oncomplete=()=>resolve(request.result);
+      tx.onabort=tx.onerror=()=>reject(tx.error||request.error||new Error('media'));
+    }));
+  }
+  const str=(value,max)=>typeof value==='string'?value.slice(0,max):'';
+  function record(kind,value) {
+    if(!value||typeof value.id!=='string'||!/^[-a-z0-9]{16,60}$/i.test(value.id))return null;
+    const base={id:value.id,updated:Number.isFinite(value.updated)?value.updated:0};
+    return kind==='todo'?{...base,text:str(value.text,220),done:value.done===true}
+      :{...base,title:str(value.title,140),body:str(value.body,12000)};
+  }
+  function readSynced(kind,token) {
+    if(!member(token.value)||!current(token))return [];
+    const result=window.GKAccountState.get(kind,'data',[]);
+    return Array.isArray(result)?result.map(v=>record(kind,v)).filter(Boolean):[];
+  }
+  const mediaKey=(token,id)=>[token.value,id];
+  function pictures(list){return Array.isArray(list)?list.filter(blob=>blob instanceof Blob&&photoFormat(blob)&&blob.size<=6*1024*1024).slice(0,4):[];}
+  async function list(kind,token=snapshot()) {
+    if(token.value==='device')return transact(kind,'readonly',store=>store.getAll());
+    const items=readSynced(kind,token);
+    if(kind==='todo')return items;
+    const loaded=await Promise.all(items.map(async note=>({...note,images:await mediaTransaction('readonly',store=>store.get(mediaKey(token,note.id))).then(pictures).catch(()=>[])})));
+    return current(token)?loaded:[];
+  }
+  function changed(){document.dispatchEvent(new Event('gk:productivity-changed'));}
+  function saveSynced(kind,values,token) {
+    if(!member(token.value)||!current(token)||window.GKAccountState.set(kind,'data',values)===false)throw Error('storage');
+  }
+  async function save(kind,value,token) {
+    if(!current(token))throw Error('scope');
+    let key;
+    if(token.value==='device')key=await transact(kind,'readwrite',store=>store.put(value));
+    else {
+      if(!member(token.value))throw Error('scope');
+      key=value.id??crypto.randomUUID();
+      const payload=record(kind,{...value,id:key});
+      if(!payload)throw Error('record');
+      const images=kind==='notes'?pictures(value.images):[];
+      if(images.length)await mediaTransaction('readwrite',store=>store.put(images,mediaKey(token,key)));
+      if(!current(token))throw Error('scope');
+      const items=readSynced(kind,token),index=items.findIndex(entry=>entry.id===key);
+      if(index<0)items.push(payload);else items[index]=payload;
+      // Payload is explicitly projected by record(), never the original object with blobs.
+      saveSynced(kind,items,token);changed();
+      if(kind==='notes'&&!images.length)void mediaTransaction('readwrite',store=>store.delete(mediaKey(token,key))).catch(()=>{});
+    }
+    if(current(token)&&kind==='notes'&&value.id==null)window.Achv?.unlock('quick_note');
+    if(current(token)&&kind==='todo'&&value.done)window.Achv?.unlock('check_off');
     return key;
-  };
-  const del=(id,key)=>transact(id,'readwrite',store=>store.delete(key));
+  }
+  async function del(kind,key,token) {
+    if(!current(token))throw Error('scope');
+    if(token.value==='device')return transact(kind,'readwrite',store=>store.delete(key));
+    saveSynced(kind,readSynced(kind,token).filter(item=>item.id!==key),token);changed();
+    if(kind==='notes')void mediaTransaction('readwrite',store=>store.delete(mediaKey(token,key))).catch(()=>{});
+  }
   function el(tag, attrs={}, ...items) {
     const node=document.createElement(tag);
     for(const [k,v] of Object.entries(attrs)) if(v!==null&&v!==false&&v!==undefined)node.setAttribute(k,v===true?'':v);
@@ -76,26 +147,27 @@
     if(id!=='notes' && id!=='todo')return false;
     const old=renders.get(root);
     if(old)old.dispose();
-    const L=dict[locale==='en'?'en':'tr'];
+    const token=snapshot(),en=locale==='en',L=dict[en?'en':'tr'];
     const notice=el('div',{class:'gkp-status',role:'status','aria-live':'polite'});
     const panel=el('div',{class:'gkp-pane'});
     const shell=el('section',{class:'gkp-app gkp-'+id,'aria-label':L[id],lang:locale==='en'?'en':'tr'},
-      el('header',{class:'gkp-head'},el('div',{},el('p',{class:'gkp-eyebrow'},id==='notes'?L.desk:L.taskDesk),el('h2',{},L[id])),el('small',{class:'gkp-local'},L.local)),notice,panel);
+      el('header',{class:'gkp-head'},el('div',{},el('p',{class:'gkp-eyebrow'},id==='notes'?L.desk:L.taskDesk),el('h2',{},L[id])),el('small',{class:'gkp-local'},token.value==='device'?L.local:(en?'Saved to your account':'Hesabına kaydedilir'))),
+      member(token.value)&&id==='notes'?el('p',{class:'gkp-local gkp-media-disclosure'},en?'Photos stay in this browser and do not sync.':'Fotoğraflar yalnızca bu tarayıcıda kalır, eşitlenmez.'):null,notice,panel);
     root.replaceChildren(shell);
     let data=[], version=0, chosen=null, edit=null, query='', filter='all', taskEdit=null, confirmTarget=null, showSearch=false, addingTask=false;
     let memoUrls=[];
     function freePictures() { memoUrls.forEach(URL.revokeObjectURL);memoUrls=[]; }
     const state={dispose(){version++;freePictures();unobserve.disconnect();}};
-    const live=()=>renders.get(root)===state && shell.parentNode===root && shell.isConnected;
+    const live=()=>current(token)&&renders.get(root)===state&&shell.parentNode===root&&shell.isConnected;
     const unobserve=new MutationObserver(()=>{if(!shell.isConnected)state.dispose();});
     unobserve.observe(document,{childList:true,subtree:true});
     renders.set(root,state);
     const setNotice=txt=>{if(live())notice.textContent=txt;};
-    const sorted=()=>data.slice().sort((a,b)=>b.updated-a.updated || b.id-a.id);
+    const sorted=()=>data.slice().sort((a,b)=>b.updated-a.updated || String(b.id).localeCompare(String(a.id)));
     async function refresh() {
       const now=++version;
       try {
-        const result=await list(id);
+        const result=await list(id,token);
         if(live() && now===version){data=result;draw();}
       } catch { if(live() && now===version){panel.replaceChildren(prompt(L.storageError),button(L[id],refresh));setNotice('');} }
     }
@@ -208,7 +280,7 @@
         const fields={title:title.value.trim(),body:body.value.trim(),images:draft.images.slice(),updated:Date.now()};
         if(!fields.title&&!fields.body&&!fields.images.length)return setNotice(L.required);
         if(draft.base!==null)fields.id=draft.base;
-        change(submit,()=>save(id,fields),key=>{chosen=key;edit=null;},L.success,'.gkp-note-title');
+        change(submit,()=>save(id,fields,token),key=>{chosen=key;edit=null;},L.success,'.gkp-note-title');
       });
       form.append(el('label',{class:'gkp-paper-title'},el('span',{class:'gkp-visually-hidden'},L.title),title),
         el('label',{class:'gkp-paper-body'},el('span',{class:'gkp-visually-hidden'},L.body),body),file);
@@ -221,7 +293,7 @@
         el('div',{class:'gkp-page-meta'},el('small',{},new Date(note.updated).toLocaleDateString(locale==='en'?'en':'tr',{dateStyle:'medium'}))),
         el('h3',{tabindex:'-1',class:'gkp-note-title'},note.title||L.untitled),
         note.body?el('p',{class:'gkp-note-text'},note.body):null,photos(note.images||[],false),
-        confirmTarget===note.id?confirmRow(note.title||L.untitled,()=>del(id,note.id)):
+        confirmTarget===note.id?confirmRow(note.title||L.untitled,()=>del(id,note.id,token)):
           el('div',{class:'gkp-paper-tools'},row(button('← '+L.backNotes,goNotes,'gkp-back'),button(L.remove,()=>{confirmTarget=note.id;draw();panel.querySelector('.gkp-confirm button')?.focus();},'gkp-danger')),
           button(L.edit,()=>{edit={base:note.id,title:note.title,body:note.body,images:[...(note.images||[])]};draw();panel.querySelector('.gkp-input-title')?.focus();},'gkp-major')));
     }
@@ -241,7 +313,7 @@
         const text=input.value.trim();
         if(!text){input.focus();return;}
         const fields=editing?{...task,text,updated:Date.now()}:{text,done:false,updated:Date.now()};
-        change(submit,()=>save(id,fields),()=>{taskEdit=null;addingTask=false;},L.success,'.gkp-add-task');
+        change(submit,()=>save(id,fields,token),()=>{taskEdit=null;addingTask=false;},L.success,'.gkp-add-task');
       });
       return form;
     }
@@ -249,9 +321,9 @@
       const item=el('li',{class:'gkp-task-item'+(task.done?' gkp-done':''),'data-task-id':task.id});
       if(task.id===taskEdit){item.append(taskForm(task));return item;}
       const check=el('input',{type:'checkbox',checked:task.done});
-      check.addEventListener('change',()=>{const done=check.checked;check.checked=task.done;change(check,()=>save(id,{...task,done,updated:Date.now()}),()=>{},L.success,'[data-task-id="'+task.id+'"] input');});
+      check.addEventListener('change',()=>{const done=check.checked;check.checked=task.done;change(check,()=>save(id,{...task,done,updated:Date.now()},token),()=>{},L.success,'[data-task-id="'+task.id+'"] input');});
       item.append(el('label',{class:'gkp-task-check'},check,el('span',{},task.text)));
-      if(confirmTarget===task.id){item.append(confirmRow(task.text,()=>del(id,task.id)));return item;}
+      if(confirmTarget===task.id){item.append(confirmRow(task.text,()=>del(id,task.id,token)));return item;}
       item.append(row(button(L.edit,()=>{taskEdit=task.id;confirmTarget=null;draw();panel.querySelector('li .gkp-task-form input')?.focus();}),button(L.remove,()=>{confirmTarget=task.id;draw();},'gkp-danger')));
       return item;
     }
@@ -274,11 +346,19 @@
       panel.replaceChildren(el('div',{},el('div',{class:'gkp-task-summary'},progress,addingTask?null:open),addingTask?tray:null,pills,checklist));
     }
     function draw() {if(!live())return;freePictures();id==='notes'?drawNotes():drawTodo();}
-    panel.append(prompt(L.loading));refresh();return true;
+    panel.append(prompt(L.loading));
+    if(token.value==='device'||member(token.value))refresh();
+    return ()=>{state.dispose();if(renders.get(root)===state)renders.delete(root);};
   }
   async function widgetSummary(){
-    const [notesCount,tasks]=await Promise.all([transact('notes','readonly',store=>store.count()),list('todo')]);
-    return {notes:notesCount,todo:tasks.filter(task=>!task.done).length};
+    const token=snapshot();
+    if(token.value!=='device'){
+      if(!member(token.value))return {};
+      const tasks=readSynced('todo',token),notes=readSynced('notes',token);
+      return {notes:notes.length,todo:tasks.filter(task=>!task.done).length,todoTotal:tasks.length};
+    }
+    const [notesCount,tasks]=await Promise.all([transact('notes','readonly',store=>store.count()),list('todo',token)]);
+    return current(token)?{notes:notesCount,todo:tasks.filter(task=>!task.done).length,todoTotal:tasks.length}:{};
   }
   window.GKProductivityNotes={render,widgetSummary};
 }());

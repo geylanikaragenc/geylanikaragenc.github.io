@@ -10,8 +10,16 @@
   const sstore = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  let lang = store('lang') === 'en' ? 'en' : 'tr';
-  let tabletLang = store('gk_tablet_lang') === 'en' ? 'en' : 'tr';
+  const languageKeys={siteLang:'lang',tabletLang:'gk_tablet_lang'};
+  function languagePreference(key, value) {
+    const account=window.GKAccountState, scope=account ? account.scope() : 'device';
+    if(scope==='device')return store(languageKeys[key],value);
+    if(!scope)return null;
+    if(value===undefined)return account.get('preferences',key,'tr');
+    return account.set('preferences',key,value);
+  }
+  let lang = languagePreference('siteLang') === 'en' ? 'en' : 'tr';
+  let tabletLang = languagePreference('tabletLang') === 'en' ? 'en' : 'tr';
   const phrase = (language,k) => (I18N[language] && I18N[language][k]) || I18N.tr[k] || k;
   const t = k => phrase(lang,k);
   const tt = k => phrase(tabletLang,k);
@@ -35,23 +43,30 @@
     const md = $('meta[name="description"]');
     if (md) md.setAttribute('content', t('meta.desc'));
   }
-  function setLang(l) {
+  function setLang(l, persist=true) {
     lang = l;
-    store('lang', l);
+    if(persist)languagePreference('siteLang',l);
     applyI18n();
     renderTicker();
     updateClock();
     if (termBuilt) { const keep = termOpen; const draft = $('#post-text') ? $('#post-text').value : ''; termBuilt = false; if (keep) { buildTerm(); showPanel(); if ($('#post-text')) $('#post-text').value = draft; } }
   }
-  function setTabletLang(language) {
+  function setTabletLang(language, persist=true) {
     const next = language === 'en' ? 'en' : 'tr';
     if (next === tabletLang) return;
     tabletLang = next;
-    store('gk_tablet_lang',next);
+    if(persist)languagePreference('tabletLang',next);
     applyI18n();
     renderSkills(); renderCourses(); renderBlog(); renderTicker(); placeTimeline(); updateClock(); tbRefresh();
   }
   $('#lang-btn').addEventListener('click', () => setLang(lang === 'tr' ? 'en' : 'tr'));
+  function rereadLanguages() {
+    const wanted=languagePreference('siteLang') === 'en' ? 'en' : 'tr';
+    if(wanted!==lang)setLang(wanted,false);
+    setTabletLang(languagePreference('tabletLang'),false);
+  }
+  document.addEventListener('gk:account-state',rereadLanguages);
+  document.addEventListener('gk:device-session',()=>queueMicrotask(rereadLanguages));
 
   /* ---------- saat ---------- */
   const clock = $('#clock');
@@ -212,6 +227,7 @@
     soft: SV('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>'),
     studio: '<b class="ic-q" aria-hidden="true">Q</b>',
     quatro: SV('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M8 10l2 2-2 2M12 14h4"/>'),
+    maestro: SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4M10 9l5 3-5 3z"/>'),
     codlab: SV('<path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/><circle cx="12" cy="12" r="1.5"/>'),
     store: SV('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
     tablepay: SV('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 21v-3"/>'),
@@ -237,8 +253,8 @@
     return line.length > 24 ? line.slice(0, 23).trim() + '…' : line;
   };
   const projectApps = () => [
-    { id:'codlab-lite', name:'QuaTro CodLab Lite', ic:'<img class="tb-official-mark" src="img/quatro-codlab-icon-192.png" alt="">', c:PAL[2] },
-    { id:'quatro', name:tt('portfolio.quatro'), ic:IC.quatro, c:PAL[0] }
+    { id:'quatro', name:tt('portfolio.quatro'), ic:IC.quatro, c:PAL[0] },
+    { id:'emre-maestro', name:tt('portfolio.maestro'), ic:IC.maestro, c:PAL[2] }
   ];
   function folderApps(f) {
     if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: tt('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] }));
@@ -427,8 +443,7 @@
       return '<button class="tb-fold" type="button" data-folder="' + f + '" style="--g1:' + FCOL[f][0] + ';--g2:' + FCOL[f][1] + '">' +
         '<span class="tb-fbox">' + apps.slice(0, 4).map(a => glyph(a, 'tb-mini')).join('') + (n ? '<b class="tb-badge">' + n + '</b>' : '') + '</span>' +
         '<span class="tb-name">' + esc(tt(FNAME[f])) + '</span></button>';
-    }).join('') + '</div>' + group('widgets', en ? 'Tablet widgets' : 'Tablet widget’ları') +
-      Productivity.tabletWidgetMarkup(tabletLang, esc) + '</div>' + group('apps', en ? 'Apps' : 'Uygulamalar') +
+    }).join('') + '</div>' + group('apps', en ? 'Apps' : 'Uygulamalar') +
       homeApps().filter(a => !a.id.startsWith('utility-')).map(a =>
       '<button class="tb-fold" type="button" data-home-app="' + a.id + '">' +
       glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>'
@@ -442,6 +457,7 @@
       glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>').join('');
   }
   function openFolder(f, scroll) {
+    Productivity.closeTabletDrawer();
     if (curApp) closeApp();
     curFolder = f; renderFolder();
     if (window.Achv) Achv.track('folders', f, FOLDERS.length, 'explorer', FOLDERS);
@@ -462,10 +478,10 @@
   }
   function appName(f, id) { const a = (isHomeApp(f) ? homeApps() : f === 'projeler' ? projectApps() : folderApps(f)).find(x => x.id === id); return a ? a.name : tt(FNAME[f]); }
   function openApp(f, id, scroll) {
+    Productivity.closeTabletDrawer();
     if (f==='projeler' && !projectApps().some(a=>a.id===id)) {
       setHash('projeler');openFolder('projeler',scroll);return;
     }
-    if (f === 'projeler' && id === 'codlab-lite') { setHash('codlab-lite'); openApp('codlab-lite','codlab-lite',scroll); return; }
     if (f === 'codlab-lite' && !tbScreen.classList.contains('unlocked')) return;
     if (f === 'blog' && id === 'giris') { openFolder('blog', false); location.hash = 'terminal'; return; }
     if (curApp && curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
@@ -485,6 +501,7 @@
       renderBlog(); loadPosts();
     }
     showPart(sec, id);
+    if(f==='blog')paintBlogResume();
     tbHome.hidden = true; tbFolder.hidden = true; tbApp.hidden = false;
     tablet.classList.add('in-app'); tablet.classList.remove('in-folder');
     tbTitle.textContent = appName(f, id); labelAppBack(f);
@@ -507,14 +524,16 @@
     if (scroll) showTablet();
   }
   function goHome() {
+    Productivity.closeTabletDrawer();
     if (curApp) closeApp();
     curFolder = null; target = null;
     tbFolder.hidden = true; tbHome.hidden = false; tablet.classList.remove('in-folder', 'in-app');
+    Productivity.paintTabletWidgets();
   }
   function goBack() {
     if (curApp && isHomeApp(curFolder)) {
       const app = curFolder;
-      setHash('tablet'); goHome(); focusQ($('[data-home-app="' + app + '"]', tbGrid));
+      setHash('tablet'); goHome(); focusQ($('[data-home-app="' + app + '"]', tbScreen)||$('[data-tablet-dock="' + app.slice(8) + '"]',tbScreen));
     } else if (curApp) { const f = curFolder; setHash(f); openFolder(f); }
     else if (curFolder) { setHash('tablet'); goHome(); focusQ($('.tb-fold', tbGrid)); }
   }
@@ -534,6 +553,12 @@
   const tabletNavigation=window.GKDeviceNavigation.install({
     screen:tbScreen,button:$('#tb-homebar'),language:$('#tablet-dev'),
     home:()=>{goHome();setHash('tablet');focusQ($('.tb-fold',tbGrid));}
+  });
+  $('.tb-status-tools',tbScreen).addEventListener('click',e=>{
+    const shortcut=e.target.closest('[data-home-app]');
+    if(!shortcut||!tbScreen.classList.contains('unlocked'))return;
+    const id=shortcut.dataset.homeApp;
+    setHash(id);openApp(id,id);
   });
   tbGrid.addEventListener('click', e => {
     const studio=e.target.closest('.tb-web-app');
@@ -569,6 +594,39 @@
   });
   arrowNav(tbGrid, '.tb-fold'); arrowNav(tfGrid, '.tf-app');
   renderHome();
+
+  const accountBanner=$('#tb-account-sync'),accountRetry=$('#tb-account-sync-retry');
+  const syncWords={
+    tr:{loading:'Hesabındaki veriler yükleniyor…',network:'Hesap eşitlemesi tamamlanamadı.',conflict:'Başka bir oturum aynı veriyi güncelledi. Bu oturumdaki değişiklikler kaydedilmedi.',limit:'Bu kayıt eşitleme sınırını aştı.',retry:'Yeniden dene'},
+    en:{loading:'Loading your saved account data…',network:'Account sync could not finish.',conflict:'Another session changed the same data. Changes in this session weren’t saved.',limit:'This record exceeded the sync limit.',retry:'Try again'}
+  };
+  document.addEventListener('gk:account-state-status',({detail})=>{
+    const kind=detail?.kind, words=syncWords[tabletLang];
+    accountBanner.hidden=!words[kind];
+    $('#tb-account-sync-text').textContent=words[kind]||'';
+    accountRetry.textContent=words.retry;
+    accountRetry.hidden=kind!=='network';
+  });
+  accountRetry.addEventListener('click',()=>window.GKAccountState?.retry());
+  const storyId=id=>typeof id==='string'&&/^[\w-]{1,100}$/u.test(id);
+  function paintBlogResume(){
+    const box=$('#blog-resume'),link=$('#blog-resume-open'),clear=$('#blog-resume-clear');
+    const id=window.GKDeviceAuth.session()?.kind==='member'&&window.GKAccountState?.get('blog','lastArticle','');
+    const visible=curFolder==='blog'&&curApp==='hepsi'&&storyId(id);
+    box.hidden=!visible;
+    if(visible){
+      link.href='#yazi-'+encodeURIComponent(id);
+      link.textContent=tabletLang==='en'?'Resume your last article':'Son okuduğun yazıya dön';
+      clear.textContent=tabletLang==='en'?'Clear':'Temizle';
+    }else{link.removeAttribute('href');link.textContent='';clear.textContent='';}
+  }
+  $('#blog-resume-clear').addEventListener('click',()=>{
+    if(window.GKAccountState?.remove('blog','lastArticle'))paintBlogResume();
+  });
+  document.addEventListener('gk:account-state',()=>{
+    if(curFolder==='blog'&&curApp)renderBlog();
+    else paintBlogResume();
+  });
 
   /* ---------- blog (tablette) ---------- */
   function renderBlog() {
@@ -620,6 +678,9 @@
     const readerNav = $('#bl-reader-nav');
     readerNav.setAttribute('data-part', selected || '_reader');
     readerNav.hidden = !selected;
+    if(selected&&state==='ok'&&posts.length&&storyId(selected)&&window.GKDeviceAuth.session()?.kind==='member')
+      window.GKAccountState?.set('blog','lastArticle',selected);
+    paintBlogResume();
     renderHome();
     if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
   }
@@ -864,11 +925,34 @@
     $('#addkey-btn').hidden = !PasskeyBlog.supported();
     b.hidden = PasskeyBlog.accountOnly === true;
   }
-  function showPanel() {
-    if (!PasskeyBlog.session.get()) { showLogin(); return; }
-    PasskeyBlog.status().then(s => { applyStatus(s); if (s.session) { showCompose(); refreshMine(); } else { PasskeyBlog.session.clear(); showLogin(); } })
-      .catch(e => { log('[HATA] ' + errMsg(e), 'err'); showLogin(); });
+  let editorViewSequence=0;
+  async function showPanel() {
+    const view=++editorViewSequence;
+    const stillOpen=()=>termOpen&&view===editorViewSequence;
+    try{
+      if(!PasskeyBlog.session.get()&&!await PasskeyBlog.useDeviceMember()){
+        if(stillOpen())showLogin();
+        return;
+      }
+      if(!stillOpen())return;
+      const status=await PasskeyBlog.status();
+      if(!stillOpen())return;
+      applyStatus(status);
+      if(status.session){showCompose();refreshMine();}
+      else{PasskeyBlog.session.clear();showLogin();}
+    }catch(error){
+      if(stillOpen()){PasskeyBlog.session.clear();log('[HATA] '+errMsg(error),'err');showLogin();}
+    }
   }
+  document.addEventListener('gk:device-session',()=>{
+    if(!termBuilt||!termOpen||PasskeyBlog.session.get())return;
+    if(!$('#compose-form').hidden){
+      $('#post-text').value='';
+      $('#post-count').textContent='0 '+t('term.chars');
+      $('#compose-form').hidden=true;
+    }
+    void showPanel();
+  });
   function setBusy(b) {
     $$('#compose-form button, #login-form button, #setpw-form button', term).forEach(x => { x.disabled = b; });
     if (!b && $('#pw-in')) setFpLabel();
@@ -919,7 +1003,7 @@
   function closeTerm(fromRoute) {
     if (!termOpen) return;
     GKPassword.mask(term);
-    term.hidden = true; termOpen = false; document.body.style.overflow = '';
+    ++editorViewSequence; term.hidden = true; termOpen = false; document.body.style.overflow = '';
     if (!fromRoute && ['#terminal','#blog/giris'].includes(location.hash)) clearHash();
     if (termOpener && termOpener.focus) termOpener.focus();
   }

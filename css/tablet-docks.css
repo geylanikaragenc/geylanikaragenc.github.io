@@ -1,0 +1,105 @@
+/* Tablet home: clock and calendar move into the status line, and the two personal
+   tools open at the corresponding screen edge. No styles apply to the phone. */
+#tablet-dev .tb-status-tools {display:none;min-width:0;align-items:center;gap:6px}
+#tablet-dev .tb-screen.unlocked:has(>.tb-app[hidden]):has(>.tb-folder[hidden]) .tb-status-tools {display:flex}
+#tablet-dev .tb-screen.unlocked:has(>.tb-app[hidden]):has(>.tb-folder[hidden]) #tb-time {display:none}
+#tablet-dev .tb-status-widget {
+  display:inline-flex;min-width:0;min-height:44px;align-items:center;gap:6px;padding:3px 8px;text-align:start;
+  border:1px solid color-mix(in srgb,var(--atelier-edge) 58%,transparent);border-radius:9px;
+  background:color-mix(in srgb,var(--atelier-raised) 60%,var(--atelier-screen));color:var(--atelier-ink);
+  font:700 .92rem/1.12 var(--disp,system-ui);cursor:pointer
+}
+#tablet-dev .tb-status-widget svg {width:15px;height:15px;flex:none;color:var(--atelier-accent)}
+#tablet-dev .tb-status-widget b {display:block;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tablet-dev .tb-status-widget small {display:block;color:var(--atelier-muted);font:550 .69rem/1.18 var(--sans,system-ui)}
+#tablet-dev .tb-status-tools .tb-status-widget:hover {border-color:var(--atelier-accent)}
+#tablet-dev :is(.tb-status-widget,.tb-side-rail,.tb-drawer-close):focus-visible {
+  outline:2px solid var(--atelier-focus,var(--atelier-accent));outline-offset:-3px
+}
+#tablet-dev .tb-side-rail {
+  --rail-tone:#ea62aa;--rail-dark:#581d46;
+  position:absolute;z-index:9;inset-block-start:50%;inset-inline-start:0;transform:translateY(-50%);
+  width:44px;min-height:134px;height:min(36%,178px);padding:8px 4px 8px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1px solid color-mix(in srgb,var(--rail-tone) 48%,var(--atelier-screen));border-inline-start:0;border-radius:0 17px 17px 0;
+  color:var(--rail-tone);background:linear-gradient(140deg,color-mix(in srgb,var(--rail-dark) 42%,var(--atelier-screen)),var(--atelier-screen));
+  box-shadow:2px 6px 19px #0b102144;cursor:pointer
+}
+#tablet-dev .tb-side-rail[data-tablet-dock=notes] {
+  --rail-tone:#ffb460;--rail-dark:#593514;
+  inset-inline:auto 0;padding-inline:4px 2px;border-inline-start:1px solid color-mix(in srgb,var(--rail-tone) 48%,var(--atelier-screen));border-inline-end:0;
+  border-radius:17px 0 0 17px
+}
+#tablet-dev[data-tab-theme=light] .tb-side-rail {--rail-tone:#953563;--rail-dark:#ffd8ee}
+#tablet-dev[data-tab-theme=light] .tb-side-rail[data-tablet-dock=notes] {--rail-tone:#915312;--rail-dark:#ffe7c9}
+#tablet-dev[data-tab-theme=color-access] .tb-side-rail {--rail-tone:#8ad6ff;--rail-dark:#1b3b57}
+#tablet-dev[data-tab-theme=color-access] .tb-side-rail[data-tablet-dock=notes] {--rail-tone:#ffdb7b;--rail-dark:#543b19}
+#tablet-dev .tb-side-rail svg {width:19px;height:19px;flex:none}
+#tablet-dev .tb-side-rail .tb-rail-dots {display:flex;flex-direction:column;gap:8px;align-items:center}
+#tablet-dev .tb-side-rail .tb-rail-dots:empty {display:none}
+#tablet-dev .tb-side-rail .tb-rail-dots i {display:block;width:5px;height:5px;border-radius:50%;background:currentColor}
+#tablet-dev .tb-side-rail:hover,#tablet-dev .tb-side-rail[aria-expanded=true] {border-color:var(--rail-tone);box-shadow:inset 0 0 12px color-mix(in srgb,var(--rail-tone) 19%,transparent)}
+#tablet-dev .tb-screen .tb-home {padding-inline:max(47px,var(--gk-screen-edge))}
+#tablet-dev .tb-productivity-drawer {
+  position:absolute;z-index:8;inset-block:46px 26px;inset-inline-start:43px;
+  width:min(438px,calc(100% - 86px));min-height:0;min-width:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr);
+  background:var(--atelier-screen);color:var(--atelier-ink);
+  border:1px solid var(--atelier-edge);border-radius:14px;
+  box-shadow:0 12px 36px #0b122b8c;overflow:hidden
+}
+#tablet-dev .tb-productivity-drawer[data-side=notes] {inset-inline:auto 43px}
+#tablet-dev .tb-productivity-drawer .tb-drawer-head {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px 5px 13px;
+  border-bottom:1px solid var(--atelier-edge);background:var(--atelier-surface)
+}
+#tablet-dev .tb-drawer-head h2 {margin:0;font:750 1.05rem/1.18 var(--disp,system-ui)}
+#tablet-dev .tb-drawer-close {
+  display:grid;place-items:center;min-width:44px;height:44px;padding:0;
+  border:1px solid var(--atelier-edge);border-radius:8px;background:var(--atelier-screen);
+  color:var(--atelier-accent);font:600 1.6rem/1 var(--sans,system-ui);cursor:pointer
+}
+#tablet-dev .tb-drawer-scroll {min-width:0;min-height:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y;padding:9px;scroll-padding-block:9px}
+#tablet-dev .tb-drawer-scroll .productivity-host {min-width:0;max-width:100%;color:var(--atelier-ink)}
+#tablet-dev .tb-drawer-scroll .gkp-head {display:none}
+#tablet-dev .tb-drawer-scroll .gkp-app {
+  --ink:var(--atelier-ink);--muted:var(--atelier-muted);--line:var(--atelier-edge);--accent:var(--atelier-accent);
+  --on:var(--atelier-screen);--paper:var(--atelier-surface);--base:var(--atelier-screen);--soft:var(--atelier-raised);
+  --danger:#ffaaa1;min-height:0;margin:0;
+}
+#tablet-dev[data-tab-theme=light] .tb-drawer-scroll .gkp-app {--danger:#8b2327}
+@container tablet-screen (max-width:500px) {
+  #tablet-dev .tb-screen .tb-productivity-drawer,
+  #tablet-dev .tb-screen .tb-productivity-drawer[data-side=notes] {inset-inline:4px;width:auto;border-radius:11px;z-index:10}
+  #tablet-dev .tb-status-tools {gap:4px}
+  #tablet-dev .tb-status-widget {gap:3px;padding-inline:4px;font-size:.78rem}
+  #tablet-dev .tb-status-widget svg {width:12px;height:12px}
+  #tablet-dev .tb-status-widget small {font-size:.61rem}
+  #tablet-dev .tb-screen>.tb-status {gap:5px;padding-inline-end:8px}
+  #tablet-dev #tb-grid .tb-launch-folders {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #tablet-dev #tb-grid .tb-launch-apps {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tablet-dev .tb-side-rail {width:44px}
+}
+@media (forced-colors:active) {
+  #tablet-dev .tb-side-rail {color:ButtonText;border-color:ButtonText}
+  #tablet-dev .tb-side-rail .tb-rail-dots i {forced-color-adjust:none;background:ButtonText}
+}
+@container tablet-screen (max-width:330px) {
+  #tablet-dev .tb-status-tools {margin-inline-end:5px}
+  #tablet-dev .tb-status-widget svg {display:none}
+  #tablet-dev .tb-status-widget {padding-inline:6px}
+  #tablet-dev #tb-grid .tb-launch-folders {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tablet-dev #tb-grid .tb-launch-folders .tb-name {font-size:.64rem}
+  #tablet-dev #tb-grid .tb-launch-folders [data-folder] .tb-fbox {max-width:54px}
+  #tablet-dev #tb-grid .tb-launch-apps .tb-glyph {max-width:53px}
+}
+#tablet-dev .tb-account-sync[hidden],#tablet-dev #tb-account-sync-retry[hidden],#tablet-dev .blog-resume[hidden]{display:none!important}
+#tablet-dev .tb-screen:not(.unlocked) .tb-account-sync{display:none}
+#tablet-dev .tb-account-sync{
+  position:absolute;z-index:11;inset:auto 50% 32px auto;transform:translateX(50%);width:max-content;max-width:calc(100% - 28px);
+  display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--atelier-edge);
+  border-radius:11px;background:var(--atelier-surface);color:var(--atelier-ink);font:600 .78rem/1.4 var(--sans);
+}
+#tablet-dev #tb-account-sync-retry{min-height:36px;border:1px solid var(--atelier-edge);border-radius:7px;background:var(--atelier-raised);color:var(--atelier-ink);font:inherit;cursor:pointer}
+#tablet-dev .blog-resume{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+#tablet-dev .blog-resume a{color:var(--atelier-accent);text-decoration:underline;text-underline-offset:3px}

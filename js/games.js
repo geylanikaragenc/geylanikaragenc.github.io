@@ -1,14 +1,37 @@
 /* Tabletteki Oyunlar klasörü: 8 oyun ve 2 güvenlik uygulaması. Kurallar games-core.js'te.
    Hepsi bu site için sıfırdan yazıldı; adlar, görünüm ve kod bize ait. */
 var Games = (function () {
-  var api = null, root = null, active = null;
+  var api = null, root = null, active = null, activeId = null, activeLevel, activeScope;
   var C = GamesCore;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var t = function (k) { return api ? api.t(k) : k; };
   var isEn = function () { return t('nav.lang') !== 'English'; };
   var L = function (tr, en) { return isEn() ? en : tr; };
-  var best = function (k, v) {
-    try { if (v === undefined) return Number(localStorage.getItem('gk_best_' + k)) || 0; localStorage.setItem('gk_best_' + k, String(v)); } catch (e) { return 0; }
+  var scoreIds = ['g2048','mines','sudoku','kelime','blok','yilan','xox','hafiza','oltalama'];
+  var progressScope = function () { return window.GKAccountState ? window.GKAccountState.scope() : 'device'; };
+  var progressRead = function (key, fallback, decode) {
+    var scope = progressScope();
+    try {
+      if (scope === 'device') {
+        var value = localStorage.getItem('gk_best_' + key);
+        return value == null ? fallback : decode(value);
+      }
+      return scope ? window.GKAccountState.get('games', key, fallback) : fallback;
+    } catch (_) { return fallback; }
+  };
+  var progressWrite = function (key, value, encode) {
+    var scope = progressScope();
+    if (!scope || scope !== activeScope) return;
+    try {
+      if (scope === 'device') localStorage.setItem('gk_best_' + key, encode(value));
+      else window.GKAccountState.set('games', key, value);
+    } catch (_) { /* Account adapter can signal its own status. */ }
+  };
+  var score = function (value) { return Number.isSafeInteger(value) && value >= 0 ? value : 0; };
+  var best = function (key, value) {
+    if (!scoreIds.includes(key)) return 0; // Never read or store password-tool input.
+    if (value === undefined) return score(progressRead(key, 0, Number));
+    if (Number.isSafeInteger(value) && value >= 0) progressWrite(key, value, String);
   };
   var inField = function (e) { return e.target && e.target.closest && e.target.closest('input,textarea,select'); };
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
@@ -48,7 +71,7 @@ var Games = (function () {
     old.remove();
     if (root) { var trigger = root.querySelector('[data-result]'); if (trigger) trigger.hidden = true; }
   }
-  function stop() { clearResult(); if (active && active.stop) active.stop(); active = null; }
+  function stop() { clearResult(); if (active && active.stop) active.stop(); active = null; activeId = null; activeLevel = undefined; activeScope = undefined; }
   function key(e) {
     if (resultOpen() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || inField(e)) return;
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('button,a,summary')) return;
@@ -90,7 +113,7 @@ var Games = (function () {
     return stage;
   }
   function endScreen(stage, id, score, win, msg, opts) {
-    if (!stage.isConnected || !root.contains(stage) || root.querySelector('#gm-stage') !== stage) return;
+    if (progressScope() !== activeScope || !stage.isConnected || !root.contains(stage) || root.querySelector('#gm-stage') !== stage) return;
     clearResult();
     opts = opts || {};
     var prev = Number(stage.dataset.initialBest) || 0, rec = opts.record !== false && score > prev;
@@ -133,11 +156,11 @@ var Games = (function () {
     var el = stage.querySelector(selector);
     if (el) el.textContent = best(id);
   }
-  function levels(id, opts, run) {
+  function levels(id, opts) {
     var st = frame(id, '<p class="dim">' + esc(t('g.level.pick')) + '</p><div class="gm-levels">' + opts.map(function (o) {
       return '<button class="gm-level ' + o.k + '" type="button" data-lv="' + o.k + '"><b>' + esc(o.name || t('g.level.' + o.k)) + '</b><span>' + esc(o.info) + '</span></button>';
     }).join('') + '</div>');
-    st.addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (b) { stop(); active = run(b.getAttribute('data-lv')); } });
+    st.addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (b) start(id,b.getAttribute('data-lv')); });
     var f = st.querySelector('[data-lv]'); if (f) f.focus({ preventScroll: true });
     return { stop: function () {} };
   }
@@ -195,8 +218,18 @@ var Games = (function () {
       }).join('') + '</div>';
   }
   /* ---------- 2048 ---------- */
+  function load2048Round() {
+    var round = progressRead('round_g2048', null, JSON.parse);
+    if (!round || round.v !== 1 || Object.keys(round).length !== 3 ||
+      !Array.isArray(round.board) || round.board.length !== 16 ||
+      !round.board.every(v => Number.isSafeInteger(v) && v >= 0 && v <= 1073741824 && (!v || (v >= 2 && (v & (v - 1)) === 0))) ||
+      !Number.isSafeInteger(round.score) || round.score < 0 ||
+      round.board.filter(Boolean).length < 2 || !C.g2CanMove(round.board)) return null;
+    return { board:round.board.slice(), score:round.score };
+  }
   function g2048() {
-    var b = C.g2New(), score = 0, over = false, won = false;
+    var round = load2048Round();
+    var b = round ? round.board : C.g2New(), score = round ? round.score : 0, over = false, won = C.g2Max(b) >= 2048;
     var stage = frame('g2048', hud([[t('g.score'), 'g2-score', 0], [t('games.best'), 'g2-best', best('g2048')]]) +
       '<div class="g2-board" id="g2-board" tabindex="0" role="grid" aria-label="2048"></div><p class="dim" id="g2-msg" aria-live="polite"></p>' +
       arrows('data-g2-dir', 'g2-pad') + '<div class="trow"><button class="tbtn ghost" type="button" id="g2-new">' + esc(L('Yeniden başla', 'Restart')) + '</button></div>' +
@@ -209,8 +242,9 @@ var Games = (function () {
       }).join('');
       stage.querySelector('#g2-score').textContent = score; syncBest(stage, 'g2048', '#g2-best', score);
     };
+    var saveRound = function (value) { progressWrite('round_g2048', value, JSON.stringify); };
     var move = function (d) {
-      if (over) return;
+      if (over || progressScope() !== activeScope) return;
       var r = C.g2Move(b, d);
       if (!r.moved) return;
       var merged = {};
@@ -219,11 +253,16 @@ var Games = (function () {
       after.forEach(function (v, i) { if (v && !before[i]) fresh = i; });
       b = after; score += r.gain; draw(fresh, merged);
       if (!won && C.g2Max(b) >= 2048) { won = true; stage.querySelector('#g2-msg').textContent = L('2048 oldu! İstersen devam edebilirsin.', 'You made 2048! You can keep going.'); }
-      if (!C.g2CanMove(b)) { over = true; endScreen(stage, 'g2048', score, won, won ? L('Harika, 2048 karesine ulaştın!', 'Great, you reached 2048!') : L('Hamle kalmadı.', 'No moves left.')); }
+      if (!C.g2CanMove(b)) {
+        over = true;
+        saveRound(null);
+        endScreen(stage, 'g2048', score, won, won ? L('Harika, 2048 karesine ulaştın!', 'Great, you reached 2048!') : L('Hamle kalmadı.', 'No moves left.'));
+      } else if (Number.isSafeInteger(score) && b.every(v=>v<=1073741824)) saveRound({v:1,board:b.slice(),score});
     };
     swipe(board, move);
     stage.addEventListener('click', function(e) { var b = e.target.closest('[data-g2-dir]'); if (b) move(b.dataset.g2Dir); });
-    stage.querySelector('#g2-new').addEventListener('click', function () { stop(); active = g2048(); });
+    stage.querySelector('#g2-new').addEventListener('click', function () { saveRound(null); start('g2048'); });
+    if (round) stage.querySelector('#g2-msg').textContent = L('Kayıtlı oyuna devam ediyorsun.', 'You are continuing your saved game.');
     draw(-1);
     board.focus({ preventScroll: true });
     return { key: function (e) { var d = ARROWS[e.key]; if (d && !inField(e)) { e.preventDefault(); move(d); } } };
@@ -662,9 +701,10 @@ var Games = (function () {
       chk: ['Okuttuktan sonra açılan adresi kontrol et. Etiket üst üste yapıştırılmış gibi duruyorsa kullanma.', 'Check the address that opens after scanning. Skip codes that look stuck on top of another.'] }
   ];
   function oltalama() {
-    var learned = {}, filter = 'all', idx = 0, flipped = false;
-    try { (localStorage.getItem('gk_best_oltalama_set') || '').split(',').forEach(function (k) { if (k) learned[k] = true; }); } catch (e) {}
-    var save = function () { var ks = Object.keys(learned); try { localStorage.setItem('gk_best_oltalama_set', ks.join(',')); } catch (e) {} best('oltalama', ks.length); };
+    var learned = Object.create(null), filter = 'all', idx = 0, flipped = false;
+    var saved = progressRead('oltalama_set', [], raw => raw.split(',').filter(k => /^\d+$/.test(k)).map(Number));
+    if (Array.isArray(saved)) saved.forEach(k => { if (Number.isInteger(k) && k >= 0 && k < CARDS.length) learned[k] = true; });
+    var save = function () { var ks = Object.keys(learned).map(Number); progressWrite('oltalama_set', ks, a => a.join(',')); best('oltalama', ks.length); };
     var lang = isEn() ? 1 : 0;
     var stage = frame('oltalama', '<div class="ol-filt" id="ol-filt" role="group" aria-label="' + esc(L('Kategori', 'Category')) + '"><button type="button" class="gm-chip on" data-f="all" aria-pressed="true">' + esc(L('Tümü', 'All')) + '</button>' +
       Object.keys(CATS).map(function (k) { return '<button type="button" class="gm-chip" data-f="' + k + '" aria-pressed="false">' + esc(CATS[k][lang]) + '</button>'; }).join('') + '</div>' +
@@ -825,7 +865,20 @@ var Games = (function () {
   }
 
   var GAMES = { g2048: g2048, mines: mines, sudoku: sudoku, kelime: kelime, blok: blok, yilan: yilan, xox: xox, hafiza: hafiza, oltalama: oltalama, sifre: sifre };
-  function start(id, level) { stop(); active = (GAMES[id] || g2048)(level || undefined); }
+  function start(id, level) {
+    stop();
+    activeId = Object.hasOwn(GAMES,id) ? id : 'g2048';
+    activeLevel = level || undefined;
+    activeScope = progressScope();
+    active = GAMES[activeId](activeLevel);
+  }
+  function refreshScope() {
+    if (!root) return;
+    if (activeId && activeScope !== progressScope()) start(activeId, activeLevel);
+    else if (!activeId && !root.closest('[hidden]')) menu();
+  }
+  document.addEventListener('gk:account-state', refreshScope);
+  document.addEventListener('gk:device-session', () => queueMicrotask(refreshScope));
 
   document.addEventListener('click', function (e) {
     if (!root || !root.contains(e.target)) return;
