@@ -153,7 +153,7 @@
     if (postsReq) return postsReq;
     postsState = 'loading';
     renderBlog();
-    postsReq = PasskeyBlog.readPosts()
+    postsReq = Promise.resolve().then(() => window.GKPublicBlogFeed.readPosts())
       .then(j => {
         if (!Array.isArray(j)) throw new Error('invalid posts');
         return { posts: j, live: true };
@@ -223,7 +223,7 @@
     if (f === 'egitim') return [
       { id: 'okul', name: tt('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: tt('app.courses'), ic: IC.dersler, c: PAL[0] },
       { id: 'sertifika', name: tt('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: tt('edu.langs'), ic: IC.diller, c: PAL[4] }];
-    if (f === 'blog') return [{ id: 'giris', name: tt('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }, { id: 'hepsi', name: tt('app.all'), ic: IC.hepsi, c: PAL[2] }]
+    if (f === 'blog') return [{ id: 'hepsi', name: tt('app.all'), ic: IC.hepsi, c: PAL[2] }]
       .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, tabletLang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
     if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: tt('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
     return [];
