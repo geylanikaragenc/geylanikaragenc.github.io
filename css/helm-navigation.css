@@ -1,17 +1,17 @@
-/* Four upright labels on a real rotating helm. The beams are decoration only. */
+/* Four upright app icons on a real rotating helm. The beams are decoration only. */
 #bar #nav-links.helm-nav {
   --helm-ink:var(--neon-text,var(--ink,#f9f4fe));
   --helm-accent:var(--neon-hot,var(--aqua,#ad92ff));
   --helm-surface:var(--neon-raised,var(--bg2,#261c35));
-  position:relative;display:block;flex:none;width:206px;height:90px;inset:auto;margin:0 0 0 auto;
+  position:relative;display:block;flex:none;width:160px;height:98px;inset:auto;margin:0 0 0 auto;
   padding:0;border:0;background:transparent;isolation:isolate
 }
-#bar .bar-row:has(.helm-nav){min-height:96px;padding-block:3px;}
+#bar .bar-row:has(.helm-nav){min-height:104px;padding-block:3px;}
 #bar .bar-row:has(.helm-nav) .menu-btn{display:none}
 #bar .bar-row:has(.helm-nav) .bar-r:has(> [hidden]){display:none}
-.helm-rotor{position:absolute;inset:50% auto auto 50%;width:84px;height:84px;
+.helm-rotor{position:absolute;inset:50% auto auto 50%;width:78px;height:78px;
   transform:translate(-50%,-50%) rotate(var(--helm-turn,0deg));
-  color:var(--helm-accent);pointer-events:none}
+  color:var(--helm-accent);opacity:.78;pointer-events:none}
 .helm-rotor svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--helm-accent) 38%,transparent))}
 .helm-rim{fill:none;stroke:currentColor;stroke-width:3}
 .helm-grips{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round}
@@ -21,18 +21,27 @@
 .helm-core{fill:var(--helm-ink)}
 #bar #nav-links .helm-end {
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) translate(var(--helm-x),var(--helm-y));
-  display:grid;place-items:center;min-height:44px;min-width:72px;box-sizing:border-box;padding:3px 6px;
-  border:1px solid color-mix(in srgb,var(--helm-accent) 39%,transparent);border-radius:12px;
-  background:var(--helm-surface);color:var(--helm-ink);
-  text-align:center;white-space:nowrap;text-decoration:none;font:650 12px/1.1 var(--sans,system-ui)
+  display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;
+  box-sizing:border-box;padding:0;border-radius:13px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--app-edge) 60%,var(--app-base));
+  background:linear-gradient(150deg,var(--app-top),var(--app-base) 80%);color:#fff;
+  box-shadow:inset 0 1px 0 #ffffff3b,0 3px 7px #08102050;
+  text-decoration:none;
 }
 #bar #nav-links .helm-end[hidden]{display:none}
-#bar #nav-links .helm-end:hover,#bar #nav-links .helm-end[data-helm-selected]{
-  border-color:var(--helm-accent);color:var(--helm-accent);
-  box-shadow:0 0 12px -5px var(--helm-accent)
+#bar #nav-links .helm-end .helm-icon{
+  display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
 }
-.helm-about{--helm-x:-65px;--helm-y:-22px}.helm-tablet{--helm-x:65px;--helm-y:-22px}
-.helm-phone{--helm-x:65px;--helm-y:22px}.helm-settings{--helm-x:-65px;--helm-y:22px}
+#bar #nav-links .helm-end:hover,#bar #nav-links .helm-end[data-helm-selected]{
+  color:#fff;border-color:var(--app-edge);
+  box-shadow:inset 0 1px 0 #ffffff70,0 0 0 2px var(--helm-surface),0 0 0 3px var(--app-edge);
+}
+#bar #nav-links .helm-end:focus-visible{outline:2px solid var(--helm-accent);outline-offset:3px}
+.helm-about{--helm-x:-52px;--helm-y:-26px;--app-top:#7445be;--app-base:#362557;--app-edge:#c5a5fa}
+.helm-tablet{--helm-x:52px;--helm-y:-26px;--app-top:#166960;--app-base:#0b383c;--app-edge:#7fe4cb}
+.helm-phone{--helm-x:52px;--helm-y:26px;--app-top:#315fa9;--app-base:#182f58;--app-edge:#a6ccff}
+.helm-settings{--helm-x:-52px;--helm-y:26px;--app-top:#8d561d;--app-base:#4b3222;--app-edge:#ffd298}
 .helm-projector{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:39;color:var(--neon-hot,var(--aqua,#ad92ff));overflow:hidden}
 .helm-projector[hidden]{display:none}
 .helm-projector .helm-fan{fill:currentColor;fill-opacity:.12}
@@ -44,10 +53,15 @@
 #tablet-dev #tb-back.blog-exit{gap:0;justify-content:center;padding-inline:0;min-width:44px;min-height:44px;max-width:48px}
 #tablet-dev #tb-back.blog-exit .tb-blog-x{display:block;width:20px;height:20px;margin:0}
 @media(max-width:480px){
-  #bar #nav-links.helm-nav{width:184px;height:88px}
-  #bar #nav-links .helm-end{min-width:65px;font-size:11.5px}
-  .helm-about,.helm-settings{--helm-x:-57px}.helm-tablet,.helm-phone{--helm-x:57px}
-  .helm-rotor{width:78px;height:78px}
+  #bar #nav-links.helm-nav{width:148px}
+  .helm-about,.helm-settings{--helm-x:-47px}.helm-tablet,.helm-phone{--helm-x:47px}
+  .helm-rotor{width:70px;height:70px}
 }
 @media(prefers-reduced-motion:reduce){.helm-projector{display:none!important}}
-@media(forced-colors:active){.helm-projector{display:none!important}.helm-rim,.helm-grips,.helm-spokes,.helm-hub{stroke:ButtonText}}
+@media(forced-colors:active){
+  .helm-projector{display:none!important}
+  .helm-rim,.helm-grips,.helm-spokes,.helm-hub{stroke:ButtonText}
+  #bar #nav-links .helm-end{background:ButtonFace;color:ButtonText;border-color:ButtonText}
+  #bar #nav-links .helm-end:hover,#bar #nav-links .helm-end[data-helm-selected]{color:HighlightText;background:Highlight}
+  #bar #nav-links .helm-end:focus-visible{outline-color:Highlight}
+}

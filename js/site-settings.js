@@ -28,7 +28,7 @@
   }
   function paint() {
     const lang = root.lang.startsWith('en') ? 'en' : 'tr', ui = words[lang];
-    launcher.textContent = ui.nav;
+    launcher.setAttribute('aria-label', ui.nav);
     dlg.querySelectorAll('[data-ss]').forEach(el => { el.textContent = ui[el.dataset.ss]; });
     language.value = lang;
     theme.value = window.Settings?.mode() || 'dark';

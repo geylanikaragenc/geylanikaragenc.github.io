@@ -19,7 +19,7 @@
   function orient(value){
     angle=value;
     nav.style.setProperty('--helm-turn',angle+'deg');
-    const radius=(nav.clientWidth<200?81:92),yr=31;
+    const radius=(nav.clientWidth<160?67:74),yr=37;
     ends.forEach((end,i)=>{
       const r=(base[i]+angle)*Math.PI/180;
       end.style.setProperty('--helm-x',Math.round(Math.cos(r)*radius*10)/10+'px');
@@ -147,7 +147,7 @@
     if(delta<.001)delta=360;
     const start=angle,t0=performance.now();
     ends.forEach(item=>item.toggleAttribute('data-helm-selected',item===end));
-    if(isQuiet()){orient(target);follow(end,key,destination,id);return;}
+    if(isQuiet()){orient(0);follow(end,key,destination,id);return;}
     function rotate(now){
       if(id!==seq)return;
       const progress=clamp((now-t0)/490,0,1);
