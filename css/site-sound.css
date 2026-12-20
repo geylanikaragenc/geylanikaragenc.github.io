@@ -1,0 +1,14 @@
+/* Keep global sound accessible in the header without crowding the helm on mobile. */
+#bar #site-sound-toggle {
+  display:inline-grid;place-items:center;flex:0 0 44px;width:44px;min-height:44px;padding:0;box-sizing:border-box
+}
+#bar #site-sound-toggle svg {width:21px;height:21px}
+#bar #site-sound-toggle[aria-pressed=false] .site-sound-wave,
+#bar #site-sound-toggle[aria-pressed=true] .site-sound-cross {display:none}
+@media(max-width:480px){
+  #bar .bar-row:has(#site-sound-toggle) {gap:6px;padding-inline:10px}
+  #bar .bar-r:has(#site-sound-toggle) {gap:4px}
+}
+
+/* The always-visible sound button keeps the header group visible after sign-in. */
+#bar #site-auth-open[hidden] {display:none!important}
