@@ -1,4 +1,4 @@
-/* The tablet and phone share one verified session per page; no credentials in web storage. */
+/* One verified site session for both devices; no credentials in web storage. */
 (() => {
   'use strict';
   const MIN_PASSWORD=8;
@@ -16,7 +16,7 @@
   const keyOf=err=>err?.code||err?.message||'';
   const i18n={
     tr:{login:'Giriş yap',register:'Kayıt ol',verify:'E-postanı doğrula',back:'Blog',
-      authOff:'Hesap girişi şu anda kapalı',noData:'Önizleme: Bu alanlar kapalı. Hiçbir hesap bilgisi toplanmaz.',shared:'Bu oturum tablet ve telefonda ortak, yalnızca bu sayfa açıkken geçerli.',
+      authOff:'Hesap girişi şu anda kapalı',noData:'Önizleme: Bu alanlar kapalı. Hiçbir hesap bilgisi toplanmaz.',shared:'Site, tablet ve telefon aynı oturumu kullanır. Oturum bu sayfa açıkken geçerlidir.',
       first:'Ad',last:'Soyad',email:'E-posta',pw:'Şifre',otp:'E-postadaki kod',request:'Doğrulama kodu gönder',resend:'Yeni kod iste',
       otpNote:'Kayıt sırasında kullandığın e-postaya gelen kodu gir. Kod gelmediyse gelen ve istenmeyen kutularına bak.',privacy:'Gizlilik bildirimi',
       submitNote:'Bilgiler, giriş ve doğrulama için hesap hizmetine gönderilir.',busy:'İşlem sürüyor…',generic:'İşlem tamamlanamadı. Biraz sonra tekrar dene.',invalid_credentials:'E-posta veya şifre doğru değil.',
@@ -25,7 +25,7 @@
       unverified:'E-posta doğrulaması tamamlanmadan giriş açılamaz.',confirm_required:'Bu ortamda e-posta doğrulaması doğru yapılandırılmamış. Kayıt kullanıma kapalı.',
       sent:'Adres doğrulamaya uygunsa bir kod gönderildi.',firstLastMissing:'Ad ve soyadı gir.',workingElsewhere:'Diğer cihazdaki hesap işleminin bitmesini bekle.'},
     en:{login:'Sign in',register:'Create account',verify:'Verify your email',back:'Blog',
-      authOff:'Account access is unavailable',noData:'Preview: these fields are disabled. No account information is collected.',shared:'The tablet and phone share this session while this page is open.',
+      authOff:'Account access is unavailable',noData:'Preview: these fields are disabled. No account information is collected.',shared:'The site, tablet and phone share this session while this page is open.',
       first:'First name',last:'Last name',email:'Email',pw:'Password',otp:'Code from email',request:'Send verification code',resend:'Request another code',
       otpNote:'Enter the code sent to the email you signed up with. Check your inbox and spam folder.',privacy:'Privacy notice',
       submitNote:'Your details are sent to the account service for sign-in and verification.',busy:'Working…',generic:'This could not be completed. Try again in a moment.',invalid_credentials:'That email or password is not correct.',
@@ -35,22 +35,30 @@
       sent:'If the address is eligible for verification, a code was sent.',firstLastMissing:'Enter both names.',workingElsewhere:'Wait for the account request on the other device.'}
   };
   Object.assign(i18n.tr,{
-    forgot:'Şifremi unuttum',reset:'Şifre sıfırlama',resetNote:'Hesabına bağlı e-posta adresini gir. Gelen bağlantı tablette yeni şifre ekranını açar.',
+    forgot:'Şifremi unuttum',reset:'Şifre sıfırlama',resetNote:'Hesabına bağlı e-posta adresini gir. Gelen bağlantı sitede yeni şifre ekranını açar.',
     sendLink:'Sıfırlama bağlantısı gönder',linkSent:'Bu adresle bir hesap varsa sıfırlama bağlantısı gönderildi. Spam klasörünü de kontrol et.',
     renew:'Yeni şifre oluştur',newPassword:'Yeni şifre',repeat:'Yeni şifre onayı',savePassword:'Şifreyi güncelle',
     changeNote:'En az 8 karakter kullan. İki alana da aynı şifreyi yaz.',mismatch:'Şifreler eşleşmiyor. İki alanı kontrol et.',
     changed:'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.',badLink:'Bu bağlantı geçersiz, kullanılmış veya süresi dolmuş. Yeni bir bağlantı iste.',
     same_password:'Öncekinden farklı bir şifre belirle.',weak_password:'Daha güçlü bir şifre seç. En az 8 karakter kullan.',
+    account:'Hesap',close:'Kapat',dismiss:'Portföye devam et',returnToLogin:'Girişe dön',
+    read:'Gizlilik bildirimini okudum.',readNeeded:'Kayıt olmak için gizlilik bildirimini oku ve kutuyu işaretle.',
+    syncTitle:'Hesap eşitleme izni',syncChoice:'Uygulama verilerimin hesabımla eşitlenmesine izin veriyorum (isteğe bağlı).',
+    syncNote:'İzin vermesen de kayıt olabilirsin. İzni Ayarlar → Veri izni bölümünden değiştirebilirsin.',
     otp:'6 haneli doğrulama kodu',signupHint:'Şifren en az 8 karakter olmalı. E-postana 6 haneli bir kod göndereceğiz.',
     otpNote:'E-postana gelen 6 haneli kodu gir. Gerekirse spam klasörünü kontrol et.',badCode:'Kod 6 rakamdan oluşmalı.'
   });
   Object.assign(i18n.en,{
-    forgot:'Forgot password?',reset:'Reset password',resetNote:'Enter your account email. The link will open the new password form on the tablet.',
+    forgot:'Forgot password?',reset:'Reset password',resetNote:'Enter your account email. The link opens the new password form on the site.',
     sendLink:'Send reset link',linkSent:'If an account exists, a reset link has been sent. Check your spam folder too.',
     renew:'Create a new password',newPassword:'New password',repeat:'Confirm new password',savePassword:'Update password',
     changeNote:'Use at least 8 characters. Enter the same password twice.',mismatch:'The passwords do not match. Check both fields.',
     changed:'Your password has been updated. Sign in with the new password.',badLink:'This link is invalid, expired or already used. Request a new link.',
     same_password:'Choose a different password.',weak_password:'Choose a stronger password with at least 8 characters.',
+    account:'Account',close:'Close',dismiss:'Continue to portfolio',returnToLogin:'Back to sign-in',
+    read:'I have read the privacy notice.',readNeeded:'To create an account, read the privacy notice and check the box.',
+    syncTitle:'Account sync permission',syncChoice:'Allow my app data to sync with my account (optional).',
+    syncNote:'You can register without giving permission. Change your choice under Settings → Data permission.',
     otp:'6-digit verification code',signupHint:'Use at least 8 characters. We will email you a 6-digit code.',
     otpNote:'Enter the 6-digit code from your email. Check your spam folder too.',badCode:'Enter exactly 6 digits.'
   });
@@ -127,9 +135,9 @@
     out.append(...children.flat(Infinity).filter(x=>x!==null&&x!==undefined));
     return out;
   }
-  function present(host,{lang='tr',onAuthorized,onCancel,recovery=null}={}){
+  function present(host,{lang='tr',onAuthorized,onCancel,recovery=null,site=false}={}){
     const isEnglish=lang==='en',L=i18n[isEnglish?'en':'tr'];
-    let alive=true,waiting=false,emailCache='',resetClient=null;
+    let alive=true,waiting=false,emailCache='',resetClient=null,signupChoice=null;
     const wrap=node('div',{class:'gka-shell',lang:isEnglish?'en':'tr'});
     const message=node('p',{class:'gka-status',role:'status','aria-live':'polite'});
     const show=text=>{if(alive){message.textContent=text;if(text&&text!==L.busy&&message.isConnected)message.scrollIntoView({block:'nearest'});}};
@@ -138,7 +146,7 @@
       const temp=resetClient;resetClient=null;
       if(temp)void discard(temp).catch(()=>{});
     };
-    const cleanup=()=>{alive=false;forgetReset();emailCache='';if(wrap.parentNode===host)host.replaceChildren();};
+    const cleanup=()=>{alive=false;forgetReset();emailCache='';signupChoice=null;if(wrap.parentNode===host)host.replaceChildren();};
     const grant=()=>{if(alive&&info?.kind==='member'){const access=info;cleanup();onAuthorized?.(access);}};
     const cancel=()=>{if(!waiting){cleanup();onCancel?.();}};
     const button=(label,action,cls='')=>{
@@ -174,7 +182,7 @@
       }catch(e){if(alive&&generation===version)show(L[keyOf(e)]||L.generic);}
       finally{waiting=busy=false;form?.querySelectorAll('button').forEach(b=>b.disabled=false);}
     }
-    async function finish(api,result,current){
+    async function finish(api,result,current,signup=null){
       if(result.error)throw result.error;
       const data=result.data;
       if(!current()||!data?.session||!verified(data.user)){
@@ -182,6 +190,8 @@
         if(current())throw Error('unverified');
         return;
       }
+      const registrationChoice=signup?.email===String(data.user.email).trim().toLowerCase()?signup.allow:undefined;
+      window.GKStorageConsent?.forMember(data.user.id,registrationChoice);
       window.GKAccountState?.start(api,data.user.id);
       acceptMember(data.user);
       grant();
@@ -217,11 +227,20 @@
       const enabled=!!policy;
       wrap.dataset.gkaState=enabled?'active':'preview';
       if(mode!=='renew')forgetReset();
+      if(mode!=='verify')signupChoice=null;
       wrap.dataset.mode=mode;
       const title=node('h3',{tabindex:-1},L[{signin:'login',signup:'register',verify:'verify',forgot:'reset',renew:'renew'}[mode]]);
       const body=node('p',{class:'gka-intro'},enabled?({verify:L.otpNote,signup:L.signupHint,renew:L.changeNote,forgot:L.resetNote}[mode]||L.shared):L.noData);
       const form=node('form',{class:'gka-form',autocomplete:enabled?'on':'off'});
       const foot=node('div',{class:'gka-actions'});
+      let syncEnabled=false,noticeRead=false;
+      const privacyHref=isEnglish?'/yasal/uyelik/#english':'/yasal/uyelik/';
+      const privacy=()=>node('a',{href:privacyHref,target:'_blank',rel:'noopener noreferrer'},L.privacy);
+      const check=(name,required,change,label)=>{
+        const input=node('input',{name,type:'checkbox',required:required?'':null});
+        input.addEventListener('change',event=>{if(event.isTrusted)change(input.checked);});
+        return node('label',{class:'gka-check'},input,node('span',{},label));
+      };
       {
         if(mode==='signup')form.append(node('div',{class:'gka-name-row'},
           inp(L.first,{name:'first_name',autocomplete:'given-name',maxlength:64,required:''}),
@@ -233,11 +252,23 @@
         }else form.append(email());
         if(mode==='verify')form.append(inp(L.otp,{name:'token',inputmode:'numeric',autocomplete:'one-time-code',pattern:'[0-9]{6}',minlength:6,maxlength:6,placeholder:'000000',required:''}));
         else if(mode==='signin'||mode==='signup')form.append(pw(mode==='signup'));
+        if(mode==='signup'){
+          form.append(check('privacy_read',true,v=>noticeRead=v,L.read));
+          if(window.GKAccountState?.enabled()){
+            form.append(node('fieldset',{class:'gka-sync'},node('legend',{},L.syncTitle),
+              check('app_sync',false,v=>syncEnabled=v,L.syncChoice),
+              node('p',{},L.syncNote),
+              node('details',{},node('summary',{},isEnglish?'What syncs?':'Neler eşitlenir?'),
+                node('p',{},window.GKStorageConsent?.registrationDetails(lang)))));
+          }
+        }
         form.append(node('button',{type:'submit',class:'gka-primary'},L[{signin:'login',signup:'request',verify:'verify',forgot:'sendLink',renew:'savePassword'}[mode]]));
         form.addEventListener('submit',event=>{
           event.preventDefault();
           if(!enabled||waiting)return;
           const values=Object.fromEntries(new FormData(form));
+          if(mode==='signup'&&(!noticeRead||!values.privacy_read))return show(L.readNeeded);
+          const chosenSync=mode==='signup'&&syncEnabled&&!!values.app_sync;
           if((mode==='signup'||mode==='renew')&&Array.from(values.password).length<MIN_PASSWORD){
             show(L.weak_password);form.elements.namedItem('password').focus();return;
           }
@@ -260,8 +291,15 @@
               const res=await api.auth.signUp({email:emailCache,password:values.password,options:{data:{first_name:values.first_name.trim(),last_name:values.last_name.trim()}}});
               if(res.error)throw res.error;
               if(res.data?.session){await discard(api);throw Error('confirm_required');}
-              if(current())render('verify',L.sent);
-            } else if(mode==='verify')await finish(api,await api.auth.verifyOtp({email:emailCache,token:values.token,type:'email'}),current);
+              if(current()){
+                signupChoice={email:emailCache.toLowerCase(),allow:chosenSync};
+                render('verify',L.sent);
+              }
+            } else if(mode==='verify'){
+              if(signupChoice?.email!==emailCache.toLowerCase())signupChoice=null;
+              const confirmed=await api.auth.verifyOtp({email:emailCache,token:values.token,type:'email'});
+              await finish(api,confirmed,current,signupChoice);
+            }
             else {
               const result=await api.auth.signInWithPassword({email:emailCache,password:values.password});
               if(current()&&result.error?.code==='email_not_confirmed')return render('verify',L.email_not_confirmed);
@@ -284,7 +322,7 @@
         }));
       }
       if(!enabled)form.querySelectorAll('input,button').forEach(el=>el.disabled=true);
-      const back=button(L.back,()=>{
+      const back=button(site?(mode==='signin'?L.dismiss:mode==='renew'?L.close:L.returnToLogin):L.back,()=>{
         if(mode==='signin'||mode==='renew')return cancel();
         const input=form.elements.namedItem('email');
         if(input)emailCache=input.value.trim();
@@ -296,7 +334,7 @@
       const memory=window.GKAccountState?.enabled()&&(mode==='signin'||mode==='signup')
         ? (isEnglish?' If you allow account sync, app settings and activity are saved to your account after sign-in.':' Hesap eşitlemesine izin verirsen girişten sonra uygulama verilerin ve ayarların hesabına kaydedilir.')
         : '';
-      const notice=enabled?node('p',{class:'gka-note'},L.submitNote,memory,' ',node('a',{href:isEnglish?'/yasal/uyelik/#english':'/yasal/uyelik/',target:'_blank',rel:'noopener noreferrer'},L.privacy)):null;
+      const notice=enabled?node('p',{class:'gka-note'},L.submitNote,mode==='signup'?'':memory,' ',privacy()):null;
       wrap.replaceChildren(...[bar,body,notice,form,message,foot].filter(Boolean));
       host.scrollTop=0; show(feedback);
       // Keep the back control below the page navigation, even with announcements open.
@@ -313,7 +351,7 @@
       };
       requestAnimationFrame(align);
       if(document.readyState!=='complete')window.addEventListener('load',align,{once:true});
-      (enabled?form.querySelector('input'):title).focus({preventScroll:true});
+      (enabled&&(!site||mode!=='signin')?form.querySelector('input'):title).focus({preventScroll:true});
     }
     host.replaceChildren(wrap);
     if(recovery!==null)render('renew');else if(info?.kind==='member')grant();else render();
@@ -325,5 +363,58 @@
     if(error||generation!==start||!verified(data?.user)||info?.kind!=='member'||data.user.id!==memberId)throw Error('member_required');
     return {api,id:data.user.id,email:data.user.email,name:memberName(data.user)};
   }
-  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,isCurrentMember:id=>!!id&&memberId===id&&info?.kind==='member',signOut,present,saveWelcomeName});
+  const dialog=document.getElementById('site-auth'),host=document.getElementById('site-auth-host');
+  const launcher=document.getElementById('site-auth-open'),close=document.getElementById('site-auth-close');
+  let presentation=null,continuation=null,restore=null;
+  const siteLang=()=>document.documentElement.lang==='en'?'en':'tr';
+  function paintSite(){
+    if(!launcher||!dialog)return;
+    const L=i18n[siteLang()];
+    launcher.hidden=!policy||info?.kind==='member';
+    launcher.querySelector('span').textContent=L.login;
+    launcher.setAttribute('aria-label',L.login);
+    document.getElementById('site-auth-title').textContent=L.account;
+    close.setAttribute('aria-label',L.close);
+  }
+  function finishSite(success){
+    const callbacks=continuation,focus=restore;
+    presentation?.();presentation=null;continuation=null;restore=null;
+    if(dialog?.open)dialog.close();
+    const target=focus?.isConnected&&focus.getClientRects().length?focus:document.querySelector('#bar .logo');
+    if(success){target?.focus({preventScroll:true});callbacks?.onAuthorized?.(info);}
+    else{callbacks?.onCancel?.();target?.focus({preventScroll:true});}
+  }
+  function openSite({returnTo=null,recovery=null,onAuthorized,onCancel}={}){
+    if(!policy||!dialog||!host)return false;
+    if(info?.kind==='member'){
+      if(recovery!==null){void signOut().then(()=>openSite({returnTo,recovery,onAuthorized,onCancel}));return true;}
+      onAuthorized?.(info);return true;
+    }
+    if(dialog.open&&recovery===null){
+      if(onAuthorized||onCancel){continuation={onAuthorized,onCancel};restore=returnTo||restore;}
+      return true;
+    }
+    if(busy)return false;
+    if(dialog.open)finishSite(false);
+    continuation={onAuthorized,onCancel};
+    const active=document.activeElement;
+    restore=returnTo||(active!==document.body?active:null)||launcher;
+    dialog.showModal();
+    presentation=present(host,{lang:siteLang(),site:true,recovery,
+      onAuthorized:()=>finishSite(true),onCancel:()=>finishSite(false)});
+    return true;
+  }
+  function dismissSite(){if(dialog?.open)finishSite(false);}
+  close?.addEventListener('click',dismissSite);
+  dialog?.addEventListener('cancel',event=>{event.preventDefault();dismissSite();});
+  dialog?.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
+  dialog?.addEventListener('close',()=>{if(!dialog.open&&presentation)finishSite(false);});
+  launcher?.addEventListener('click',()=>openSite({returnTo:launcher}));
+  document.addEventListener('gk:device-session',paintSite);
+  new MutationObserver(paintSite).observe(document.documentElement,{attributeFilter:['lang']});
+  document.addEventListener('DOMContentLoaded',()=>{
+    paintSite();
+    if(!dialog?.open)openSite();
+  },{once:true});
+  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,isCurrentMember:id=>!!id&&memberId===id&&info?.kind==='member',signOut,present,openSite,saveWelcomeName});
 })();

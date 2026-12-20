@@ -299,8 +299,7 @@
   }
   const focusQ = el => { if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* eski */ } };
 
-  const namePrompt = $('#tb-name-prompt'), authHost = $('#tb-auth-host');
-  let stopTabletAuth, pendingTabletRoute = null;
+  let pendingTabletRoute = null;
   const lockScans = new WeakMap();
   const welcomeSetup=$('#tb-welcome-setup'), welcomeForm=$('#tb-welcome-form');
   const welcomeFeedback=$('#tb-welcome-feedback'), welcomeSave=$('#tb-welcome-save');
@@ -336,11 +335,6 @@
       if(!welcomeSetup.hidden)welcomeFeedback.textContent=welcomeNames[tabletLang][error.message==='firstLastMissing'?'invalid':'error'];
     }finally{welcomeSave.disabled=false;}
   });
-  function hideNamePrompt() {
-    namePrompt.hidden = true;
-    stopTabletAuth?.();
-    stopTabletAuth = null;
-  }
   /* The tablet fingerprint is a local animation, not a credential or an account. */
   function clearLockScan(lock) {
     const pending = lockScans.get(lock);
@@ -365,7 +359,6 @@
   }
   function unlock(lock, screen) {
     clearLockScan(lock); lock.hidden = true;
-    if (lock === tbLock) hideNamePrompt();
     screen.classList.add('unlocked');
     if (lock === tbLock) paintTabletGreeting();
   }
@@ -376,35 +369,31 @@
       if (!next) focusQ($('#tb-hello-title'));
       return;
     }
-    pendingTabletRoute = next || null;
-    clearLockScan(tbLock);
-    tbLock.hidden = true;
-    namePrompt.hidden = false;
-    stopTabletAuth?.();
-    const continueToTablet = () => {
-      const action = pendingTabletRoute;
-      pendingTabletRoute = null;
-      unlock(tbLock, tbScreen);
-      if (action) action(); else focusQ($('#tb-hello-title'));
-    };
-    stopTabletAuth = window.GKDeviceAuth.present(authHost, {
-      lang: tabletLang,
-      onAuthorized: continueToTablet,
-      onCancel: lockTablet
+    pendingTabletRoute = {next};
+    const request = pendingTabletRoute;
+    const opened = window.GKDeviceAuth.openSite({
+      returnTo: $('.lk-fp', tbLock),
+      onAuthorized: () => {
+        if (pendingTabletRoute !== request) return;
+        pendingTabletRoute = null;
+        unlock(tbLock,tbScreen);
+        if (next) next(); else focusQ($('#tb-hello-title'));
+      },
+      onCancel: () => {if (pendingTabletRoute === request) pendingTabletRoute = null;}
     });
+    if(!opened)pendingTabletRoute = null;
   }
-  setupLock(tbLock, tbScreen, null, () => needTabletAccess());
-  namePrompt.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); lockTablet(); }
-    else trap(namePrompt, e);
+  setupLock(tbLock, tbScreen, null, () => {
+    tbLock.hidden = false;
+    needTabletAccess();
   });
-  window.addEventListener('pagehide', () => { if (!namePrompt.hidden) lockTablet(); });
 
   /* tableti yeniden kilitle: ana ekrandaki Kilitle düğmesi ya da kasanın üstündeki kilit tuşu */
   function lockTablet() {
-    if (!tbScreen.classList.contains('unlocked') && namePrompt.hidden && !lockScans.has(tbLock)) { focusQ($('.lk-fp', tbLock)); return; }
+    pendingTabletRoute = null;
+    if (!tbScreen.classList.contains('unlocked') && !lockScans.has(tbLock)) { focusQ($('.lk-fp', tbLock)); return; }
     const inside = tablet.contains(document.activeElement);
-    pendingTabletRoute = null; hideNamePrompt(); goHome();
+    goHome();
     tbScreen.classList.remove('unlocked');
     paintTabletGreeting();
     clearLockScan(tbLock);
@@ -421,13 +410,13 @@
       const frame=$('#tablet-dev');
       if(entry && !entry.isIntersecting && entry.rootBounds && entry.boundingClientRect.bottom<=entry.rootBounds.top &&
         !frame.hasAttribute('data-tb-fullscreen') &&
-        (tbScreen.classList.contains('unlocked')||!namePrompt.hidden||lockScans.has(tbLock)))lockTablet();
+        (tbScreen.classList.contains('unlocked')||lockScans.has(tbLock)))lockTablet();
     }).observe($('#tablet-dev'));
   } else {
     window.addEventListener('scroll',()=>{
       const frame=$('#tablet-dev');
       if(!frame.hasAttribute('data-tb-fullscreen') && frame.getBoundingClientRect().bottom<=0 &&
-        (tbScreen.classList.contains('unlocked')||!namePrompt.hidden||lockScans.has(tbLock)))lockTablet();
+        (tbScreen.classList.contains('unlocked')||lockScans.has(tbLock)))lockTablet();
     },{passive:true});
   }
 
@@ -1100,23 +1089,15 @@
 
   /* ---------- yönlendirme ---------- */
   function route() {
-    if(location.hash.startsWith('#sifre-sifirla=')&&!window.GKDeviceAuth.enabled){history.replaceState(null,'',location.pathname+'#tablet');}
+    pendingTabletRoute = null;
     if(location.hash.startsWith('#sifre-sifirla=')){
       const recovery=location.hash.slice('#sifre-sifirla='.length);
-      history.replaceState(null,'',location.pathname+'#tablet');
-      root.classList.add('booted');
+      history.replaceState(null,'',location.pathname+location.search);
       closeTerm(true);
-      goHome();hideNamePrompt();clearLockScan(tbLock);
-      tbScreen.classList.remove('unlocked');tbLock.hidden=true;namePrompt.hidden=false;
-      pendingTabletRoute=null;
-      stopTabletAuth=window.GKDeviceAuth.present(authHost,{
-        lang:tabletLang,recovery,onCancel:lockTablet,
-        onAuthorized:()=>{unlock(tbLock,tbScreen);focusQ($('#tb-hello-title'));}
-      });
+      window.GKDeviceAuth.openSite({recovery});
       return;
     }
     let h='';try{h=decodeURIComponent(location.hash.slice(1));}catch{clearHash();}
-    if (!namePrompt.hidden) { hideNamePrompt(); pendingTabletRoute = null; tbLock.hidden = false; }
     if (h === 'terminal' || h === 'blog/giris') { openTerm(); return; }
     closeTerm(true);
     const parts = h.split('/');

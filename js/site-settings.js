@@ -44,12 +44,15 @@
     q('ss-privacy-status').textContent = ui.simulated;
     const access=window.GKDeviceAuth.session();
     const accountText = lang === 'en' ? {
-      member:'Signed in on the tablet and phone.',none:'No active device session.',disabled:'Account sign-in is unavailable in this preview.',done:'Session ended. Both devices are locked.',failure:'The page session ended. The account service could not confirm sign-out.',exit:'Sign out'
+      member:'Signed in on this site, tablet and phone.',none:'No active device session.',disabled:'Account sign-in is unavailable in this preview.',done:'Session ended. Both devices are locked.',failure:'The page session ended. The account service could not confirm sign-out.',exit:'Sign out'
     } : {
-      member:'Tablet ve telefonda giriş yapıldı.',none:'Etkin cihaz oturumu yok.',disabled:'Bu önizlemede hesap girişi kapalı.',done:'Oturum sona erdi. İki cihaz da kilitlendi.',failure:'Sayfadaki oturum sona erdi. Hesap hizmeti çıkışı doğrulayamadı.',exit:'Çıkış yap'
+      member:'Site, tablet ve telefonda giriş yapıldı.',none:'Etkin cihaz oturumu yok.',disabled:'Bu önizlemede hesap girişi kapalı.',done:'Oturum sona erdi. İki cihaz da kilitlendi.',failure:'Sayfadaki oturum sona erdi. Hesap hizmeti çıkışı doğrulayamadı.',exit:'Çıkış yap'
     };
     q('ss-message').textContent = signoutFailed ? accountText.failure : ended ? accountText.done : '';
     q('ss-access').textContent = access ? accountText[access.kind] : window.GKDeviceAuth.enabled ? accountText.none : accountText.disabled;
+    const start=q('ss-signin');
+    start.hidden=!!access||!window.GKDeviceAuth.enabled;
+    start.textContent=lang==='en'?'Sign in':'Giriş yap';
     const end=q('ss-signout');
     end.hidden=!access;
     if(access?.kind==='member')end.textContent=accountText.exit;
@@ -87,6 +90,10 @@
   });
 
 
+  q('ss-signin').addEventListener('click', () => {
+    dlg.close();
+    queueMicrotask(()=>window.GKDeviceAuth.openSite({returnTo:launcher}));
+  });
   q('ss-signout').addEventListener('click', async () => {
     const ok=await window.GKDeviceAuth.signOut();
     ended=ok; signoutFailed=!ok; paint();

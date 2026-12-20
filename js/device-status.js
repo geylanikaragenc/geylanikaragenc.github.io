@@ -8,7 +8,7 @@
     charging:'Şarj oluyor', idle:'Şarj olmuyor', connect:'Sanal ağa bağlan', disconnect:'Sanal bağlantıyı kes',
     startCharging:'Sanal şarjı başlat', stopCharging:'Sanal şarjı durdur',
     note:'Bu bilgiler simülasyondur. Gerçek cihazından okunmaz.',
-    phone:'Sanal Telefon', tablet:'Sanal Tablet'
+    phone:'Sanal Telefon', tablet:'Sanal Tablet', accountName:'Hesap adı ve soyadı', accountEmail:'Hesap e-postası'
   };
   const en = {
     virtual:'Virtual', offline:'Off', connected:'Connected', wifi:'Wi-Fi', battery:'Battery',
@@ -17,7 +17,7 @@
     charging:'Charging', idle:'Not charging', connect:'Connect to virtual network', disconnect:'Disconnect virtual network',
     startCharging:'Start virtual charging', stopCharging:'Stop virtual charging',
     note:'These values are simulated. They are not read from your actual device.',
-    phone:'Virtual Phone', tablet:'Virtual Tablet'
+    phone:'Virtual Phone', tablet:'Virtual Tablet', accountName:'Account full name', accountEmail:'Account email'
   };
   const surfaces = [...document.querySelectorAll('[data-device-status]')].map(el => {
     const phone = !!el.closest('.cphone');
@@ -34,13 +34,9 @@
       panelCopy: el.querySelector('[data-device-panel-copy]'),
       panelRows: el.querySelector('[data-device-panel-rows]'),
       toggle: el.querySelector('[data-device-toggle]'),
-      active: null
+      active: null, identity:null, privateOpen:false, privateVersion:0
     };
   });
-  function clean(value) {
-    return (String(value || '').normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu) || [])
-      .join('-').slice(0,32).replace(/-+$/,'');
-  }
   function randomMac(avoid) {
     let mac;
     do {
@@ -49,10 +45,9 @@
     } while (mac === avoid);
     return mac;
   }
-  function reset(session) {
-    const first = session?.kind === 'member' ? clean(session.label) : '';
-    const last = session?.kind === 'member' ? clean(session.surname) : '';
-    const base = first && last ? last + '_' + first : 'Ziyaretci_Misafir';
+  function reset() {
+    // Simulated identifiers never include a guest's or a member's identity.
+    const base='Sanal_Cihaz';
     const tabletSuffix = Math.floor(Math.random()*10000);
     const phoneSuffix = (tabletSuffix + 1 + Math.floor(Math.random()*9999)) % 10000;
     const tabletMac = randomMac();
@@ -97,7 +92,11 @@
       item.el.classList.add('has-battery','is-virtual');
       item.settings.querySelector('[data-virtual-title]').textContent = w.settings;
       item.settings.querySelector('[data-virtual-note]').textContent = w.note;
-      rows(item.settings.querySelector('[data-virtual-rows]'),details);
+      const account=item.privateOpen&&aboutVisible(item)?item.identity:null;
+      const privateRows=account?[
+        ...(account.name?[[w.accountName,account.name]]:[]),[w.accountEmail,account.email]
+      ]:[];
+      rows(item.settings.querySelector('[data-virtual-rows]'),[...details,...privateRows]);
       if (!item.active) continue;
       const isNet = item.active === 'network';
       item.panelTitle.textContent = isNet ? w.virtualWifi : w.virtualBattery;
@@ -115,7 +114,39 @@
     item.charge.setAttribute('aria-expanded', String(kind === 'battery'));
     if (!kind && focusTrigger && previous) item[previous === 'network' ? 'network' : 'charge'].focus({preventScroll:true});
   }
+  function aboutVisible(item) {
+    const screen=item.el.closest(item.phone?'.cp-screen':'.tb-screen');
+    return screen?.classList.contains('unlocked')===true && !item.settings.closest('[hidden]') &&
+      (!item.phone || item.settings.closest('details')?.open===true);
+  }
+  function dropIdentity(item) {
+    item.privateVersion++; item.privateOpen=false; item.identity=null;
+  }
+  function refreshIdentity(item){
+    const auth=window.GKDeviceAuth, visible=aboutVisible(item), member=auth?.session()?.kind==='member';
+    if(!visible||!member){
+      if(item.privateOpen||item.identity){dropIdentity(item);render();}
+      return;
+    }
+    if(item.privateOpen)return;
+    item.privateOpen=true;
+    const ticket=++item.privateVersion;
+    auth.account().then(account=>{
+      if(item.privateVersion!==ticket||!aboutVisible(item)||auth.session()?.kind!=='member'||!auth.isCurrentMember(account.id))return;
+      item.identity={name:typeof account.name==='string'?account.name:'',email:typeof account.email==='string'?account.email:''};
+      if(!item.identity.email){item.identity=null;return;}
+      render();
+    }).catch(()=>{/* Account metadata is optional; never show unverified or stale values. */});
+  }
   for (const item of surfaces) {
+    const update=()=>refreshIdentity(item);
+    const visibilityObserver=new MutationObserver(update);
+    for(let parent=item.settings;parent&&parent!==document.body;parent=parent.parentElement){
+      visibilityObserver.observe(parent,{attributes:true,attributeFilter:['hidden','open']});
+    }
+    const screen=item.el.closest(item.phone?'.cp-screen':'.tb-screen');
+    if(screen)visibilityObserver.observe(screen,{attributes:true,attributeFilter:['class','hidden']});
+    if(item.phone)item.settings.closest('details')?.addEventListener('toggle',update);
     for (const [kind,trigger] of [['network',item.network],['battery',item.charge]]) {
       trigger.addEventListener('click', () => {
         openPanel(item, item.active === kind ? null : kind);
@@ -138,10 +169,14 @@
   document.addEventListener('click', event => {
     for (const item of surfaces) if (item.active && !event.composedPath().includes(item.el)) openPanel(item, null);
   });
-  document.addEventListener('gk:device-session', event => {
-    reset(event.detail);
+  document.addEventListener('gk:device-session', () => {
+    for(const item of surfaces)dropIdentity(item);
+    reset();
     render();
+    for(const item of surfaces)refreshIdentity(item);
   });
-  reset(window.GKDeviceAuth?.session());
+  window.addEventListener('pagehide',()=>{for(const item of surfaces)dropIdentity(item);render();});
+  window.addEventListener('pageshow',()=>{for(const item of surfaces)refreshIdentity(item);});
+  reset();
   render();
 })();

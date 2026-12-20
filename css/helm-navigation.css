@@ -8,7 +8,7 @@
 }
 #bar .bar-row:has(.helm-nav){min-height:104px;padding-block:3px;}
 #bar .bar-row:has(.helm-nav) .menu-btn{display:none}
-#bar .bar-row:has(.helm-nav) .bar-r:has(> [hidden]){display:none}
+#bar .bar-row:has(.helm-nav) .bar-r:not(:has(> button:not([hidden], .menu-btn))){display:none}
 .helm-rotor{position:absolute;inset:50% auto auto 50%;width:98px;height:98px;
   --helm-wheel-highlight:#8299ff;--helm-wheel-shadow:#4356dc;
   transform:translate(-50%,-50%) rotate(var(--helm-turn,0deg));

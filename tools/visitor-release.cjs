@@ -8,7 +8,7 @@ try{
  for(const width of [320,390,768,1366]){
   const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce',serviceWorkers:'block'});
   const errors=[],network=[],authCalls=[];
-  const verified={id:'10000000-0000-4000-8000-000000000001',aud:'authenticated',role:'authenticated',email:'fixture@example.com',email_confirmed_at:'2026-12-20T12:00:00Z',user_metadata:{first_name:'Misafir',last_name:'Test'},app_metadata:{},is_anonymous:false};
+  const verified={id:'10000000-0000-4000-8000-000000000001',aud:'authenticated',role:'authenticated',email:'fixture@example.com',email_confirmed_at:'2026-12-20T12:00:00Z',user_metadata:{first_name:'Ada',last_name:'Örnek'},app_metadata:{},is_anonymous:false};
   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
   const bits=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
   const fixtureSession={access_token:bits({alg:'HS256',typ:'JWT'})+'.'+bits({sub:verified.id,exp:Math.floor(Date.now()/1000)+3600})+'.fixture',refresh_token:'fixture',expires_in:3600,token_type:'bearer',user:verified};
@@ -26,7 +26,11 @@ try{
         if(['/auth/v1/signup','/auth/v1/verify','/auth/v1/token'].includes(u.pathname))
           authCalls.push({path:u.pathname,body:route.request().postDataJSON()});
         if(u.pathname==='/auth/v1/signup')return route.fulfill({json:{...verified,email_confirmed_at:null},headers});
+        if(u.pathname==='/auth/v1/verify'&&route.request().postDataJSON().token==='000000'){
+          return route.fulfill({status:403,json:{error_code:'otp_expired',code:'otp_expired',msg:'Invalid code'},headers});
+        }
         if(u.pathname==='/auth/v1/verify'||u.pathname==='/auth/v1/token')return route.fulfill({json:fixtureSession,headers});
+        if(u.pathname==='/auth/v1/logout')return route.fulfill({status:204,headers});
       }
       return route.abort();
     }
@@ -41,14 +45,15 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)missing.push(new URL(r.url()).pathname);});
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
-  const banner=page.locator('#gks-banner');
-  await banner.waitFor();
-  const allow=width>=768;
-  await banner.locator('[data-gks-choice='+(allow?'yes':'no')+']').click();
-  assert.equal(await page.evaluate(()=>window.GKStorageConsent.choice()),allow?'yes':'no');
+  const account=page.locator('#site-auth');
+  await account.waitFor();
+  assert.equal(await page.locator('#gks-banner,#tb-auth-host').count(),0);
+  assert.equal(await account.locator('h3').textContent(),'Giriş yap');
   assert.equal(network.some(u=>u.includes('/gk_account_state_')),false);
+  await page.keyboard.press('Escape');
+  await account.waitFor({state:'hidden'});
+  assert.equal(await page.locator('#site-auth-open').isVisible(),true);
   await page.goto(origin+'/#projeler',{waitUntil:'domcontentloaded'});
-  const account=page.locator('#tb-auth-host');
   await account.getByRole('button',{name:'Giriş yap',exact:true}).waitFor({timeout:8000});
   assert.equal(await account.getByRole('button',{name:/misafir|guest/i}).count(),0);
   assert.equal(await page.locator('#tb-folder').isVisible(),false);
@@ -58,8 +63,8 @@ try{
   await account.getByRole('button',{name:'Giriş yap',exact:true}).click();
   await page.locator('#tb-folder').waitFor({timeout:8000});
   assert.equal(authCalls[0].path,'/auth/v1/token');
-  await page.waitForFunction(v=>window.GKAccountState.storageMode()===v&&window.GKAccountState.scope()!==null,allow?'cloud':'memory');
-  assert.equal(network.some(u=>u.endsWith('/gk_account_state_read')),allow);
+  await page.waitForFunction(v=>window.GKAccountState.storageMode()===v&&window.GKAccountState.scope()!==null,'memory');
+  assert.equal(network.some(u=>u.endsWith('/gk_account_state_read')),false);
   await page.goto(origin+'/#blog/hepsi',{waitUntil:'domcontentloaded'});
   await page.getByText('İlk yazı yolda.',{exact:true}).waitFor({timeout:8000});
   assert.equal(await page.locator('.gk-version').textContent(),'Sürüm 1.0.0');
@@ -87,8 +92,17 @@ try{
   await phone.locator('.lk-fp').click({timeout:8000});
   await phone.locator('#cp-screen.unlocked').waitFor({timeout:8000});
   assert.equal(await phone.locator('#cp-name-form').isVisible(),false);
+  assert.equal(await phone.locator('.cp-account-name').textContent(),'Ada Örnek');
+  assert.equal(await phone.locator('.cp-head b').textContent(),'Geylani Karagenç');
+  if(process.env.PREVIEW_DIR&&width===390)await phone.screenshot({path:path.join(process.env.PREVIEW_DIR,'telefon-hesabi.png'),animations:'disabled'});
+  await phone.locator('#cp-settings summary').click();
+  await phone.locator('#cp-settings [data-virtual-rows]').getByText(verified.email,{exact:true}).waitFor();
+  await phone.locator('#cp-settings .cp-panel-close').click();
+  await page.waitForFunction(()=>!document.querySelector('#cp-settings [data-virtual-rows]').textContent.includes('fixture@example.com'));
+  assert.equal(await phone.locator('#cp-settings [data-virtual-rows]').getByText(verified.email).count(),0);
   await page.locator('#lang-btn').evaluate(e=>e.click());
   assert.equal(await page.locator('.gk-version').textContent(),'Version 1.0.0');
+  assert.equal(await page.locator('#site-auth-title').textContent(),'Account');
   await page.goto(origin+'/#blog/giris',{waitUntil:'domcontentloaded'});
   await page.locator('#pw-in').waitFor({timeout:8000});
   assert.equal(await page.locator('#compose-form').isVisible(),false);
@@ -97,23 +111,54 @@ try{
   await page.goto(origin+'/?access-test=signup#tablet',{waitUntil:'domcontentloaded'});
   if ((await page.locator('html').getAttribute('lang')).startsWith('en')) await page.locator('#lang-btn').evaluate(e=>e.click());
   const lock=page.locator('#tb-lock .lk-fp');
-  await lock.click({timeout:8000});
-  const form=page.locator('#tb-auth-host');
+  const form=account, allow=width>=768;
   await form.getByRole('button',{name:'Giriş yap',exact:true}).waitFor({timeout:8000});
   await form.getByRole('button',{name:'Kayıt ol',exact:true}).click();
-  await form.locator('[name=first_name]').fill('Misafir');
-  await form.locator('[name=last_name]').fill('Test');
+  await form.locator('[name=first_name]').fill('Ada');
+  await form.locator('[name=last_name]').fill('Örnek');
   await form.locator('[name=email]').fill(verified.email);
   await form.locator('[name=password]').fill('Fixture-only-password-219!');
-  await form.getByRole('button',{name:'Doğrulama kodu gönder',exact:true}).click();
+  const send=form.getByRole('button',{name:'Doğrulama kodu gönder',exact:true});
+  const read=form.locator('[name=privacy_read]'),sync=form.locator('[name=app_sync]');
+  assert.equal(await read.isChecked(),false);
+  assert.equal(await sync.isChecked(),false);
+  await send.click();
+  assert.equal(authCalls.length,1);
+  assert.equal(await read.evaluate(e=>e.validity.valueMissing),true);
+  await read.check();
+  if(allow)await sync.check();
+  if(process.env.PREVIEW_DIR&&[390,1366].includes(width)){
+    await page.evaluate(()=>document.activeElement.blur());
+    await page.screenshot({path:path.join(process.env.PREVIEW_DIR,'kayit-'+width+'.png'),animations:'disabled'});
+  }
+  await send.click();
   await form.locator('[name=token]').waitFor({timeout:8000});
   assert.equal(authCalls[1].path,'/auth/v1/signup');
   assert.equal(authCalls[1].body.email,verified.email);
+  assert.equal(authCalls[1].body.data.app_sync,undefined);
+  assert.equal(authCalls[1].body.data.privacy_read,undefined);
+  assert.equal(await page.evaluate(()=>window.GKStorageConsent.choice()),null);
+  assert.equal(network.some(u=>u.endsWith('/gk_account_state_read')),false);
+  if(width===390){
+    await form.locator('[name=token]').fill('000000');
+    await form.getByRole('button',{name:'E-postanı doğrula',exact:true}).click();
+    await form.getByText(/Kod geçersiz/).waitFor();
+    assert.equal(await page.evaluate(()=>window.GKDeviceAuth.session()),null);
+    assert.equal(await page.evaluate(()=>window.GKStorageConsent.choice()),null);
+    assert.equal(network.some(u=>u.endsWith('/gk_account_state_read')),false);
+  }
   await form.locator('[name=token]').fill('123456');
   await form.getByRole('button',{name:'E-postanı doğrula',exact:true}).click();
+  await form.waitFor({state:'hidden',timeout:8000});
+  await page.waitForFunction(v=>window.GKAccountState.storageMode()===v&&window.GKAccountState.scope()!==null,allow?'cloud':'memory');
+  assert.equal(network.some(u=>u.endsWith('/gk_account_state_read')),allow);
+  assert.equal(await page.evaluate(()=>window.GKStorageConsent.choice()),allow?'yes':'no');
+  assert.equal(await page.locator('#site-auth-open').isVisible(),false);
+  await lock.click({timeout:8000});
   await page.locator('#tb-home').waitFor({timeout:8000});
-  assert.equal(await page.locator('#tb-hello-name').textContent(),'Misafir Test');
-  assert.equal(authCalls[2].path,'/auth/v1/verify');
+  assert.equal(await page.locator('#tb-hello-name').textContent(),'Ada Örnek');
+  assert.equal(authCalls.at(-1).path,'/auth/v1/verify');
+  assert.equal(authCalls.at(-1).body.type,'email');
   assert.equal(await page.locator('#sk-grid .ska').count(),0);
   assert.equal(await page.locator('#crs-now li').count(),0);
   await page.locator('#tb-grid [data-folder=yetenekler]').click();
@@ -130,15 +175,17 @@ try{
   await page.locator('#pw-in').waitFor({timeout:8000});
   assert.equal(await page.locator('#compose-form').isVisible(),false);
   await page.goto(origin+'/?access-test=required#tablet',{waitUntil:'domcontentloaded'});
+  await form.waitFor();
+  await form.locator('#site-auth-close').click();
   await lock.click({timeout:8000});
   await form.getByRole('button',{name:'Giriş yap',exact:true}).waitFor({timeout:8000});
   assert.equal(await form.getByRole('button',{name:/misafir|guest/i}).count(),0);
   assert.equal(await page.locator('#tablet-dev .tb-screen.unlocked').count(),0);
-  assert.equal(authCalls.length,3);
+  assert.equal(authCalls.length,width===390?4:3);
   assert.deepEqual(errors,[]);
   assert.deepEqual(missing,[]);
   await ctx.close();
-  console.log('PASS tablet login required, Blog owner entry only in folder, version and phone at '+width+'px');
+  console.log('PASS global login and signup consent, tablet routing, Blog restriction and phone at '+width+'px');
  }
 }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

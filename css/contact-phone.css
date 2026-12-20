@@ -281,14 +281,48 @@
 #iletisim .cp-name-actions .cp-name-next {background:var(--cp-accent);border-color:var(--cp-accent);color:#0c2530}
 #iletisim .cphone[data-theme="light"] .cp-name-actions .cp-name-next {color:#fff}
 #iletisim .cp-welcome {
-  display:grid;justify-items:center;gap:14px;width:100%;color:var(--cp-text);
-  animation:cp-arrive .37s cubic-bezier(.2,.8,.25,1) both;
+  display:grid;justify-items:center;gap:clamp(6px,2.4cqh,14px);width:100%;min-width:0;
+  padding:clamp(4px,1.5cqh,13px) 4px;text-align:center;color:var(--cp-text);
 }
-#iletisim .cp-welcome svg {width:44px;height:44px;color:var(--cp-accent)}
-#iletisim .cp-welcome h3 {overflow-wrap:anywhere}
+#iletisim .cp-welcome svg {
+  width:clamp(33px,12cqh,52px);height:auto;color:var(--cp-accent);
+  animation:cp-welcome-icon .58s cubic-bezier(.2,.75,.25,1.12) both;
+}
+#iletisim .cp-welcome h3 {
+  overflow-wrap:anywhere;font-size:clamp(20px,6cqw,32px);
+  animation:cp-welcome-reveal .43s .16s cubic-bezier(.2,.8,.25,1) both;
+}
+#iletisim #cp-welcome-name:not([hidden]) {
+  display:block;max-width:100%;overflow-wrap:anywhere;color:var(--cp-accent);
+  font:700 clamp(16px,5cqw,24px)/1.18 var(--disp);
+  animation:cp-welcome-reveal .44s .35s cubic-bezier(.2,.8,.25,1) both;
+}
+#iletisim #cp-welcome-detail {
+  margin:0;max-width:36ch;color:var(--cp-muted);font:500 13px/1.4 var(--sans);
+  animation:cp-welcome-reveal .42s .49s ease-out both;
+}
 #iletisim .cp-welcome h3:focus {outline:none}
-@keyframes cp-arrive {from {opacity:0;transform:translateY(10px) scale(.94)} to {opacity:1;transform:none}}
+html.az #iletisim .cp-welcome :is(svg,h3,#cp-welcome-name:not([hidden]),#cp-welcome-detail){animation:none}
+@keyframes cp-welcome-icon {from{opacity:0;transform:translateY(8px) scale(.79)}to{opacity:1;transform:none}}
+@keyframes cp-welcome-reveal {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  #iletisim .cp-welcome :is(svg,h3,#cp-welcome-name:not([hidden]),#cp-welcome-detail){animation:none}
+}
 
+/* The private account card supplements, never replaces, the portfolio owner's card. */
+#iletisim .cp-account-card {
+  display:grid;grid-template-columns:34px minmax(0,1fr);gap:1px 9px;align-items:center;
+  margin:0;padding:6px 9px;min-width:0;border:1px solid var(--cp-line);
+  border-radius:12px;background:var(--cp-card);text-align:start;
+}
+#iletisim .cp-account-initials {
+  display:grid;place-items:center;grid-row:span 2;align-self:center;width:34px;height:34px;
+  border-radius:10px;background:var(--cp-accent);color:var(--neon-bg,#0c151f);
+  font:700 13px/1 var(--sans);
+}
+#iletisim .cphone[data-theme=light] .cp-account-initials{color:#fff}
+#iletisim .cp-account-name{font:700 15px/1.2 var(--sans);overflow-wrap:anywhere}
+#iletisim .cp-account-card small{color:var(--cp-muted);font-size:11px}
 /* A single tile geometry for links, buttons and WebKit disclosure controls. */
 #iletisim .cp-screen { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 #iletisim .cp-acts {

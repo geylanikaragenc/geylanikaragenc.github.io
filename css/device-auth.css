@@ -49,3 +49,50 @@
 .gk-secret .gk-eye:is(:hover,:focus-visible,[aria-pressed=true]) svg{opacity:1}
 .gk-secret .gk-eye[aria-pressed=false] .gk-eye-slash{display:none}
 .gk-secret .gk-eye:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+
+/* Site account, deliberately independent of either virtual device's theme. */
+#site-auth-open:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:36px;white-space:nowrap}
+#site-auth-open svg{width:17px;height:17px;flex:none}
+#site-auth {
+  box-sizing:border-box;width:min(28.5rem,calc(100% - 24px));max-height:calc(100dvh - 24px);
+  margin:auto;padding:clamp(15px,4vw,25px);overflow:auto;overscroll-behavior:contain;
+  color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:21px;
+  box-shadow:0 18px 70px rgb(0 10 21 / .5);
+}
+#site-auth::backdrop{background:rgb(4 12 20 / .62)}
+.gka-site-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.gka-site-header h2{margin:3px 0 0;color:inherit;font:760 clamp(1.25rem,4vw,1.55rem)/1.13 var(--sans,system-ui)}
+#site-auth-close {
+  display:grid;place-items:center;flex:0 0 44px;min-height:44px;border:1px solid var(--line);
+  border-radius:12px;background:var(--bg3);color:inherit;cursor:pointer
+}
+#site-auth-close svg{width:18px;height:18px}
+#site-auth .gka-shell{color:inherit}
+#site-auth .gka-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#site-auth .gka-bar h3{grid-column:1;grid-row:1;color:var(--ink);font-size:1.15rem}
+#site-auth .gka-back{grid-column:2;grid-row:1;background:transparent;color:var(--ink);padding:5px 8px;font-size:.82rem}
+#site-auth .gka-back svg{display:none}
+#site-auth .gka-shell :is(input:not([type=checkbox]),button:not(.gka-primary)){border-color:var(--line);color:var(--ink)}
+#site-auth .gka-shell input:not([type=checkbox]){background:var(--bg)}
+#site-auth .gka-intro,#site-auth .gka-note,#site-auth .gka-sync p{color:var(--mut);font-size:.85rem}
+#site-auth .gka-primary{background:var(--aqua,#6be9ce);color:#092521;border-radius:11px}
+.gka-shell .gka-form .gka-check {
+  display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:8px;align-items:start;padding:5px 2px;
+  overflow-wrap:anywhere;font-size:.88rem;cursor:pointer
+}
+.gka-shell .gka-form input[type=checkbox] {
+  padding:0;width:18px;height:18px;min-height:0;margin:1px 0 0;
+  accent-color:var(--aqua,#258777);appearance:auto;box-shadow:none
+}
+.gka-sync {min-inline-size:0;margin:2px 0 5px;padding:5px 10px 9px;border:1px solid var(--line);border-radius:9px}
+.gka-sync legend {font-size:.82rem;padding:0 4px;font-weight:700}
+.gka-sync p {color:var(--mut);font-size:.82rem}
+.gka-sync details {margin-top:4px}
+.gka-sync summary {font-size:.82rem;text-decoration:underline;cursor:pointer}
+#site-auth :focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+@media (max-width:480px){
+  #site-auth-open:not([hidden]){min-width:34px;justify-content:center;padding-inline:6px}
+  #site-auth-open span{display:none}
+  .gka-site-header{margin-bottom:10px}
+}
+@media print {#site-auth,#site-auth::backdrop{display:none!important}}

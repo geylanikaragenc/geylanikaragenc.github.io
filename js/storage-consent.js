@@ -1,8 +1,8 @@
 /* Optional account-sync consent. No account requests or app-data access here. */
 (() => {
   'use strict';
-  const q=id=>document.getElementById(id),key='gk_storage_consent_v1';
-  const banner=q('gks-banner'),settings=q('gks-settings'),controls=q('gks-settings-controls');
+  const q=id=>document.getElementById(id),key='gk_storage_consent_v2';
+  const settings=q('gks-settings'),controls=q('gks-settings-controls');
   const toggle=q('gks-manage'),settingsDialog=q('site-settings');
   const stateLine=q('gks-preference-state'),announcement=q('gks-announcement');
   const copy={
@@ -13,7 +13,7 @@
       auth:'Oturum açarken kullandığın hesap doğrulaması bu izinden ayrıdır.',
       revoke:'Tercihini Ayarlar → Veri izni bölümünden değiştirebilirsin. İzni geri almak yeni eşitlemeyi durdurur; daha önce hesabına kaydedilen verileri silmez.',
       allow:'İzin ver',decline:'Şimdilik hayır',withdraw:'İzni geri al',
-      undecided:'Bu sekmede hesap eşitleme izni henüz verilmedi.',
+      undecided:'Bu sekmede hesap eşitleme izni henüz verilmedi.',signedOut:'Veri iznini değiştirmek için giriş yap.',
       yes:'Bu sekmede hesap eşitlemesine izin verildi.',
       no:'Bu sekmede hesap eşitlemesine izin verilmedi.'
     },
@@ -24,19 +24,17 @@
       auth:'Account verification for signing in is separate from this permission.',
       revoke:'You can change your choice under Settings → Data permission. Withdrawing permission stops further sync; it does not delete data already saved to your account.',
       allow:'Allow',decline:'Not now',withdraw:'Withdraw permission',
-      undecided:'Account sync has not been allowed in this tab.',
+      undecided:'Account sync has not been allowed in this tab.',signedOut:'Sign in to change your data permission.',
       yes:'Account sync is allowed in this tab.',
       no:'Account sync is not allowed in this tab.'
     }
   };
   const words=()=>copy[document.documentElement.lang.startsWith('en')?'en':'tr'];
-  let selected=null;
-  try {const stored=sessionStorage.getItem(key);if(stored==='yes'||stored==='no')selected=stored;}catch{}
-  let suppress=false,manual=false,hadMember=window.GKDeviceAuth?.session()?.kind==='member',returnTo=null;
-  const statusCopy=()=>words()[selected||'undecided'];
+  let selected=null,accountId=null;
+  const statusCopy=()=>accountId?words()[selected||'undecided']:words().signedOut;
   const render=()=>{
     const ui=words();
-    for(const host of [banner,settings]){
+    for(const host of [settings]){
       if(!host)continue;
       host.querySelectorAll('[data-gks-text]').forEach(el=>{el.textContent=ui[el.dataset.gksText];});
       host.querySelectorAll('[data-gks-text=notice]').forEach(link=>{
@@ -47,36 +45,25 @@
       });
     }
     if(stateLine)stateLine.textContent=statusCopy();
-    if(banner)banner.hidden=!(manual||(selected===null&&!suppress));
+    if(toggle)toggle.hidden=!accountId;
   };
   function setSettings(open){
     if(!controls||!toggle)return;
     controls.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
   }
-  function open(){
-    if(settingsDialog?.open){
-      setSettings(true);render();controls?.querySelector('[data-gks-choice]')?.focus({preventScroll:true});return;
-    }
-    returnTo=document.activeElement;manual=true;render();
-    if(!banner?.hidden&&banner?.getClientRects().length)banner.querySelector('[data-gks-choice]')?.focus({preventScroll:true});
-  }
   function choose(choice,initiator){
-    if(choice!==null&&choice!=='yes'&&choice!=='no')return;
+    if(!accountId||(choice!==null&&choice!=='yes'&&choice!=='no'))return;
     const changed=selected!==choice,hadFocus=initiator&&document.activeElement===initiator;
     const inSettings=initiator&&settings?.contains(initiator);
-    selected=choice;manual=false;
-    try {if(choice===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,choice);}catch{}
+    selected=choice;
+    try {if(choice===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify({accountId,choice}));}catch{}
     if(inSettings)setSettings(false);
     render();
     if(initiator&&announcement)announcement.textContent=statusCopy();
-    if(hadFocus){
-      const target=inSettings?toggle:(returnTo&&returnTo.isConnected&&!banner?.contains(returnTo)?returnTo:document.querySelector('#bar .logo'));
-      target?.focus({preventScroll:true});
-    }
-    returnTo=null;
+    if(hadFocus&&inSettings)toggle?.focus({preventScroll:true});
     if(changed)document.dispatchEvent(new CustomEvent('gk:storage-consent',{detail:{choice}}));
   }
-  for(const host of [banner,settings]){
+  for(const host of [settings]){
     if(!host)continue;
     host.querySelectorAll('[data-gks-choice]').forEach(btn=>{
       btn.addEventListener('click',event=>{
@@ -87,12 +74,22 @@
   toggle?.addEventListener('click',()=>setSettings(controls?.hidden));
   settingsDialog?.addEventListener('close',()=>setSettings(false));
   document.addEventListener('gk:device-session',event=>{
-    const member=event.detail?.kind==='member';
-    if(hadMember&&!member){suppress=true;choose(null);if(announcement)announcement.textContent='';}
-    else if(member){suppress=false;render();}
-    hadMember=member;
+    if(accountId&&event.detail?.kind!=='member'){
+      choose(null);accountId=null;setSettings(false);render();
+      if(announcement)announcement.textContent='';
+    }
   });
+  function forMember(id,registrationChoice){
+    accountId=id;
+    let saved=null;
+    try {
+      const stored=JSON.parse(sessionStorage.getItem(key)||'null');
+      if(stored?.accountId===id&&['yes','no'].includes(stored.choice))saved=stored.choice;
+      else sessionStorage.removeItem(key);
+    }catch{}
+    choose(typeof registrationChoice==='boolean'?(registrationChoice?'yes':'no'):saved);
+  }
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  window.GKStorageConsent=Object.freeze({choice:()=>selected,open});
+  window.GKStorageConsent=Object.freeze({choice:()=>selected,registrationDetails:lang=>copy[lang==='en'?'en':'tr'].data,forMember});
   render();
 })();
