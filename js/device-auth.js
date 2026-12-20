@@ -42,9 +42,9 @@
     changeNote:'En az 8 karakter kullan. İki alana da aynı şifreyi yaz.',mismatch:'Şifreler eşleşmiyor. İki alanı kontrol et.',
     changed:'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.',badLink:'Bu bağlantı geçersiz, kullanılmış veya süresi dolmuş. Yeni bir bağlantı iste.',
     same_password:'Öncekinden farklı bir şifre belirle.',weak_password:'Daha güçlü bir şifre seç. En az 8 karakter kullan.',
-    account:'Hesap',close:'Kapat',dismiss:'Portföye devam et',returnToLogin:'Girişe dön',
-    avatar:'Avatar görünümü (isteğe bağlı)',avatarNone:'Daha sonra seç',avatarMale:'Erkek avatar',avatarFemale:'Kadın avatar',
-    read:'Gizlilik bildirimini okudum.',readNeeded:'Kayıt olmak için gizlilik bildirimini oku ve kutuyu işaretle.',
+    account:'Hesap',close:'Kapat',returnToLogin:'Girişe dön',
+    avatar:'Avatar görünümü (isteğe bağlı)',avatarNone:'Belirtmek istemiyorum',avatarMale:'Erkek avatar',avatarFemale:'Kadın avatar',
+    kvkk:'KVKK',generalPrivacy:'Gizlilik',read:'KVKK ve gizlilik bildirimlerini okudum.',readNeeded:'Kayıt olmak için gizlilik bildirimini oku ve kutuyu işaretle.',
     syncTitle:'Hesap eşitleme izni',syncChoice:'Uygulama verilerimin hesabımla eşitlenmesine izin veriyorum (isteğe bağlı).',
     syncNote:'İzin vermesen de kayıt olabilirsin. İzni Ayarlar → Veri izni bölümünden değiştirebilirsin.',
     otp:'6 haneli doğrulama kodu',signupHint:'Şifren en az 8 karakter olmalı. E-postana 6 haneli bir kod göndereceğiz.',
@@ -57,9 +57,9 @@
     changeNote:'Use at least 8 characters. Enter the same password twice.',mismatch:'The passwords do not match. Check both fields.',
     changed:'Your password has been updated. Sign in with the new password.',badLink:'This link is invalid, expired or already used. Request a new link.',
     same_password:'Choose a different password.',weak_password:'Choose a stronger password with at least 8 characters.',
-    account:'Account',close:'Close',dismiss:'Continue to portfolio',returnToLogin:'Back to sign-in',
-    avatar:'Avatar appearance (optional)',avatarNone:'Choose later',avatarMale:'Masculine avatar',avatarFemale:'Feminine avatar',
-    read:'I have read the privacy notice.',readNeeded:'To create an account, read the privacy notice and check the box.',
+    account:'Account',close:'Close',returnToLogin:'Back to sign-in',
+    avatar:'Avatar appearance (optional)',avatarNone:'Prefer not to say',avatarMale:'Masculine avatar',avatarFemale:'Feminine avatar',
+    kvkk:'KVKK notice',generalPrivacy:'Privacy',read:'I have read the KVKK and privacy notices.',readNeeded:'To create an account, read the privacy notice and check the box.',
     syncTitle:'Account sync permission',syncChoice:'Allow my app data to sync with my account (optional).',
     syncNote:'You can register without giving permission. Change your choice under Settings → Data permission.',
     otp:'6-digit verification code',signupHint:'Use at least 8 characters. We will email you a 6-digit code.',
@@ -258,7 +258,8 @@
       const foot=node('div',{class:'gka-actions'});
       let syncEnabled=false,noticeRead=false;
       const privacyHref=isEnglish?'/yasal/uyelik/#english':'/yasal/uyelik/';
-      const privacy=()=>node('a',{href:privacyHref,target:'_blank',rel:'noopener noreferrer'},L.privacy);
+      const noticeLink=(label,href)=>node('a',{href,target:'_blank',rel:'noopener noreferrer'},label);
+      const privacy=()=>noticeLink(L.privacy,privacyHref);
       const check=(name,required,change,label)=>{
         const input=node('input',{name,type:'checkbox',required:required?'':null});
         input.addEventListener('change',event=>{if(event.isTrusted)change(input.checked);});
@@ -352,19 +353,24 @@
         }));
       }
       if(!enabled)form.querySelectorAll('input,select,button').forEach(el=>el.disabled=true);
-      const back=button(site?(mode==='signin'?L.dismiss:mode==='renew'?L.close:L.returnToLogin):L.back,()=>{
+      const back=site&&mode==='signin'?null:button(site?(mode==='renew'?L.close:L.returnToLogin):L.back,()=>{
         if(mode==='signin'||mode==='renew')return cancel();
         const input=form.elements.namedItem('email');
         if(input)emailCache=input.value.trim();
         render('signin');
       },'gka-back');
-      const arrow=document.querySelector('#tb-back svg');
-      back.prepend(arrow?arrow.cloneNode(true):node('span',{'aria-hidden':'true'},'‹'));
+      if(back){
+        const arrow=document.querySelector('#tb-back svg');
+        back.prepend(arrow?arrow.cloneNode(true):node('span',{'aria-hidden':'true'},'‹'));
+      }
       const bar=node('div',{class:'gka-bar'},back,title);
       const memory=window.GKAccountState?.enabled()&&(mode==='signin'||mode==='signup')
         ? (isEnglish?' If you allow account sync, app settings and activity are saved to your account after sign-in.':' Hesap eşitlemesine izin verirsen girişten sonra uygulama verilerin ve ayarların hesabına kaydedilir.')
         : '';
-      const notice=enabled?node('p',{class:'gka-note'},L.submitNote,mode==='signup'?'':memory,' ',privacy()):null;
+      const notice=enabled?(mode==='signup'
+        ?node('div',{class:'gka-note'},node('p',{},L.submitNote),
+          node('div',{class:'gka-policy-links'},noticeLink(L.kvkk,privacyHref),noticeLink(L.generalPrivacy,isEnglish?'/yasal/#english':'/yasal/')))
+        :node('p',{class:'gka-note'},L.submitNote,memory,' ',privacy())):null;
       wrap.replaceChildren(...[bar,body,notice,form,message,foot].filter(Boolean));
       host.scrollTop=0; show(feedback);
       // Keep the back control below the page navigation, even with announcements open.

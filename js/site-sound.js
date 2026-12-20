@@ -1,4 +1,4 @@
-/* Original synthesized themes and short interface sounds; no streams or media files. */
+/* Self-hosted background music and independent, short synthesized interface cues. */
 (() => {
   'use strict';
   const scopes=['site','tablet','phone'], masterKey='gk_global_audio_v2';
@@ -20,7 +20,9 @@
   const scopeFor=node=>node?.closest?.('#tablet-dev')?'tablet':node?.closest?.('.cphone')?'phone':'site';
   const frames={tablet:document.querySelector('#tablet-dev'),phone:document.querySelector('#iletisim .cphone')};
   const screens={tablet:frames.tablet?.querySelector('.tb-screen'),phone:frames.phone?.querySelector('#cp-screen')};
-  const cursor={site:0,tablet:0,phone:0},recent=[];
+  const tracks=new Map(),recent=[];
+  const trackPaths={site:'/audio/site.mp3',tablet:'/audio/tablet.mp3',phone:'/audio/phone.mp3'};
+  const MUSIC_LEVEL=.55;
   let context,master,readyByGesture=false,suspended=false,resuming=null,pausing=null,run=null,last=-Infinity;
   const effects=new Set();
   const tones={
@@ -31,26 +33,6 @@
     land:[[528,0,.15,.027],[660,.09,.25,.021]],
     notification:[[698,0,.12,.024],[875,.095,.15,.02]]
   };
-  // MIDI pitch, duration in beats, optional quiet harmony. The three authored
-  // phrases differ in contour, register, tempo and color; all include silence.
-  const scores={
-    site:{beat:.82,peak:.035,part:[
-      [67,1,48],[69,1],[71,1],[76,1],[null,1],[74,1],[71,1],[69,1,50],
-      [67,2],[64,1],[67,1],[72,1,48],[71,1],[67,2],[null,2],
-      [64,1,52],[67,1],[69,2],[null,1],[67,1],[62,1,50],[64,2],[null,2]
-    ]},
-    tablet:{beat:.71,peak:.031,part:[
-      [62,1,45],[65,1],[69,2],[67,1],[65,1],[null,1],[62,1,50],
-      [64,1],[67,1],[72,2],[69,1],[67,1],[65,2,46],[null,2],
-      [69,1],[72,1],[74,1],[72,1],[69,2,45],[67,1],[65,1],[62,2],[null,2]
-    ]},
-    phone:{beat:.78,peak:.033,part:[
-      [79,1,53],[76,1],[74,1],[72,2],[null,1],[74,1],[76,1,48],
-      [81,1],[79,1],[76,2],[74,1],[71,1],[72,2,53],[null,2],
-      [76,1],[74,1],[72,1],[69,2,45],[null,1],[71,1],[72,2],[null,2]
-    ]}
-  };
-  const frequency=midi=>440*2**((midi-69)/12);
   const active=()=>readyByGesture&&enabled&&!document.hidden&&!suspended;
   function fullyInUse(scope){
     const frame=frames[scope];
@@ -62,10 +44,10 @@
   }
   const siteDialogs=[document.getElementById('site-auth'),document.getElementById('site-settings')].filter(Boolean);
   const wanted=()=>siteDialogs.some(dialog=>dialog.open)?'site':recent.findLast(fullyInUse)||'site';
-  function enter(scope){
+  function enter(scope,update=true){
     if(scope==='site')recent.length=0;
     else {leave(scope,false);recent.push(scope);}
-    syncTheme();
+    if(update)syncTheme();
   }
   function leave(scope,update=true){
     const i=recent.indexOf(scope);
@@ -99,51 +81,66 @@
     }
     list.clear();
   }
+  function getTrack(scope){
+    if(tracks.has(scope))return tracks.get(scope);
+    // No element or request is created until a trusted gesture has selected the scope.
+    const media=document.createElement('audio');
+    media.preload='none';
+    media.loop=true;
+    const track={scope,media,bus:null,pending:false,retryAfterGesture:false,failed:false};
+    if(context&&master){
+      try{
+        track.bus=context.createGain();
+        context.createMediaElementSource(media).connect(track.bus).connect(master);
+      }catch{track.bus=null;}
+    }
+    media.addEventListener('error',()=>{track.failed=true;});
+    tracks.set(scope,track);
+    media.src=trackPaths[scope];
+    return track;
+  }
   function stopTheme(){
     if(!run)return;
     const previous=run;run=null;
-    clearTimeout(previous.timer);stopOscillators(previous.notes);
-    try {previous.bus.disconnect();}catch{}
-  }
-  function queuePhrase(current) {
-    if(run!==current||!active()||context.state!=='running')return;
-    const score=scores[current.scope],now=context.currentTime;
-    if(current.next<now)current.next=now+.04;
-    const [lead,beats,bass]=score.part[cursor[current.scope]];
-    const at=current.next,end=score.beat*beats;
-    if(lead!==null){
-      const weight=volume[current.scope]/100;
-      tone(current.notes,current.bus,frequency(lead),at,end*.79,score.peak*weight,current.scope==='tablet'?'triangle':'sine');
-      if(bass!==undefined)tone(current.notes,current.bus,frequency(bass),at,end*.94,.009*weight);
-    }
-    cursor[current.scope]=(cursor[current.scope]+1)%score.part.length;
-    current.next=at+end;
-    current.timer=setTimeout(()=>queuePhrase(current),Math.max(120,(current.next-context.currentTime-.08)*1000));
+    // Do not reload or change currentTime: each surface resumes its own track.
+    previous.media.pause();
   }
   function syncTheme(){
     const scope=wanted();
-    if(!active()||context?.state!=='running'||!volume[scope]){stopTheme();return;}
-    if(run?.scope===scope)return;
-    stopTheme(); // Disconnect the previous bus before the next theme is scheduled.
-    const bus=context.createGain();bus.connect(master);
-    run={scope,bus,notes:new Set(),next:context.currentTime+.055,timer:0};
-    queuePhrase(run);
+    if(!active()||!volume[scope]){stopTheme();return;}
+    if(run?.scope!==scope){stopTheme();run=getTrack(scope);}
+    const track=run,level=MUSIC_LEVEL*volume[scope]/100;
+    if(track.bus)track.bus.gain.value=level;
+    else track.media.volume=level;
+    if(track.failed||track.retryAfterGesture||track.pending||!track.media.paused)return;
+    track.pending=true;
+    // Call play immediately (not when resume/network resolves) for user-activation policies.
+    Promise.resolve(track.media.play()).catch(error=>{
+      if(error?.name==='NotAllowedError')track.retryAfterGesture=true;
+      else if(error?.name!=='AbortError')track.failed=true;
+    }).finally(()=>{
+      track.pending=false;
+      if(run!==track||!active())track.media.pause();
+      else if(track.media.paused&&!track.failed&&!track.retryAfterGesture)syncTheme();
+    });
   }
   function arm(){
-    if(!active()||!Audio||pausing)return;
+    if(!active())return;
     try{
-      if(!context){
+      if(!context&&Audio){
         context=new Audio();
         master=context.createGain();
         master.gain.value=1;master.connect(context.destination);
       }
-      master.gain.value=1;
-      if(context.state==='running'){syncTheme();return;}
-      if(!resuming){
-        resuming=Promise.resolve(context.resume()).then(syncTheme).catch(()=>{})
-          .finally(()=>{resuming=null;if(!active())pause();});
+      if(context&&!pausing){
+        master.gain.value=1;
+        if(context.state!=='running'&&!resuming){
+          resuming=Promise.resolve(context.resume()).catch(()=>{})
+            .finally(()=>{resuming=null;if(!active())pause();});
+        }
       }
     }catch{}
+    syncTheme();
   }
   function pause(){
     stopTheme();stopOscillators(effects);
@@ -184,7 +181,6 @@
   function setVolume(value){
     volume.site=parseVolume(value);
     saveEffectPreference('site');
-    if(run?.scope==='site')stopTheme();
     syncTheme();changed('site');
   }
   window.GKSoundControl=Object.freeze({
@@ -207,7 +203,8 @@
       if(!event.isTrusted)return;
       readyByGesture=true;
       if(document.hasFocus())suspended=false;
-      if(!enabled)enter(scope);
+      for(const track of tracks.values())track.retryAfterGesture=false;
+      if(!enabled)enter(scope,false);
       setEnabled(!enabled,scope);
       if(enabled)play('tap',scope);
     });
@@ -219,7 +216,8 @@
     if(!event.isTrusted||event.repeat||event.metaKey||event.ctrlKey||event.altKey||event.target?.closest?.('[data-device-mute]'))return;
     readyByGesture=true;
     if(document.hasFocus())suspended=false;
-    if(move&&!event.target.closest?.('#site-auth,#site-settings'))enter(linkedScope(event.target)||scopeFor(event.target));
+    for(const track of tracks.values())track.retryAfterGesture=false;
+    if(move&&!event.target?.closest?.('#site-auth,#site-settings'))enter(linkedScope(event.target)||scopeFor(event.target),false);
     arm();
   }
   // Pointerup also covers browsers that grant activation only after a touch ends.
@@ -267,9 +265,8 @@
     if(e.key===masterKey){setEnabled(e.newValue!=='off','site',false);return;}
     const scope=scopes.find(s=>volumeKeys[s]===e.key);
     if(!scope)return;
-    const next=loadSound(scope),oldVolume=volume[scope];
+    const next=loadSound(scope);
     volume[scope]=next.volume;effectsEnabled[scope]=next.effects;
-    if(run?.scope===scope&&oldVolume!==next.volume)stopTheme();
     syncTheme();changed(scope);
   });
 })();

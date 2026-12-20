@@ -1,4 +1,4 @@
-/* Private appearance cards in the virtual tablet and phone. Images never use public URLs. */
+/* Private profile cards in site settings and both virtual devices. Images never use public URLs. */
 (()=>{
   'use strict';
   const auth=window.GKDeviceAuth;
@@ -12,22 +12,22 @@
   const BUCKET='gk-profile-avatars', MAX=512*1024, INPUT=5*1024*1024;
   const strings={
     tr:{title:'Hesabın',active:'Oturum açık',edit:'Profili düzenle',avatar:'Profil avatarı',none:'Baş harfler',male:'Erkek 3B avatar',female:'Kadın 3B avatar',
-      photo:'Fotoğraf yükle veya değiştir',remove:'Fotoğrafı kaldır',hint:'JPG, PNG veya WebP, en fazla 5 MB. Fotoğrafı yalnızca sen görürsün.',saving:'Kaydediliyor…',
+      photo:'Fotoğraf yükle veya değiştir',remove:'Fotoğrafı ve izni kaldır',consent:'Rıza onayı',allow:'Fotoğraf için izin ver',withdraw:'Fotoğraf iznini geri al',permission:'Fotoğrafın yalnızca kendi profilinde gösterilmesi için hesabına özel saklanır. Yükleme isteğe bağlıdır ve site hesabını kullanmanı etkilemez.',hint:'JPG, PNG veya WebP, en fazla 5 MB. Fotoğrafı yalnızca sen görürsün.',saving:'Kaydediliyor…',
       saved:'Profil kaydedildi.',badFile:'Geçerli bir JPG, PNG veya WebP seç (en fazla 5 MB).',cantSave:'Değişiklik kaydedilemedi. Tekrar dene.',
       noLoad:'Profil fotoğrafı yüklenemedi.',customAvatar:'Kendi fotoğrafın varken onu gösteriyoruz.'},
     en:{title:'Your account',active:'Signed in',edit:'Edit profile',avatar:'Profile avatar',none:'Initials',male:'Masculine 3D avatar',female:'Feminine 3D avatar',
-      photo:'Upload or replace photo',remove:'Remove photo',hint:'JPG, PNG or WebP, up to 5 MB. Only you can see your photo.',saving:'Saving…',
+      photo:'Upload or replace photo',remove:'Remove photo and withdraw permission',consent:'Photo consent',allow:'Allow profile photo storage',withdraw:'Withdraw photo permission',permission:'Your photo is stored privately to display it in your profile only. Uploading is optional and does not affect access to your site account.',hint:'JPG, PNG or WebP, up to 5 MB. Only you can see your photo.',saving:'Saving…',
       saved:'Profile saved.',badFile:'Choose a valid JPG, PNG or WebP (up to 5 MB).',cantSave:'Could not save the change. Please try again.',
       noLoad:'Could not load the profile photo.',customAvatar:'Your photo takes priority over the avatar.'}
   };
-  let generation=0,phase='idle',photo=null,work='',feedback='',pageAway=false;
+  let generation=0,phase='idle',photo=null,work='',feedback='',pageAway=false,photoAllowed=false;
   const member=()=>auth.session()?.kind==='member';
   const surfaces=[...document.querySelectorAll('[data-member-profile]')].map(host=>{
-    const phone=host.dataset.memberProfile==='phone';
-    const device=host.closest(phone?'.cphone':'#tablet-dev');
-    const screen=device.querySelector(phone?'#cp-screen':'.tb-screen');
-    return {host,device,screen,phone,card:null};
-  });
+    const site=host.dataset.memberProfile==='site',phone=host.dataset.memberProfile==='phone';
+    const device=site?document.documentElement:host.closest(phone?'.cphone':'#tablet-dev');
+    const screen=site?host.closest('dialog'):device?.querySelector(phone?'#cp-screen':'.tb-screen');
+    return {host,device,screen,site,phone,card:null};
+  }).filter(s=>s.device&&s.screen);
   function privateBin(account){
     return account.api.storage.from(BUCKET);
   }
@@ -46,7 +46,8 @@
     photo=blob?URL.createObjectURL(blob):null;
     if(old)URL.revokeObjectURL(old);
   }
-  const canShow=surface=>!pageAway&&member()&&surface.screen.classList.contains('unlocked')&&!surface.host.parentElement.closest('[hidden]');
+  const canShow=surface=>!pageAway&&member()&&(surface.site?surface.screen.open:
+    surface.screen.classList.contains('unlocked')&&!surface.host.parentElement.closest('[hidden]'));
   function setPortrait(mark,name,word){
     const selected=auth.avatar?.()||'';
     const initials=name.trim().split(/\s+/u).filter(Boolean);
@@ -77,6 +78,18 @@
     const a=$('label'),aText=$('span'),choice=$('select'),hint=$('p','member-profile-hint');
     const picker=$('label','member-profile-file'),file=$('input'),fileText=$('span');
     const remove=$('button','member-profile-remove'),out=$('p','member-profile-response');
+    const approval=$('fieldset','member-profile-consent');
+    const legend=$('legend'),reason=$('p','member-profile-hint'),allow=$('button'),withdraw=$('button','member-profile-withdraw');
+    allow.type='button';withdraw.type='button';
+    approval.append(legend,reason,allow);
+    allow.addEventListener('click',event=>{
+      if(!event.isTrusted||!member()||work||!canShow(surface))return;
+      photoAllowed=true;feedback='';paint();file.focus({preventScroll:true});
+    });
+    withdraw.addEventListener('click',event=>{
+      if(!event.isTrusted||work||photo||!canShow(surface))return;
+      photoAllowed=false;paint();allow.focus({preventScroll:true});
+    });
     remove.type='button';out.setAttribute('role','status');out.setAttribute('aria-live','polite');
     file.type='file';file.accept='image/jpeg,image/png,image/webp';
     picker.append(file,fileText);
@@ -84,10 +97,10 @@
     choice.addEventListener('change',()=>run('avatar',choice.value));
     file.addEventListener('change',()=>{const next=file.files?.[0];file.value='';if(next)void run('upload',next);});
     remove.addEventListener('click',()=>run('remove'));
-    a.append(aText,choice);panel.append(a,picker,remove,hint,out);edit.append(summary,panel);
+    a.append(aText,choice);panel.append(a,approval,picker,withdraw,remove,hint,out);edit.append(summary,panel);
     card.append(mark,name,status,edit);
     surface.host.append(card);
-    return {card,mark,name,status,edit,summary,panel,aText,choice,hint,file,fileText,remove,out,lang:''};
+    return {card,mark,name,status,edit,summary,panel,aText,choice,hint,file,fileText,remove,out,approval,legend,reason,allow,withdraw,lang:''};
   }
   function paint(){
     for(const s of surfaces){
@@ -103,12 +116,15 @@
         c.lang=lang;c.card.setAttribute('aria-label',L.title);
         c.status.textContent=L.active;c.summary.textContent=L.edit;c.aText.textContent=L.avatar;
         c.fileText.textContent=L.photo;c.remove.textContent=L.remove;
+        c.legend.textContent=L.consent;c.reason.textContent=L.permission;c.allow.textContent=L.allow;c.withdraw.textContent=L.withdraw;
         for(const [i,k] of ['none','male','female'].entries())c.choice.options[i].textContent=L[k];
       }
       c.name.textContent=name||L.title;
       setPortrait(c.mark,name,L);
       c.choice.value=auth.avatar?.()||'';
-      c.choice.disabled=!!work;c.file.disabled=!!work;
+      c.choice.disabled=!!work;c.file.disabled=!!work||!photoAllowed;
+      c.approval.hidden=photoAllowed;c.file.closest('label').hidden=!photoAllowed;
+      c.withdraw.hidden=!photoAllowed||!!photo;c.withdraw.disabled=!!work;c.allow.disabled=!!work;
       c.remove.hidden=!photo;c.remove.disabled=!!work;
       c.hint.textContent=L.hint+(photo?' '+L.customAvatar:'');
       c.out.textContent=work?L.saving:(L[feedback]||'');
@@ -152,7 +168,7 @@
     finally{bitmap?.close();}
   }
   async function run(op,value){
-    if(work||!member()||pageAway)return;
+    if(work||!member()||pageAway||(op==='upload'&&!photoAllowed))return;
     const ticket=++generation,old=photo;
     work=op;feedback='';paint();
     if(phase==='loading')phase='idle';
@@ -172,6 +188,7 @@
         if(result.error)throw result.error;
         if(old!==photo)throw Error('cantSave');
         setPhoto(blob);phase='ready';
+        if(op==='remove')photoAllowed=false;
       }
       feedback='saved';
     }catch(error){if(current(ticket))feedback=error.message==='badFile'?'badFile':'cantSave';}
@@ -179,12 +196,12 @@
   }
   function check(){paint();if(!work)void hydrate();}
   for(const s of surfaces){
-    new MutationObserver(check).observe(s.screen,{attributeFilter:['class']});
-    if(!s.phone)new MutationObserver(check).observe(s.host.parentElement,{attributeFilter:['hidden']});
+    new MutationObserver(check).observe(s.screen,{attributeFilter:[s.site?'open':'class']});
+    if(!s.site&&!s.phone)new MutationObserver(check).observe(s.host.parentElement,{attributeFilter:['hidden']});
     new MutationObserver(paint).observe(s.device,{attributeFilter:['lang']});
   }
   function reset(){
-    generation++;work='';phase='idle';feedback='';setPhoto(null);
+    generation++;work='';phase='idle';feedback='';photoAllowed=false;setPhoto(null);
   }
   document.addEventListener('gk:device-session',()=>{if(!member())reset();check();});
   document.addEventListener('gk:phone-avatar',paint);

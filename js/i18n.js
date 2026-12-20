@@ -1464,3 +1464,6 @@ Object.assign(I18N.en,{
   "portfolio.logos.summary": "Compare three logo concepts and their colour variations on different backgrounds.",
   "portfolio.logos.alt": "Logo concepts preview"
 });
+
+Object.assign(I18N.tr,{"footer.music":"Müzik künyesi"});
+Object.assign(I18N.en,{"footer.music":"Music credits"});
