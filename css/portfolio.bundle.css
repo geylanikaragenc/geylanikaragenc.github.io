@@ -3979,8 +3979,8 @@ html.gk-tablet-fullscreen{overflow:hidden}
   17%,74% {opacity:1;clip-path:inset(0)}
   100% {opacity:0;clip-path:inset(0)}
 }
-@media (prefers-reduced-motion:reduce){#games-body .game-entry-greeting{display:none}}
-html.az #games-body .game-entry-greeting{display:none}
+@media (prefers-reduced-motion:reduce){#games-body .game-entry-greeting.ready{animation:none;opacity:1}}
+html.az #games-body .game-entry-greeting.ready{animation:none;opacity:1}
 
 /* tablet-dossier.css */
 /* Tablet dossier: project/course statuses and study history, independent of the site theme. */
@@ -4569,6 +4569,16 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
 .helm-projector .helm-fan{fill:currentColor;fill-opacity:.12}
 .helm-projector .helm-rays{fill:none;stroke:currentColor;stroke-width:1.5;stroke-opacity:.61}
 .helm-projector .helm-spot{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}
+/* Match the real target geometry; keep the inactive projection shape invisible. */
+.helm-projector[data-target="about"] rect,.helm-projector:not([data-target="about"]) ellipse{display:none}
+.helm-projector .helm-spot{fill-opacity:.075;stroke-opacity:.6}
+.ab-lens.helm-arrival{outline:0;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--helm-wheel-highlight,#8299ff) 63%,transparent))}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  #site-settings[open][data-helm-entry]{animation:helm-settings-slide 380ms cubic-bezier(.16,1,.3,1) both}
+  #site-settings[open][data-helm-entry]::backdrop{animation:helm-settings-scrim 380ms ease-out both}
+}
+@keyframes helm-settings-slide{from{transform:translateX(min(44vw,420px));opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes helm-settings-scrim{from{opacity:0}to{opacity:1}}
 .helm-arrival{outline:2px solid color-mix(in srgb,var(--neon-hot,var(--aqua,#ad92ff)) 68%,transparent);outline-offset:-2px}
 #site-settings.helm-arrival{box-shadow:0 0 42px -8px var(--neon-hot,var(--aqua,#ad92ff))}
 #tablet-dev #tb-back .tb-blog-x,#tablet-dev #tb-back.blog-exit>svg:not(.tb-blog-x),#tablet-dev #tb-back.blog-exit>span{display:none}
@@ -4642,6 +4652,8 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
   color: var(--studio-ink); font: 400 1rem/1.62 var(--sans);
 }
 #term .studio-scroll :is(.tarea,.tin)::placeholder { color: var(--studio-muted) }
+#term .studio-field-label { display: block; margin: 12px 0 5px; font-weight: 650; }
+#term #post-title { box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 12px; }
 #term .studio-compose .tarea { min-height: clamp(132px, 28dvh, 240px); resize: vertical; padding: 12px; border-radius: 12px }
 #term .studio-scroll .trow { gap: 8px; margin: 0; }
 #term .studio-compose :is(.studio-options,.studio-actions) { margin-top: 10px }
@@ -4832,7 +4844,7 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
   }
   /* The app shell must not compete for the flex row with the revealed launcher. */
   :root:not(.az) .tb-screen.unlocked > .tb-app[hidden] {
-    position:absolute;inset:40px 0 16px;z-index:3;
+    position:absolute;inset:40px 0 16px;z-index:5;
   }
   :root:not(.az) .tb-screen.unlocked > .tb-app {animation:none}
   @starting-style{
@@ -4844,22 +4856,22 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
     ):not([hidden]){opacity:0;translate:0 7px;scale:.982}
   }
   /* Phone app tiles retain their native details semantics and keyboard behavior. */
-  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details::details-content {
+  :root:not(.az) .cphone .cp-screen.unlocked .cp-acts > details::details-content {
     content-visibility:hidden;
     transition:content-visibility 154ms allow-discrete;
   }
-  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details[open]::details-content {content-visibility:visible}
-  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details > .cp-mail-panel {
+  :root:not(.az) .cphone .cp-screen.unlocked .cp-acts > details[open]::details-content {content-visibility:visible}
+  :root:not(.az) .cphone .cp-screen.unlocked .cp-acts > details > .cp-mail-panel {
     opacity:0;translate:0 7px;scale:.982;pointer-events:none;
     transition:opacity 136ms ease-out,translate 154ms cubic-bezier(.2,.7,.24,1),scale 154ms cubic-bezier(.2,.7,.24,1)
   }
-  :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details[open] > .cp-mail-panel {
+  :root:not(.az) .cphone .cp-screen.unlocked .cp-acts > details[open] > .cp-mail-panel {
     opacity:1;translate:0 0;scale:1;pointer-events:auto
   }
-  :root:not(.az) :is(#tablet-dev,#iletisim) :is(.tb-fold,.tf-app,.tb-status-widget,.cp-widget,.cp-act){
+  :root:not(.az) :is(#tablet-dev,.cphone) :is(.tb-fold,.tf-app,.tb-status-widget,.tb-side-rail,.cp-widget,.cp-act){
     transition:scale 116ms ease-out
   }
-  :root:not(.az) :is(#tablet-dev,#iletisim) :is(.tb-fold,.tf-app,.tb-status-widget,.cp-widget,.cp-act):active{scale:.97}
+  :root:not(.az) :is(#tablet-dev,.cphone) :is(.tb-fold,.tf-app,.tb-status-widget,.tb-side-rail,.cp-widget,.cp-act):active{scale:.97}
 }
 @media (prefers-reduced-motion:no-preference){
   :root:not(.az) .tb-screen.unlocked > .tb-folder,
@@ -4879,7 +4891,7 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
 }
 @media (prefers-reduced-motion:no-preference){
   @starting-style{
-    :root:not(.az) #iletisim .cp-screen.unlocked .cp-acts > details[open] > .cp-mail-panel {
+    :root:not(.az) .cphone .cp-screen.unlocked .cp-acts > details[open] > .cp-mail-panel {
       opacity:0;translate:0 7px;scale:.982
     }
   }

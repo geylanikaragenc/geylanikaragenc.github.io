@@ -35,7 +35,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/early.js?v=1.0.0-paint"></script>
-<link rel="stylesheet" href="css/portfolio.bundle.css?v=1191c2863327e7">
+<link rel="stylesheet" href="css/portfolio.bundle.css?v=605a1acfaa8cb9">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -591,6 +591,14 @@
 <dialog id="site-settings" aria-labelledby="site-settings-title">
   <header class="ss-header"><div><span class="flow-kicker">GEYLANİ KARAGENÇ</span><h2 id="site-settings-title" data-ss="title">Site ayarları</h2></div><button id="ss-close" type="button" data-ss="close">Kapat</button></header>
   <div class="ss-body">
+    <section class="ss-group" aria-labelledby="ss-local-title">
+      <h3 id="ss-local-title" data-ss="account">Profil ve hesap</h3>
+      <div class="member-profile-slot" data-member-profile="site" hidden></div>
+      <p id="ss-access"></p>
+      <button id="ss-signin" type="button" hidden>Giriş yap</button>
+      <button id="ss-signout" type="button" hidden>Çıkış yap</button>
+      <p id="ss-message" role="status"></p>
+    </section>
     <section class="ss-group" aria-labelledby="ss-display-title">
       <h3 id="ss-display-title" data-ss="display">Görünüm ve dil</h3>
       <div class="ss-row"><label for="ss-language" data-ss="language">Site dili</label><select id="ss-language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select></div>
@@ -624,14 +632,6 @@
         </div>
       </div>
     </section>
-    <section class="ss-group" aria-labelledby="ss-local-title">
-      <h3 id="ss-local-title" data-ss="account">Hesap</h3>
-      <div class="member-profile-slot" data-member-profile="site" hidden></div>
-      <p id="ss-access"></p>
-      <button id="ss-signin" type="button" hidden>Giriş yap</button>
-      <button id="ss-signout" type="button" hidden>Çıkış yap</button>
-      <p id="ss-message" role="status"></p>
-    </section>
   </div>
 </dialog>
 
@@ -659,7 +659,7 @@
 <script src="js/blog-owner.js?v=1.0.0-admin-session" defer></script>
 <script src="js/games-core.js?v=1.0.0-c4f658f72" defer></script>
 <script src="js/password-view.js?v=1.0.0-0ec458b55" defer></script>
-<script src="js/games.js?v=1.0.0-game-welcome" defer></script>
+<script src="js/games.js?v=1.0.0-game-entry-sequence" defer></script>
 <script src="js/achv.js?v=1.0.0-account-sync" defer></script>
 <script src="js/settings.js?v=1.0.0-account-sync" defer></script>
 <script src="js/productivity-notes.js?v=1.0.0-consent-perf" defer></script>
@@ -671,13 +671,13 @@
 <script src="js/device-auth.js?v=1.0.0-account-notices" defer></script>
 <script src="js/codlab-demo.js?v=1.0.0-fedd80cd1" defer></script>
 <script src="js/device-navigation.js?v=1.0.0-da9c909b9" defer></script>
-<script src="js/main.js?v=1.0.0-window-motion" defer></script>
+<script src="js/main.js?v=1.0.0-final-app-entry" defer></script>
 <script src="js/atelier-blog.js?v=1.0.0-48de49374" defer></script>
 <script src="js/work.js?v=1.0.0-856670883" defer></script>
 <script src="js/site-sound.js?v=1.0.0-licensed-music" defer></script>
 <script src="js/rocket.js?v=1.0.0-fc13ac80d" defer></script>
-<script src="js/site-settings.js?v=1.0.0-site-account" defer></script>
-<script src="js/helm-navigation.js?v=1.0.0-nav-icons" defer></script>
+<script src="js/site-settings.js?v=1.0.0-profile-first" defer></script>
+<script src="js/helm-navigation.js?v=1.0.0-helm-geometry" defer></script>
 <script src="js/tablet-fullscreen.js?v=1.0.0-portrait-focus" defer></script>
 <script src="js/contact-phone.js?v=1.0.0-profile-card" defer></script>
 <script src="js/member-profile.js?v=1.0.0-settings-profile" defer></script>

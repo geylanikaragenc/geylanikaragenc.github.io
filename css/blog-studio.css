@@ -51,6 +51,8 @@
   color: var(--studio-ink); font: 400 1rem/1.62 var(--sans);
 }
 #term .studio-scroll :is(.tarea,.tin)::placeholder { color: var(--studio-muted) }
+#term .studio-field-label { display: block; margin: 12px 0 5px; font-weight: 650; }
+#term #post-title { box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 12px; }
 #term .studio-compose .tarea { min-height: clamp(132px, 28dvh, 240px); resize: vertical; padding: 12px; border-radius: 12px }
 #term .studio-scroll .trow { gap: 8px; margin: 0; }
 #term .studio-compose :is(.studio-options,.studio-actions) { margin-top: 10px }

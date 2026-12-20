@@ -53,6 +53,16 @@ html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow
 .helm-projector .helm-fan{fill:currentColor;fill-opacity:.12}
 .helm-projector .helm-rays{fill:none;stroke:currentColor;stroke-width:1.5;stroke-opacity:.61}
 .helm-projector .helm-spot{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}
+/* Match the real target geometry; keep the inactive projection shape invisible. */
+.helm-projector[data-target="about"] rect,.helm-projector:not([data-target="about"]) ellipse{display:none}
+.helm-projector .helm-spot{fill-opacity:.075;stroke-opacity:.6}
+.ab-lens.helm-arrival{outline:0;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--helm-wheel-highlight,#8299ff) 63%,transparent))}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  #site-settings[open][data-helm-entry]{animation:helm-settings-slide 380ms cubic-bezier(.16,1,.3,1) both}
+  #site-settings[open][data-helm-entry]::backdrop{animation:helm-settings-scrim 380ms ease-out both}
+}
+@keyframes helm-settings-slide{from{transform:translateX(min(44vw,420px));opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes helm-settings-scrim{from{opacity:0}to{opacity:1}}
 .helm-arrival{outline:2px solid color-mix(in srgb,var(--neon-hot,var(--aqua,#ad92ff)) 68%,transparent);outline-offset:-2px}
 #site-settings.helm-arrival{box-shadow:0 0 42px -8px var(--neon-hot,var(--aqua,#ad92ff))}
 #tablet-dev #tb-back .tb-blog-x,#tablet-dev #tb-back.blog-exit>svg:not(.tb-blog-x),#tablet-dev #tb-back.blog-exit>span{display:none}

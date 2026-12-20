@@ -73,5 +73,5 @@
   17%,74% {opacity:1;clip-path:inset(0)}
   100% {opacity:0;clip-path:inset(0)}
 }
-@media (prefers-reduced-motion:reduce){#games-body .game-entry-greeting{display:none}}
-html.az #games-body .game-entry-greeting{display:none}
+@media (prefers-reduced-motion:reduce){#games-body .game-entry-greeting.ready{animation:none;opacity:1}}
+html.az #games-body .game-entry-greeting.ready{animation:none;opacity:1}

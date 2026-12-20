@@ -12,9 +12,13 @@
     for(const [key,value]of Object.entries(attrs||{}))out.setAttribute(key,value);
     return out;
   };
+  const opticalTarget={about:document.querySelector('.ab-q circle[stroke="url(#ab-halka)"]'),
+    tablet:document.getElementById('tablet-dev'),phone:document.querySelector('.cphone')};
+  const crown=nav.querySelector('.helm-rotor');
   const projector=n('svg',{class:'helm-projector','aria-hidden':'true',focusable:'false',hidden:''});
-  const fan=n('path',{class:'helm-fan'}),rays=n('path',{class:'helm-rays'}),spot=n('ellipse',{class:'helm-spot'});
-  projector.append(fan,rays,spot);document.body.append(projector);
+  const fan=n('path',{class:'helm-fan'}),rays=n('path',{class:'helm-rays'});
+  const frame=n('rect',{class:'helm-spot',rx:'18'}),lens=n('ellipse',{class:'helm-spot helm-lens'});
+  projector.append(fan,rays,frame,lens);document.body.append(projector);
   const isQuiet=()=>pref.matches||forced.matches;
   function orient(value){
     angle=value;
@@ -32,26 +36,59 @@
     projector.setAttribute('hidden','');
     illuminated?.classList.remove('helm-arrival');illuminated=null;
   }
-  function project(end,destination,id,untilArrival=false){
-    const started=performance.now();
-    projector.removeAttribute('hidden');
+  // The far plane is fixed by the target itself, not by a viewport guess.
+  function plane(key){
+    const w=document.documentElement.clientWidth,h=innerHeight;
+    if(key==='settings'){
+      const tw=Math.min(212,w*.27),th=Math.min(210,h*.37);
+      return {left:w-tw-12,right:w-12,top:(h-th)/2,bottom:(h+th)/2};
+    }
+    const node=opticalTarget[key],r=node?.getBoundingClientRect();
+    if(!r?.width||!r.height)return null;
+    const pad=key==='about'?r.width*15/264:2;
+    if(r.bottom+pad<=bar.getBoundingClientRect().bottom||r.top-pad>=h||r.right+pad<=0||r.left-pad>=w)return null;
+    return {left:r.left-pad,right:r.right+pad,top:r.top-pad,bottom:r.bottom+pad};
+  }
+  function silhouette(points){
+    const sorted=[...points].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    function trace(items){
+      const side=[];
+      for(const p of items){
+        while(side.length>1){
+          const a=side.at(-2),b=side.at(-1);
+          if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;
+          side.pop();
+        }
+        side.push(p);
+      }
+      return side.slice(0,-1);
+    }
+    return [...trace(sorted),...trace(sorted.reverse())];
+  }
+  function project(key,id,untilArrival=false){
+    const started=performance.now(),isLens=key==='about';
+    projector.dataset.target=key;
     function beam(now){
       if(id!==seq||isQuiet()){projector.setAttribute('hidden','');return;}
-      const endAt=untilArrival?beamEndAt:started+910;
-      const stage=clamp((now-started)/480,0,1),start=end.getBoundingClientRect();
-      const rect=destination.getBoundingClientRect();
-      const ox=start.left+start.width*.5,oy=start.bottom;
-      const wx=document.documentElement.clientWidth,hy=innerHeight;
-      const previewX=clamp(rect.width?rect.left+rect.width*.5:wx*(wx<650?.52:.6),18,wx-18);
-      const previewY=clamp(rect.height?rect.top+Math.min(rect.height*.22,145):hy*.56,oy+24,hy-16);
-      const spread=clamp(wx*.12,16,96);
-      const width=spread*(.40+.60*ease(stage));
-      const mx=previewX+(ox-previewX)*.08,my=previewY;
-      projector.style.opacity=String(clamp(Math.min(stage*4,endAt?(endAt-now)/270:1),0,1));
-      fan.setAttribute('d',`M${ox} ${oy}L${mx-width} ${my}Q${mx} ${my+13} ${mx+width} ${my}Z`);
-      rays.setAttribute('d',`M${ox} ${oy}L${mx-width*.74} ${my} M${ox} ${oy}L${mx} ${my} M${ox} ${oy}L${mx+width*.74} ${my}`);
-      spot.setAttribute('cx',mx);spot.setAttribute('cy',my);spot.setAttribute('rx',width);spot.setAttribute('ry',9);
-      if(!endAt||now<endAt)pulseFrame=requestAnimationFrame(beam);else projector.setAttribute('hidden','');
+      const endAt=untilArrival?beamEndAt:started+860;
+      if(endAt&&now>=endAt){projector.setAttribute('hidden','');return;}
+      const r=plane(key);
+      if(!r){projector.setAttribute('hidden','');pulseFrame=requestAnimationFrame(beam);return;}
+      projector.removeAttribute('hidden');
+      const source=crown.getBoundingClientRect(),origin=[source.left+source.width/2,source.top+source.height/2];
+      const {left:l,right:right,top:t,bottom:b}=r;
+      const x=(l+right)/2,y=(t+b)/2,rx=(right-l)/2,ry=(b-t)/2;
+      const points=isLens?Array.from({length:32},(_,i)=>[x+rx*Math.cos(i*Math.PI/16),y+ry*Math.sin(i*Math.PI/16)]):
+        [[l,t],[right,t],[right,b],[l,b]];
+      const boundary=silhouette([origin,...points]);
+      const round=point=>point.map(v=>Math.round(v*10)/10).join(' ');
+      fan.setAttribute('d','M'+boundary.map(round).join('L')+'Z');
+      const strokes=isLens?points.filter((_,i)=>i%8===0):points;
+      rays.setAttribute('d',strokes.map(point=>'M'+round(origin)+'L'+round(point)).join(' '));
+      for(const [attr,value]of Object.entries({x:l,y:t,width:right-l,height:b-t}))frame.setAttribute(attr,value);
+      for(const [attr,value]of Object.entries({cx:x,cy:y,rx,ry}))lens.setAttribute(attr,value);
+      projector.style.opacity=String(clamp(Math.min((now-started)/115,endAt?(endAt-now)/220:1),0,1));
+      pulseFrame=requestAnimationFrame(beam);
     }
     pulseFrame=requestAnimationFrame(beam);
   }
@@ -91,7 +128,7 @@
     };
     rotationFrame=requestAnimationFrame(step);
   }
-  function waitForArrival(destination,top,id){
+  function waitForArrival(destination,top,id,key){
     const started=performance.now();
     let stable=0;
     const watch=now=>{
@@ -102,9 +139,9 @@
         Math.abs(destination.getBoundingClientRect().top-bar.offsetHeight-10)<=12;
       stable=close?stable+1:0;
       if(stable>=2||now-started>1200){
-        mark(destination);
-        beamEndAt=now+270;
-        returnTimer=setTimeout(()=>returnHome(id),275);
+        mark(key==='about'?document.querySelector('.ab-lens'):opticalTarget[key]);
+        beamEndAt=now+390;
+        returnTimer=setTimeout(()=>returnHome(id),395);
       }else arrivalFrame=requestAnimationFrame(watch);
     };
     arrivalFrame=requestAnimationFrame(watch);
@@ -113,27 +150,29 @@
     if(key==='settings'){
       const launch=()=>{
         if(seq!==id)return;
+        if(!isQuiet())destination.dataset.helmEntry='';
         internal=true;
         try{end.click();}finally{internal=false;}
         if(destination.open)mark(destination);
+        else delete destination.dataset.helmEntry;
       };
       if(isQuiet())requestAnimationFrame(launch);
-      else {project(end,destination,id);release=setTimeout(launch,430);}
+      else {project(key,id);release=setTimeout(launch,430);}
       return;
     }
     const hash=end.getAttribute('href');
     if(location.hash!==hash){ownHash=hash;location.hash=hash;}
     const stop=()=>{
       if(seq!==id)return;
-      const top=Math.max(0,window.scrollY+destination.getBoundingClientRect().top-bar.offsetHeight-10);
+      const top=Math.max(0,window.scrollY+(opticalTarget[key]||destination).getBoundingClientRect().top-bar.offsetHeight-16);
       window.scrollTo({top,behavior:isQuiet()?'instant':'smooth'});
       if(!destination.hasAttribute('tabindex'))destination.setAttribute('tabindex','-1');
       destination.focus({preventScroll:true});
-      if(isQuiet())orient(0);else waitForArrival(destination,top,id);
+      if(isQuiet())orient(0);else waitForArrival(destination,top,id,key);
     };
     requestAnimationFrame(stop);
     setCurrent();
-    if(!isQuiet())project(end,destination,id,true);
+    if(!isQuiet())project(key,id,true);
   }
   nav.addEventListener('click',event=>{
     const end=event.target.closest('[data-helm-end]');
@@ -160,7 +199,7 @@
   window.addEventListener('resize',()=>orient(angle),{passive:true});
   window.addEventListener('hashchange',syncLocation);
   window.addEventListener('pageshow',event=>{if(event.persisted)syncLocation();});
-  document.getElementById(dest.settings)?.addEventListener('close',syncLocation);
+  document.getElementById(dest.settings)?.addEventListener('close',event=>{delete event.currentTarget.dataset.helmEntry;syncLocation();});
   setCurrent();
   const syncLang=()=>nav.setAttribute('aria-label',document.documentElement.lang.startsWith('en')?'Sections':'Bölümler');
   syncLang();new MutationObserver(syncLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

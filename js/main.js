@@ -48,7 +48,7 @@
     applyI18n();
     renderTicker();
     updateClock();
-    if (termBuilt) { const keep = termOpen; const draft = $('#post-text') ? $('#post-text').value : ''; termBuilt = false; if (keep) { buildTerm(); showPanel(); if ($('#post-text')) $('#post-text').value = draft; } }
+    if (termBuilt) { const keep = termOpen; const draft = $('#post-text')?.value || '', draftTitle = $('#post-title')?.value || '', announce = $('#post-announce')?.checked || false; termBuilt = false; if (keep) { buildTerm(); showPanel(); $('#post-title').value = draftTitle; $('#post-text').value = draft; $('#post-announce').checked = announce; $('#post-text').dispatchEvent(new Event('input')); } }
   }
   function setTabletLang(language, persist=true) {
     const next = language === 'en' ? 'en' : 'tr';
@@ -527,7 +527,7 @@
       appEntry=tbView.animate([{opacity:.55,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:156,easing:'cubic-bezier(.2,.7,.24,1)'});
     }
     if (f === 'oyunlar') {
-      if (!gamesMounted) { Games.mount($('#games-body'), { t: k => tt(k), onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
+      if (!gamesMounted) { Games.mount($('#games-body'), { t: k => tt(k), entrySurfaces: () => [tbApp, tbView], onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
       Games.start(id); gamesOpen = true;
     }
     if (f === 'codlab-lite') window.GKCodlabLite?.render($('#codlab-lite-host'), tabletLang);
@@ -869,11 +869,11 @@
   function buildTerm() {
     const copy = lang === 'en' ? {
       tag:'EDITOR', title:'Blog studio', heading:'New post', content:'Post content',
-      help:'Start with the title on the first line, then add your text below.',
+      titleLabel:'Title', titleHint:'Enter a title', help:'You can use Markdown in the post content.',
       recent:'Recent posts', owner:'Site owner'
     } : {
       tag:'YAYIN PANELİ', title:'Blog stüdyosu', heading:'Yeni paylaşım', content:'Yazı içeriği',
-      help:'İlk satıra başlığını, altına yazının metnini ekle.',
+      titleLabel:'Başlık', titleHint:'Yazının başlığını gir', help:'Yazı içeriğinde Markdown kullanabilirsin.',
       recent:'Son paylaşımlar', owner:'Site sahibi'
     };
     const pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 6 5 5M4 20l4.5-1 11-11a2 2 0 0 0 0-3l-1.5-1.5a2 2 0 0 0-3 0l-11 11L4 20Z"/><path d="M13 20h7"/></svg>';
@@ -891,7 +891,10 @@
       '<input class="tin" id="pw-in2" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" hidden aria-label="' + esc(t('term.pw.again')) + '" placeholder="' + esc(t('term.pw.again')) + '">' +
       '<button class="tbtn" id="pw-btn" type="submit">' + esc(t('term.pw.login')) + '</button>' +
       '<p class="mut fp-note" id="pw-note"></p></form></div>' +
-      '<form class="tform studio-layout" id="compose-form" hidden><section class="studio-card studio-compose" aria-labelledby="studio-compose-title"><h3 id="studio-compose-title">' + esc(copy.heading) + '</h3><label class="sr" for="post-text">' + esc(copy.content) + '</label><p class="studio-help" id="studio-help">' + esc(copy.help) + '</p>' +
+      '<form class="tform studio-layout" id="compose-form" hidden><section class="studio-card studio-compose" aria-labelledby="studio-compose-title"><h3 id="studio-compose-title">' + esc(copy.heading) + '</h3>' +
+      '<label class="studio-field-label" for="post-title">' + esc(copy.titleLabel) + '</label>' +
+      '<input class="tin" id="post-title" type="text" name="post-title" required maxlength="120" placeholder="' + esc(copy.titleHint) + '">' +
+      '<label class="studio-field-label" for="post-text">' + esc(copy.content) + '</label><p class="studio-help" id="studio-help">' + esc(copy.help) + '</p>' +
       '<textarea class="tarea" id="post-text" aria-describedby="studio-help post-count" placeholder="' + esc(t('term.placeholder')) + '"></textarea>' +
       '<div class="trow studio-options"><label class="tchk"><input type="checkbox" id="post-announce"><span>' + esc(t('term.announce')) + '</span></label>' +
       '<span class="sp" id="post-count">0 ' + esc(t('term.chars')) + '</span></div>' +
@@ -964,7 +967,7 @@
     focusQ($('#fp-btn').hidden ? $('#pw-in') : $('#fp-btn'));
     PasskeyBlog.status().then(s => { applyStatus(s); setFpLabel(); }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
   }
-  function showCompose() { GKPassword.mask(term); $('#login-form').hidden = true; $('#compose-form').hidden = false; $('#setpw-form').hidden = true; $('#pw-in').value = ''; $('#pw-in2').value = ''; $('#post-text').focus(); renderMine(); updateAuthBtns(); }
+  function showCompose() { GKPassword.mask(term); $('#login-form').hidden = true; $('#compose-form').hidden = false; $('#setpw-form').hidden = true; $('#pw-in').value = ''; $('#pw-in2').value = ''; $('#post-title').focus(); renderMine(); updateAuthBtns(); }
   function updateAuthBtns() {
     const b = $('#setpw-btn'); if (!b) return;
     b.textContent = t(auth.password ? 'term.pw.change' : 'term.pw.set');
@@ -993,6 +996,7 @@
   document.addEventListener('gk:device-session',()=>{
     if(!termBuilt||!termOpen||PasskeyBlog.session.get())return;
     if(!$('#compose-form').hidden){
+      $('#post-title').value='';
       $('#post-text').value='';
       $('#post-count').textContent='0 '+t('term.chars');
       $('#compose-form').hidden=true;
@@ -1087,17 +1091,21 @@
       : '<li class="mut">' + esc(t('term.none')) + '</li>';
   }
   function doPublish(kind) {
-    const area = $('#post-text');
+    const area = $('#post-text'), title = $('#post-title');
     if (!PasskeyBlog.session.get()) { showLogin(); return; }
-    if (!area.value.trim()) { log('[HATA] ' + t('term.empty'), 'err'); return; }
-    log('$ publish "' + BlogStore.firstLine(area.value, 40) + '"', 'dim');
+    const heading = title.value.replace(/[\r\n\u2028\u2029]/g, ' ').trim().slice(0,120);
+    const body = area.value.trim();
+    if (!heading) { log('[HATA] ' + (lang === 'en' ? 'Enter a title first.' : 'Önce bir başlık gir.'), 'err'); title.focus(); return; }
+    if (kind === 'post' && !body) { log('[HATA] ' + t('term.empty'), 'err'); area.focus(); return; }
+    const text = heading + (body ? '\n\n' + body : '');
+    log('$ publish "' + BlogStore.firstLine(heading, 40) + '"', 'dim');
     log(t('term.sending'), 'dim');
     setBusy(true);
-    PasskeyBlog.create(area.value, kind, kind === 'note' || $('#post-announce').checked).then(post => {
+    PasskeyBlog.create(text, kind, kind === 'note' || $('#post-announce').checked).then(post => {
       localAdds = localAdds.concat([post]);
       myPosts = BlogStore.normalizePosts([post].concat(myPosts));
       const changed = replacePosts(myPosts); postsState = 'ok';
-      area.value = ''; $('#post-count').textContent = '0 ' + t('term.chars'); $('#post-announce').checked = false;
+      title.value = ''; area.value = ''; $('#post-count').textContent = '0 ' + t('term.chars'); $('#post-announce').checked = false;
       renderMine(); paintFeed(changed);
       log('[ OK ] ' + t('term.done') + ' (' + BlogStore.formatStamp(post.date, lang) + ')', 'ok');
     }).catch(e => { log('[HATA] ' + errMsg(e), 'err'); onAuthFail(e); }).then(() => setBusy(false));

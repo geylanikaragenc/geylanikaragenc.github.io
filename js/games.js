@@ -63,41 +63,55 @@ var Games = (function () {
 
   function mount(el, a) { root = el; api = a; menu(); }
   var result = null;
-  var greeting = null, greetingFrame = 0, greetingTimer = 0;
+  var greeting = null, greetingFrame = 0, greetingTimer = 0, greetingRun = 0;
   function clearGreeting() {
+    ++greetingRun;
     cancelAnimationFrame(greetingFrame);
     clearTimeout(greetingTimer);
     if (greeting) greeting.remove();
     greeting = null;
   }
   function showGreeting() {
-    if (document.hidden || document.documentElement.classList.contains('az') ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.hidden) return;
     var header = root.querySelector('.game-title-strip');
     if (!header) return;
+    var run = greetingRun;
     var auth = window.GKDeviceAuth, session = auth?.session();
-    var name = session?.kind === 'member' ? auth.fullName() : '';
-    var intro = document.createElement('div'), line = document.createElement('span');
-    var title = L('Hoş geldin', 'Welcome');
-    intro.className = 'game-entry-greeting';
-    intro.setAttribute('role', 'status');
-    intro.lang = isEn() ? 'en' : 'tr';
-    intro.append(line);
-    greeting = intro;
-    header.append(intro);
-    greetingFrame = requestAnimationFrame(function () {
-      if (greeting !== intro || !intro.isConnected) return;
-      if (session !== auth?.session()) { clearGreeting(); return; }
-      line.append(title);
+    var ready = function () {
+      return run === greetingRun && header.isConnected && !header.closest('[hidden]') &&
+        !document.hidden && session === auth?.session();
+    };
+    var present = function () {
+      if (!ready()) return;
+      var intro = document.createElement('div'), line = document.createElement('span');
+      var name = session?.kind === 'member' ? auth.fullName() : '';
+      intro.className = 'game-entry-greeting ready';
+      intro.setAttribute('role', 'status');
+      intro.lang = isEn() ? 'en' : 'tr';
+      intro.append(line);
+      line.append(L('Hoş geldin', 'Welcome'));
       if (name) {
         var person = document.createElement('bdi');
         person.textContent = name;
         line.append(', ', person);
       }
       line.append('.');
-      intro.classList.add('ready');
+      greeting = intro;
+      header.append(intro);
+      greetingTimer = setTimeout(clearGreeting, 1550);
+    };
+    // Wait for the shell to paint before reading its entry transitions. Resolve
+    // interrupted transitions, then verify that this is still the same game/session.
+    greetingFrame = requestAnimationFrame(function () {
+      greetingFrame = requestAnimationFrame(function () {
+        if (!ready()) return;
+        var windows = api.entrySurfaces?.() || [];
+        var entries = windows.flatMap(function (surface) {return surface?.getAnimations?.() || [];})
+          .filter(function (effect) {return effect.playState !== 'finished' && Number.isFinite(effect.effect?.getComputedTiming().endTime);});
+        if (entries.length) Promise.allSettled(entries.map(function (effect) {return effect.finished;})).then(present);
+        else present();
+      });
     });
-    greetingTimer = setTimeout(clearGreeting, 1550);
   }
   document.addEventListener('gk:device-session', clearGreeting);
   window.addEventListener('pagehide', clearGreeting);
