@@ -51,7 +51,8 @@
   shell.addEventListener('cancel',event=>{event.preventDefault();restore();});
   shell.addEventListener('close',restore);
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&active()&&!frame.querySelector('.device-recents:not([hidden])')){
+    const nested=event.target.closest?.('dialog[open]');
+    if(event.key==='Escape'&&active()&&(!nested||nested===shell)&&!frame.querySelector('.device-recents:not([hidden])')){
       event.preventDefault();event.stopPropagation();toggle();
     }
   },true);
