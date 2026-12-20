@@ -9,6 +9,10 @@
 
   /* sıra görünümdeki sıradır; gizliler açılana kadar ??? görünür */
   const LIST = [
+    { id:'files',group:'discovery',ic:'M3 6h7l2 3h9v11H3zM8 14h8' },
+    { id:'reader',group:'discovery',ic:'M12 6v14M3 4l9 2 9-2v14l-9 2-9-2z' },
+    { id:'tactics',group:'games',ic:'M4 5h16v14H4zM8 10h8M8 14h5' },
+    { id:'skills_map',group:'discovery',ic:'M4 16l6-9 5 5 5-8M15 4h5v5' },
     { id: 'explorer', ic: 'M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z' },
     { id: 'first_flag', ic: 'M5 21V4M5 4h11l-2 4 2 4H5' },
     { id: 'all_flags', ic: 'M4 21V4M4 4h8l-1.5 3L12 10H4M14 6h6l-1.5 3L20 12h-6' },
@@ -19,6 +23,17 @@
     { id: 'gamer', ic: 'M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.5 1.6L15 14H9l-1.5 1.6A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13.5h.01' },
     { id: 'bilingual', ic: 'M3 5h10M8 3v2M5 5c0 4 3 7 6 8M11 5c0 4-3 7-7 9M13 21l4-10 4 10M14.5 17h5' },
     { id: 'cv', ic: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7' },
+    { id:'toolkit',group:'dailyUse',ic:'M3 8h18v12H3zM8 8V4h8v4M3 13h18M10 13v3h4v-3' },
+    { id:'quick_note',group:'dailyUse',ic:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5' },
+    { id:'check_off',group:'dailyUse',ic:'M4 5h16v14H4zM8 12l3 3 5-6' },
+    { id:'planner',group:'dailyUse',ic:'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4M10 15h4' },
+    { id:'student',group:'discovery',ic:'M2 8l10-5 10 5-10 5zM5 11v5l7 4 7-4v-5' },
+    { id:'certificate',group:'discovery',ic:'M3 4h18v12H3zM7 8h10M7 12h5M16 16v5l2-1 2 1v-5' },
+    { id:'wide_screen',group:'discovery',ic:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5' },
+    { id:'palette',group:'discovery',ic:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7c-1.6-1 .2-3.3 2-3.3h2a3 3 0 0 0 3-3c0-4-4-8-9-8ZM7 9h.01M11 7h.01M15 8h.01' },
+    { id:'first_victory',group:'games',ic:'M6 4h12v4a6 6 0 0 1-12 0zM6 6H3v2c0 2 1.5 4 4 4M18 6h3v2c0 2-1.5 4-4 4M12 14v5M8 20h8' },
+    { id:'arcade_five',group:'games',ic:'M7 9h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-1a4 4 0 0 1 4-4zM8 10v4M6 12h4M16 12h.01M18 13h.01' },
+    { id:'record_runner',group:'games',ic:'M4 17l6-6 4 3 6-8M15 6h5v5' },
     { id: 'night', hidden: true, ic: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' },
     { id: 'sudo', hidden: true, ic: 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2' },
     { id: 'rm', hidden: true, ic: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6' },
@@ -111,25 +126,38 @@
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (a && /(^|\/)cv\//.test(a.getAttribute('href'))) unlock('cv');
+    if (a && /(?:^|\/)sertifika\/[^/]+\.pdf(?:$|[?#])/.test(a.getAttribute('href'))) unlock('certificate');
     if (e.target.closest && e.target.closest('#lang-btn')) unlock('bilingual');
   });
 
   /* ---------- görünüm ---------- */
   function render(el) {
+    const groups=['discovery','dailyUse','games','secrets'];
+    const type=a=>a.group||(a.hidden?'secrets':a.id==='gamer'?'games':'discovery');
     const st = load(), shown = LIST.filter(a => !RETIRED.has(a.id) || st.got[a.id]), n = shown.filter(a => st.got[a.id]).length;
     const fmt = ms => { try { return new Date(ms).toLocaleDateString(L() === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
     el.innerHTML =
       '<p class="ac-prog"><b>' + n + ' / ' + shown.length + '</b> ' + esc(T('ac.progress')) + '</p>' +
       '<progress class="ac-bar" max="' + shown.length + '" value="' + n + '"></progress>' +
-      '<ul class="ac-grid">' + shown.map(a => {
+      groups.map(group=>{
+        const members=shown.filter(a=>type(a)===group);
+        if(!members.length)return '';
+        const earned=members.filter(a=>st.got[a.id]).length;
+        return '<section class="ac-category"><h3>'+esc(T('ac.group.'+group))+' <small>'+earned+' / '+members.length+'</small></h3><ul class="ac-grid">'+members.map(a => {
         const got = !!st.got[a.id], secret = a.hidden && !got;
         return '<li class="ac-item' + (got ? ' got' : '') + '">' +
           '<span class="ac-ic">' + svg(secret ? 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5h.01' : a.ic) + '</span>' +
           '<span class="ac-tx"><b>' + esc(secret ? '???' : T('ac.' + a.id)) + '</b><span>' + esc(secret ? T('ac.secret') : T('ac.' + a.id + '.d')) + '</span>' +
           (got ? '<small>' + esc(fmt(st.got[a.id])) + '</small>' : '') + '</span>' +
           '<span class="vh">' + esc(got ? T('ac.done') : T('ac.locked')) + '</span></li>';
-      }).join('') + '</ul>';
+      }).join('') + '</ul></section>';}).join('');
   }
+
+  document.addEventListener('toggle',e=>{
+    if(!e.target.open)return;
+    if(e.target.matches('.cp-certificate-folder'))unlock('files');
+    if(e.target.matches('.game-brief'))unlock('tactics');
+  },true);
 
   window.Achv = {
     unlock, track,

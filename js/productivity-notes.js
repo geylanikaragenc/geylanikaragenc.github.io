@@ -31,13 +31,21 @@
     return new Promise((resolve,reject)=>{
       const tx=connection.transaction(store,mode);
       let request;
-      tx.oncomplete=()=>resolve(request?.result);
+      tx.oncomplete=()=>{
+        resolve(request?.result);
+        if(mode==='readwrite')document.dispatchEvent(new Event('gk:productivity-changed'));
+      };
       tx.onerror=tx.onabort=()=>reject(tx.error || request?.error || new Error('transaction'));
       request=work(tx.objectStore(store));
     });
   }
   const list=id=>transact(id,'readonly',store=>store.getAll());
-  const save=(id,value)=>transact(id,'readwrite',store=>store.put(value));
+  const save=async(id,value)=>{
+    const key=await transact(id,'readwrite',store=>store.put(value));
+    if(id==='notes'&&value.id==null)window.Achv?.unlock('quick_note');
+    if(id==='todo'&&value.done)window.Achv?.unlock('check_off');
+    return key;
+  };
   const del=(id,key)=>transact(id,'readwrite',store=>store.delete(key));
   function el(tag, attrs={}, ...items) {
     const node=document.createElement(tag);
@@ -268,5 +276,9 @@
     function draw() {if(!live())return;freePictures();id==='notes'?drawNotes():drawTodo();}
     panel.append(prompt(L.loading));refresh();return true;
   }
-  window.GKProductivityNotes={render};
+  async function widgetSummary(){
+    const [notesCount,tasks]=await Promise.all([transact('notes','readonly',store=>store.count()),list('todo')]);
+    return {notes:notesCount,todo:tasks.filter(task=>!task.done).length};
+  }
+  window.GKProductivityNotes={render,widgetSummary};
 }());

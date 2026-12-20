@@ -37,3 +37,7 @@ p{margin:0}
 .pc-foot a{color:var(--mut)}
 @media(prefers-reduced-motion:no-preference){.pc-shots{scroll-behavior:smooth}}
 @media print{body{background:#fff;color:#000}.pc-bar,.pc-links,.pc-more,.pc-foot{display:none}}
+
+.pc :is(.pc-state,.pc-tag,.pc-chips li,.pc-chips span){border:0;background:none;border-radius:0;box-shadow:none;padding-inline:0}
+.pc .pc-state{padding-block:16px;border-block:1px solid var(--line)}
+.pc .pc-chips{gap:8px 20px}

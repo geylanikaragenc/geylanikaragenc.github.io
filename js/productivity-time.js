@@ -335,7 +335,7 @@
         const row=node('div','gkt-item'), label=node('span','gkt-item-copy'), actions=node('div','gkt-actions');
         label.append(node('b','',event.title),node('small','',event.time||t('allDay')));
         actions.append(btn(t('edit'),()=>{editing=event.id;draw('.gkt-event-title');}),btn(t('remove'),()=>{
-          state.events=state.events.filter(x=>x!==event);editing=null;composing=false;save();draw('.gkt-new-event');
+          state.events=state.events.filter(x=>x!==event);editing=null;composing=false;save();document.dispatchEvent(new Event('gk:productivity-changed'));draw('.gkt-new-event');
         }));
         row.append(label,actions);list.append(row);
       }
@@ -354,7 +354,7 @@
         if(!current&&state.events.length>=200){error.textContent=t('limit');return;}
         const event={id:current?.id||uid(),day:selectedIso,title:v,time:knownTime(when.value)?when.value:''};
         if(current)state.events[state.events.indexOf(current)]=event;else state.events.push(event);
-        editing=null;composing=false;save();draw('.gkt-new-event');
+        editing=null;composing=false;save();window.Achv?.unlock('planner');document.dispatchEvent(new Event('gk:productivity-changed'));draw('.gkt-new-event');
       });
       const create=btn('+ '+t('newEvent'),()=>{composing=true;editing=null;draw('.gkt-event-title');},'gkt-btn gkt-primary gkt-new-event');
       monthPane.append(head,bar,days);
@@ -376,6 +376,7 @@
     return ()=>{};
   }
   window.GKProductivityTime = {
+    eventCount(day) {return state.events.filter(event=>event.day===iso(day)).length;},
     render(id,root,locale='tr') {
       if(!root || !['clock','calendar'].includes(id))return ()=>{};
       return id==='clock'?buildClock(root,lang(locale)):buildCalendar(root,lang(locale));

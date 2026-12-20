@@ -1,0 +1,48 @@
+/* Independent exercise zine and tester notice; tablet stays usable at 320px. */
+.cld-app :focus-visible {outline:2px solid var(--cld-bright,#ffbf95);outline-offset:3px}
+#tablet-dev #codlab-lite .wrap {width:100%;padding:clamp(8px,2vw,25px)}
+.cld-app{
+  --cld-base:#22182f;--cld-page:#2b2139;--cld-code:#19101f;--cld-ink:#fff7f0;--cld-sub:#dacee3;--cld-line:#675277;--cld-bright:#ffc6a5;
+  width:min(100%,835px);margin:0 auto;display:grid;gap:12px;color:var(--cld-ink);font:500 15px/1.5 var(--sans,system-ui);overflow-wrap:anywhere;
+}
+#tablet-dev[data-tab-theme="light"] .cld-app {
+  --cld-base:#fff2e1;--cld-page:#fffbf2;--cld-code:#eee2d9;--cld-ink:#261833;--cld-sub:#5c4962;--cld-line:#ae91a9;--cld-bright:#8c3d25;
+}
+.cld-app :where(h2,h3,p,pre) {margin:0}
+.cld-hero,.cld-lesson,.cld-invite{border:1px solid var(--cld-line);border-radius:16px;background:var(--cld-base);padding:clamp(11px,3vw,25px);min-width:0}
+.cld-hero{display:grid;gap:8px;background:radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--cld-bright) 18%,transparent),transparent 56%),var(--cld-base)}
+.cld-hero h2 {font:700 clamp(24px,5vw,49px)/1.05 var(--disp,system-ui);letter-spacing:-.04em}
+.cld-hero p,.cld-invite p{color:var(--cld-sub)}
+.cld-kicker,.cld-lesson-head {color:var(--cld-bright);font:650 11px/1.2 var(--mono,monospace);letter-spacing:.05em;text-transform:uppercase}
+.cld-hero a {color:var(--cld-bright);justify-self:start;font-weight:750;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px}
+.cld-lesson {display:grid;gap:9px;background:var(--cld-page)}
+.cld-lesson-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cld-lesson h3,.cld-invite h3 {font:700 clamp(17px,4vw,26px)/1.15 var(--disp,system-ui)}
+.cld-lesson pre {background:var(--cld-code);border-radius:11px;border:1px solid var(--cld-line);padding:9px 11px;color:var(--cld-ink);overflow:auto;font:550 clamp(12px,2vw,15px)/1.55 var(--mono,monospace);tab-size:4}
+.cld-lesson pre code {color:inherit;background:transparent;border:0;padding:0}
+.cld-lesson fieldset{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;border:0;min-width:0}
+.cld-lesson legend{padding:0;margin-bottom:4px;font-weight:650}
+.cld-answer{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 9px;border:1px solid var(--cld-line);border-radius:9px;cursor:pointer}
+.cld-answer:has(input:checked){border-color:var(--cld-bright);color:var(--cld-bright)}
+.cld-answer input{accent-color:var(--cld-bright)}
+.cld-feedback:empty{display:none}
+.cld-feedback:not(:empty){border-inline-start:2px solid var(--cld-bright);padding-inline-start:8px}
+.cld-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.cld-app button,.cld-app input[type=email]{box-sizing:border-box;min-height:44px;border:1px solid var(--cld-line);border-radius:9px;padding:6px 10px;font:650 13px/1.2 var(--sans,system-ui)}
+.cld-app button.cld-main{color:var(--cld-code);background:var(--cld-bright);cursor:pointer}
+#tablet-dev[data-tab-theme="light"] .cld-app .cld-main{color:#fff8eb}
+.cld-invite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px}
+.cld-bell{display:grid;place-items:center;background:var(--cld-page);border:1px solid var(--cld-line);border-radius:10px;color:var(--cld-bright);width:35px;height:35px;font-size:17px}
+.cld-invite>div,.cld-invite label{display:grid;gap:5px}
+.cld-invite-field{display:flex;align-items:end;flex-wrap:wrap;gap:7px}
+.cld-invite-field label{font-size:13px;min-width:0;flex:1 1 130px}
+.cld-invite-field input{width:100%;min-width:0}
+.cld-app :disabled{cursor:not-allowed}
+.cld-invite-field :disabled,.cld-main:disabled{color:var(--cld-sub);background:var(--cld-page);border-color:var(--cld-line);opacity:.8}
+.cld-invite p:last-child{font-size:13px}
+.cld-invite-form{display:grid;gap:7px}
+.cld-consent{display:flex!important;align-items:center;gap:7px;color:var(--cld-sub);font-size:13px}
+.cld-consent a{color:var(--cld-bright);text-decoration:underline}
+.cld-invite-field:not(:has(input:disabled)) button{background:var(--cld-bright);color:var(--cld-code);cursor:pointer}
+#tablet-dev[data-tab-theme="light"] .cld-invite-field:not(:has(input:disabled)) button{color:#fff8eb}
+.cld-invite-policy{color:var(--cld-bright);justify-self:start;text-underline-offset:3px}

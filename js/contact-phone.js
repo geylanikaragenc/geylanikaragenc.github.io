@@ -14,21 +14,18 @@
   const tr = key => (I18N[lang] && I18N[lang][key]) || I18N.tr[key] || key;
   const clock = q('.lk-clock'), date = q('.lk-date'), statusClock = q('.cp-time');
   const lock = q('#cp-lock'), screen = q('#cp-screen'), hint = q('.lk-hint');
-  const form = q('#cp-name-form'), input = q('#cp-name-input'), nameError = q('#cp-name-error');
+  const authHost = q('#cp-name-form');
+  let stopPhoneAuth;
   const welcome = q('#cp-welcome'), hello = q('#cp-hello'), fingerprint = q('.lk-fp');
-  const nameKey = 'gk_contact_visitor_name';
-  const cleanName = value => value.replace(/[\u202a-\u202e\u2066-\u2069]/g, '').trim().replace(/\s+/g, ' ').slice(0, 32);
-  let visitorName = '';
-  try {
-    if (performance.getEntriesByType?.('navigation')[0]?.type === 'reload') {
-      visitorName = cleanName(sessionStorage.getItem(nameKey) || '');
-    } else sessionStorage.removeItem(nameKey);
-  } catch (_) { /* Keep the chosen name in the current page only. */ }
   let copyMessage = '', copyTimer, scanTint, scanEnd, welcomeTimer;
   function setPrefs() {
     phone.lang = lang;
     all('[data-phone-i18n]').forEach(el => { el.textContent = tr(el.dataset.phoneI18n); });
     all('[data-phone-label]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.phoneLabel)); });
+    all('.cp-email-copy').forEach(button=>{
+      const type=button.closest('.cp-email-entry').firstElementChild.textContent;
+      button.setAttribute('aria-label',type+' · '+tr('contact.copy'));
+    });
     all('[name="cp-lang"]').forEach(el => { el.checked = el.value === lang; });
     q('#copy-status').textContent = copyMessage ? tr(copyMessage) : '';
     updateClock();
@@ -40,7 +37,8 @@
     date.textContent = at({ weekday:'long', day:'numeric', month:'long' });
   }
   function setTheme(value) {
-    phone.dataset.theme = value === 'light' ? 'light' : 'dark';
+    phone.dataset.theme = ['light','color-access'].includes(value) ? value : 'dark';
+    q('#cp-color-note').hidden = phone.dataset.theme!=='color-access';
     all('[name="cp-theme"]').forEach(el => { el.checked = el.value === phone.dataset.theme; });
   }
   setPrefs();
@@ -53,11 +51,6 @@
   };
   const focus = el => el.focus({ preventScroll:true });
   const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('az');
-  function resetInput() {
-    input.value = '';
-    input.removeAttribute('aria-invalid');
-    nameError.textContent = '';
-  }
   function clearOpening() {
     clearTimeout(scanTint);
     clearTimeout(scanEnd);
@@ -65,23 +58,31 @@
     lock.classList.remove('scan', 'ok');
     lock.removeAttribute('data-stage');
     setHint('lock.hint');
-    form.hidden = true;
+    stopPhoneAuth?.(); stopPhoneAuth = null;
+    authHost.hidden = true;
     welcome.hidden = true;
     hello.textContent = '';
-    resetInput();
+    q('#cp-welcome-name').textContent = '';
+    q('#cp-welcome-name').hidden = true;
   }
   function openPhone() {
-    form.hidden = true;
-    resetInput();
+    stopPhoneAuth?.(); stopPhoneAuth = null;
+    authHost.hidden = true;
     lock.dataset.stage = 'welcome';
-    hello.textContent = tr('contact.welcome').replace('{name}', () => visitorName);
+    const name = window.GKDeviceAuth.fullName();
+    hello.textContent = lang === 'en' ? 'Welcome.' : 'Hoş geldin.';
+    q('#cp-welcome-name').textContent = name;
+    q('#cp-welcome-name').hidden = !name;
+    q('#cp-welcome-detail').textContent = lang === 'en'
+      ? 'My contact details and apps are at your fingertips.'
+      : 'İletişim bilgilerim ve uygulamalar bir dokunuş uzağında.';
     welcome.hidden = false;
     focus(hello);
     welcomeTimer = setTimeout(() => {
       clearOpening();
       lock.hidden = true;
       screen.classList.add('unlocked');
-      focus(q('.cp-act'));
+      focus(q('.cp-widget')||q('.cp-act'));
     }, motionReduced() ? 500 : 1000);
   }
   fingerprint.addEventListener('click', () => {
@@ -92,32 +93,13 @@
     scanTint = setTimeout(() => { lock.classList.add('ok'); setHint('lock.ok'); }, reduced ? 60 : 950);
     scanEnd = setTimeout(() => {
       clearOpening();
-      if (visitorName) { openPhone(); return; }
+      if (window.GKDeviceAuthConfig.publicGuest || window.GKDeviceAuth.session()?.kind === "member") { openPhone(); return; }
       lock.dataset.stage = 'name';
-      form.hidden = false;
-      focus(input);
+      authHost.hidden = false;
+      stopPhoneAuth = window.GKDeviceAuth.present(authHost, { lang, onAuthorized:openPhone, onCancel:cancelOpening });
     }, reduced ? 140 : 1500);
   });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (form.hidden) return;
-    const entered = cleanName(input.value);
-    if (!entered) {
-      input.setAttribute('aria-invalid', 'true');
-      nameError.textContent = tr('contact.nameError');
-      focus(input);
-      return;
-    }
-    visitorName = entered;
-    try { sessionStorage.setItem(nameKey, visitorName); } catch (_) { /* optional */ }
-    openPhone();
-  });
-  input.addEventListener('input', () => {
-    input.removeAttribute('aria-invalid');
-    nameError.textContent = '';
-  });
   const cancelOpening = () => { clearOpening(); focus(fingerprint); };
-  q('#cp-name-cancel').addEventListener('click', cancelOpening);
   lock.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || (!lock.dataset.stage && !lock.classList.contains('scan'))) return;
     event.preventDefault();
@@ -129,7 +111,24 @@
     if (opening) clearOpening();
   });
 
-  const apps = all('.cp-acts details');
+  const apps = all('.cp-acts > details');
+  const phoneNavigation=window.GKDeviceNavigation.install({
+    screen,button:q('#cp-homebar'),language:phone,
+    home:()=>{
+      apps.forEach(app=>{app.open=false;});
+      screen.dispatchEvent(new Event('gk:phone-home'));
+      focus(q('.cp-widget')||q('.cp-act'));
+    }
+  });
+  screen.addEventListener('click',event=>{
+    const app=event.target.closest('.cp-widget,.cp-acts>a.cp-act');
+    if(!app)return;
+    phoneNavigation.remember({
+      key:app.dataset.phoneUtility||app.href,
+      label:()=>app.getAttribute('aria-label')||app.textContent.trim(),
+      icon:()=>app.querySelector('svg')?.cloneNode(true),open:()=>app.click()
+    });
+  });
   for (const app of apps) {
     const trigger = app.querySelector('summary');
     const panel = app.querySelector('.cp-mail-panel');
@@ -148,6 +147,10 @@
       if (!app.open) return;
       apps.forEach(other => { if (other !== app) other.open = false; });
       if (app.id === 'cp-dial') showPhoneNumber(false);
+      phoneNavigation.remember({
+        key:app.id,label:()=>trigger.textContent.trim(),icon:()=>trigger.querySelector('svg')?.cloneNode(true),
+        open:()=>{app.open=true;requestAnimationFrame(()=>focus(app.querySelector('.cp-panel-close')));}
+      });
     });
     app.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !app.open) return;
@@ -159,10 +162,6 @@
   document.addEventListener('click', event => {
     apps.forEach(app => { if (app.open && !event.composedPath().includes(app)) app.open = false; });
   });
-  const soundToggle=q('#cp-sound');
-  const paintPhoneSound=()=>{if(soundToggle)soundToggle.checked=!!window.GKSoundControl?.enabledFor('phone');};
-  paintPhoneSound();
-  document.addEventListener('gk:sound-settings',paintPhoneSound);
   q('#cp-settings').addEventListener('change', ({ target }) => {
     if (target.name === 'cp-lang') {
       lang = target.value === 'en' ? 'en' : 'tr';
@@ -171,8 +170,6 @@
     } else if (target.name === 'cp-theme') {
       setTheme(target.value);
       save('theme', phone.dataset.theme);
-    } else if (target === soundToggle) {
-      window.GKSoundControl?.setEnabledFor('phone',target.checked);
     }
   });
   const reveal = q('#phone-btn');
@@ -190,19 +187,40 @@
     lock.hidden = false;
     if (moveFocus) focus(fingerprint);
   }
-  q('#cp-home-lock').addEventListener('click', () => lockPhone(true));
-  document.addEventListener('gk:end-guest', () => {
-    visitorName = '';
-    try { sessionStorage.removeItem(nameKey); } catch (_) { /* in-memory guest cleared */ }
-    lockPhone(phone.contains(document.activeElement));
+  q('#cp-power').addEventListener('click', () => {
+    if(!screen.classList.contains('unlocked')&&!lock.dataset.stage&&!lock.classList.contains('scan')){
+      focus(fingerprint);
+    }else lockPhone(true);
+  });
+  document.addEventListener('gk:device-session', event => {
+    if (!event.detail) lockPhone(phone.contains(document.activeElement));
   });
   reveal.addEventListener('click', () => showPhoneNumber(true));
+  const numberDisplay='51 94 477 3350'.split('').reverse().join('');
+  const phoneDigits='9'+numberDisplay.replace(/\s/g,'');
+  q('#cp-whatsapp').href='https://wa.me/'+phoneDigits;
+  for(const action of all('.cp-email-copy')){
+    action.addEventListener('click',async()=>{
+      const address=action.closest('.cp-email-entry').querySelector('.cp-email-address').textContent.trim();
+      let message='contact.copied';
+      try{await navigator.clipboard.writeText(address);}
+      catch{
+        const saved=document.getSelection();
+        const range=document.createRange();range.selectNodeContents(action.closest('.cp-email-entry').querySelector('.cp-email-address'));
+        saved.removeAllRanges();saved.addRange(range);
+        message='contact.copyFail';
+      }
+      q('#copy-status').textContent=tr(message);
+      action.textContent=tr(message);
+      setTimeout(()=>{action.textContent=tr('contact.copy');},1600);
+    });
+  }
   function showPhoneNumber(moveFocus) {
     if (q('#phone-slot a[href^="tel:"]')) return;
-    const n = '51 94 477 3350'.split('').reverse().join('');
+    const n = numberDisplay;
     const slot = q('#phone-slot');
     const number = document.createElement('a'), copy = document.createElement('button');
-    number.href = 'tel:+9' + n.replace(/\s/g, '');
+    number.href = 'tel:+' + phoneDigits;
     number.textContent = n;
     copy.className = 'mini';
     copy.type = 'button';

@@ -1,0 +1,53 @@
+/* Four upright labels on a real rotating helm. The beams are decoration only. */
+#bar #nav-links.helm-nav {
+  --helm-ink:var(--neon-text,var(--ink,#f9f4fe));
+  --helm-accent:var(--neon-hot,var(--aqua,#ad92ff));
+  --helm-surface:var(--neon-raised,var(--bg2,#261c35));
+  position:relative;display:block;flex:none;width:206px;height:90px;inset:auto;margin:0 0 0 auto;
+  padding:0;border:0;background:transparent;isolation:isolate
+}
+#bar .bar-row:has(.helm-nav){min-height:96px;padding-block:3px;}
+#bar .bar-row:has(.helm-nav) .menu-btn{display:none}
+#bar .bar-row:has(.helm-nav) .bar-r:has(> [hidden]){display:none}
+.helm-rotor{position:absolute;inset:50% auto auto 50%;width:84px;height:84px;
+  transform:translate(-50%,-50%) rotate(var(--helm-turn,0deg));
+  color:var(--helm-accent);pointer-events:none}
+.helm-rotor svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--helm-accent) 38%,transparent))}
+.helm-rim{fill:none;stroke:currentColor;stroke-width:3}
+.helm-grips{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round}
+.helm-spokes{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.63}
+.helm-hub{fill:var(--helm-surface);stroke:currentColor;stroke-width:1.5}
+.helm-compass{fill:currentColor;opacity:.7}
+.helm-core{fill:var(--helm-ink)}
+#bar #nav-links .helm-end {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) translate(var(--helm-x),var(--helm-y));
+  display:grid;place-items:center;min-height:44px;min-width:72px;box-sizing:border-box;padding:3px 6px;
+  border:1px solid color-mix(in srgb,var(--helm-accent) 39%,transparent);border-radius:12px;
+  background:var(--helm-surface);color:var(--helm-ink);
+  text-align:center;white-space:nowrap;text-decoration:none;font:650 12px/1.1 var(--sans,system-ui)
+}
+#bar #nav-links .helm-end[hidden]{display:none}
+#bar #nav-links .helm-end:hover,#bar #nav-links .helm-end[data-helm-selected]{
+  border-color:var(--helm-accent);color:var(--helm-accent);
+  box-shadow:0 0 12px -5px var(--helm-accent)
+}
+.helm-about{--helm-x:-65px;--helm-y:-22px}.helm-tablet{--helm-x:65px;--helm-y:-22px}
+.helm-phone{--helm-x:65px;--helm-y:22px}.helm-settings{--helm-x:-65px;--helm-y:22px}
+.helm-projector{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:39;color:var(--neon-hot,var(--aqua,#ad92ff));overflow:hidden}
+.helm-projector[hidden]{display:none}
+.helm-projector .helm-fan{fill:currentColor;fill-opacity:.12}
+.helm-projector .helm-rays{fill:none;stroke:currentColor;stroke-width:1.5;stroke-opacity:.61}
+.helm-projector .helm-spot{fill:currentColor;fill-opacity:.13;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}
+.helm-arrival{outline:2px solid color-mix(in srgb,var(--neon-hot,var(--aqua,#ad92ff)) 68%,transparent);outline-offset:-2px}
+#site-settings.helm-arrival{box-shadow:0 0 42px -8px var(--neon-hot,var(--aqua,#ad92ff))}
+#tablet-dev #tb-back .tb-blog-x,#tablet-dev #tb-back.blog-exit>svg:not(.tb-blog-x),#tablet-dev #tb-back.blog-exit>span{display:none}
+#tablet-dev #tb-back.blog-exit{gap:0;justify-content:center;padding-inline:0;min-width:44px;min-height:44px;max-width:48px}
+#tablet-dev #tb-back.blog-exit .tb-blog-x{display:block;width:20px;height:20px;margin:0}
+@media(max-width:480px){
+  #bar #nav-links.helm-nav{width:184px;height:88px}
+  #bar #nav-links .helm-end{min-width:65px;font-size:11.5px}
+  .helm-about,.helm-settings{--helm-x:-57px}.helm-tablet,.helm-phone{--helm-x:57px}
+  .helm-rotor{width:78px;height:78px}
+}
+@media(prefers-reduced-motion:reduce){.helm-projector{display:none!important}}
+@media(forced-colors:active){.helm-projector{display:none!important}.helm-rim,.helm-grips,.helm-spokes,.helm-hub{stroke:ButtonText}}

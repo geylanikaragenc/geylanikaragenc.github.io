@@ -1,0 +1,99 @@
+/* The Q starts at 45 degrees. Another 135 puts its handle dead left; closing reverses the same turn. */
+#ab-sahne {
+  --ab-turn-duration:.54s;
+  --ab-turn-ease:cubic-bezier(.22,.72,.24,1);
+  --ab-window-duration:.45s;
+}
+#ab-sahne .ab-q {overflow:hidden}
+#ab-sahne .ab-govde {
+  animation:none;
+  transform-box:view-box;
+  transform-origin:188px 188px;
+  transform:rotate(0);
+  transition:transform var(--ab-turn-duration) var(--ab-turn-ease);
+}
+#ab-sahne.acik .ab-govde {transform:rotate(135deg)}
+#ab-sahne .ab-yorunge { transform-origin:188px 188px }
+#ab-sahne .ab-yorunge text {
+  font-size:14px;
+  text-rendering:geometricPrecision;
+}
+/* Pointed, non-interactive rays bridge the loupe and the window. */
+#ab-sahne::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  pointer-events:none;
+  inset:24% 11% 23% 20%;
+  opacity:0;
+  clip-path:polygon(0 50%,100% 0,100% 100%);
+  background:
+    conic-gradient(from 0deg at 0 50%,transparent 0deg 62deg,#b8a1f445 70deg,transparent 77deg 81deg,#d7c3ff80 87deg,#f7eaffad 90deg,#d7c3ff80 93deg,transparent 99deg 104deg,#a88aff50 110deg,transparent 119deg 360deg);
+  transform:scaleX(.05);
+  transform-origin:left center;
+  transition:opacity .27s ease-out,transform .36s var(--ab-turn-ease);
+}
+#ab-sahne.acik::after {
+  opacity:.86;
+  transform:scaleX(1);
+  transition-delay:.11s;
+}
+#ab-sahne .ab-lens {
+  transition:left var(--ab-turn-duration) var(--ab-turn-ease),transform var(--ab-turn-duration) var(--ab-turn-ease),width var(--ab-turn-duration) var(--ab-turn-ease);
+}
+#ab-sahne .ab-pencere {
+  pointer-events:none;
+  transform:translate(-24%,-50%) scale(.08);
+  transition:
+    transform var(--ab-window-duration) var(--ab-turn-ease),
+    opacity .29s ease,
+    visibility 0s var(--ab-window-duration);
+}
+#ab-sahne.acik .ab-pencere {
+  transform:translate(0,-50%) scale(1);
+  pointer-events:auto;
+  transition-delay:.16s,.17s,0s;
+}
+@media(min-width:761px) {
+  #ab-sahne.acik .ab-lens {left:19.5%;width:min(440px,48%)}
+}
+@media(max-width:760px) {
+  #ab-sahne::after {
+    inset:56px 4% auto;
+    height:clamp(150px,54vw,245px);
+    clip-path:polygon(50% 0,100% 100%,0 100%);
+    background:
+      conic-gradient(from 0deg at 50% 0,transparent 0deg 150deg,#b8a1f445 156deg,transparent 164deg 168deg,#d7c3ff80 176deg,#f7eaffad 180deg,#d7c3ff80 184deg,transparent 192deg 196deg,#a88aff50 204deg,transparent 213deg 360deg);
+    transform:scaleY(.06);
+    transform-origin:top center;
+  }
+  #ab-sahne.acik::after {transform:scaleY(1)}
+  #ab-sahne .ab-pencere {
+    display:flex;
+    height:0;
+    margin-top:0;
+    border-width:0;
+    transform:translateY(-14px) scale(.66);
+    transition:
+      height var(--ab-window-duration) var(--ab-turn-ease),
+      transform var(--ab-window-duration) var(--ab-turn-ease),
+      opacity .25s ease,
+      margin-top var(--ab-window-duration) var(--ab-turn-ease),
+      border-width 0s var(--ab-window-duration),
+      visibility 0s var(--ab-window-duration);
+  }
+  #ab-sahne.acik .ab-pencere {
+    height:clamp(405px,67svh,510px);
+    margin-top:6px;
+    border-width:1px;
+    transform:none;
+    transition-delay:.12s,.12s,.18s,.12s,0s,0s;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #ab-sahne .ab-govde,
+  #ab-sahne .ab-lens,
+  #ab-sahne .ab-pencere {transition:none!important}
+  #ab-sahne::after {display:none}
+}
+html.az #ab-sahne::after {display:none}

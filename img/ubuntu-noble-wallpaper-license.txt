@@ -1,0 +1,6 @@
+Ubuntu 24.04 LTS default wallpaper (warty-final-ubuntu.png).
+Copyright: Canonical Ltd, as listed in the Ubuntu ubuntu-wallpapers package.
+Source: https://packages.ubuntu.com/noble/all/ubuntu-wallpapers/filelist
+License: Creative Commons Attribution-ShareAlike 4.0 International,
+https://creativecommons.org/licenses/by-sa/4.0/
+This copy was resized and encoded to WebP; the design was not altered.

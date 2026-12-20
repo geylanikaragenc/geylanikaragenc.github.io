@@ -16,9 +16,7 @@ html[lang=tr] .gk-new span[lang=en],html[lang=en] .gk-new span[lang=tr],.gk-new 
 @media(max-width:540px){.gk-new.ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gk-new.ctas a{font-size:14px;padding:10px;justify-content:center;text-align:center;min-height:46px}}
 @media(prefers-reduced-motion:reduce){.tick-set[aria-hidden]{display:none!important}}
 /* One set of headlines, scrollable by mouse, keyboard and touch. */
-#tick-view{overflow-x:auto;scrollbar-width:thin}
-#tick-track{animation:none}
-#tick-track .tick-set[aria-hidden]{display:none!important}
+#tick-view{scrollbar-width:thin}
 #tick-track [hidden]{display:none!important}
 
 @media(max-width:900px){

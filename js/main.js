@@ -1,5 +1,5 @@
 /* Sayfa davranışları: dil, açılış, isim efekti, saat, yetenekler, blog çekmecesi, duyuru bandı,
-   sahibine özel terminal, TablePay demosu, galeri, zaman çizelgesi, iletişim, mobil menü. */
+   sahibine özel terminal, zaman çizelgesi, iletişim, mobil menü. */
 {
   const root = document.documentElement;
   const $ = (s, el) => (el || document).querySelector(s);
@@ -124,25 +124,53 @@
   };
   const grid = $('#sk-grid');
   const skillStates = { used: 'skills.used', learning: 'skills.learning', personal: 'skills.personal' };
+  const skillFilters = new Map();
+  function filterSkill(card, selected) {
+    skillFilters.set(card.dataset.skillTheme, selected);
+    $$('[data-ska-filter]', card).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skaFilter === selected)));
+    $$('.ska-it', card).forEach(item => { item.hidden = selected !== 'all' && item.dataset.skillState !== selected; });
+  }
+  grid.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-ska-filter]');
+    if (trigger) filterSkill(trigger.closest('.ska'), trigger.dataset.skaFilter);
+  });
   function renderSkills() {
     grid.innerHTML = SKILLS.map(g => {
-      const states = Object.keys(skillStates).map(state => {
-        const count = g.items.filter(x => x.s === state).length;
-        return count ? '<li class="' + state + '"><span>' + count + '</span> ' + esc(tt(skillStates[state])) + '</li>' : '';
-      }).join('');
+      const counts = Object.keys(skillStates).map(state => [state, g.items.filter(x => x.s === state).length]).filter(([, count]) => count);
+      const segment = ([state, count]) => '<span class="' + state + '" style="flex-grow:' + count + '"></span>';
+      const choice = (state, count, label) => '<li><button type="button" class="' + state + '" data-ska-filter="' + state +
+        '" aria-pressed="false">' + esc(label) + ' <b>' + count + '</b></button></li>';
+      const format = new Intl.NumberFormat(tabletLoc(), { minimumIntegerDigits:2 });
       return '<article class="ska" data-part="' + g.cat + '" data-skill-theme="' + g.cat + '" aria-labelledby="ska-title-' + g.cat + '">' +
         '<header class="ska-head"><span class="ska-ic" aria-hidden="true">' + (ICONS[g.icon] || IC[g.cat]) + '</span><div>' +
-        '<h2 id="ska-title-' + g.cat + '">' + esc(tt('cat.' + g.cat)) + '</h2><p>' + esc(tt('cat.' + g.cat + 'd')) + '</p></div></header>' +
-        '<ul class="ska-stats" aria-label="' + esc(tt('skills.status')) + '">' + states + '</ul>' +
-        '<ul class="ska-list">' + g.items.map(x => '<li class="ska-it ' + x.s + '"><div class="ska-n"><h3>' + esc(tabletPick(x.n)) +
-          '</h3><span class="ska-badge">' + esc(tt(skillStates[x.s])) + '</span></div><p>' + esc(tabletPick(x.note)) + '</p></li>').join('') +
-        '</ul></article>';
+        '<p class="ska-kicker">' + esc(tt('skills.title')) + '</p><h2 id="ska-title-' + g.cat + '">' + esc(tt('cat.' + g.cat)) + '</h2>' +
+        '<p>' + esc(tt('cat.' + g.cat + 'd')) + '</p></div></header>' +
+        '<div class="ska-summary"><div class="ska-stripe" aria-hidden="true">' + counts.map(segment).join('') + '</div>' +
+        '<ul class="ska-stats" aria-label="' + esc(tt('skills.filter')) + '">' + choice('all', g.items.length, tt('skills.all')) +
+        counts.map(([state,count]) => choice(state,count,tt(skillStates[state]))).join('') + '</ul></div>' +
+        '<ol class="ska-list">' + g.items.map((x,i) => '<li class="ska-it ' + x.s + '" data-skill-state="' + x.s + '">' +
+          '<span class="ska-index" aria-hidden="true">' + format.format(i + 1) + '</span><div class="ska-copy"><div class="ska-n"><h3>' +
+          esc(tabletPick(x.n)) + '</h3><span class="ska-badge">' + esc(tt(skillStates[x.s])) + '</span></div><p>' + esc(tabletPick(x.note)) +
+          '</p></div></li>').join('') + '</ol></article>';
     }).join('');
+    $$('.ska', grid).forEach(card => filterSkill(card, skillFilters.get(card.dataset.skillTheme) || 'all'));
     if (curFolder === 'yetenekler' && curApp) showPart($('#yetenekler'), curApp);
   }
 
   /* ---------- blog verisi ---------- */
   let POSTS = [], postsState = 'loading', postsReq = null;
+  let olderPost = null;
+  function fetchOlderPost(id) {
+    if (!window.GKPublicBlogFeed?.readPost || POSTS.some(post => post.id === id && post.kind !== 'note')) return;
+    const req = { id, state: 'loading', post: null };
+    olderPost = req;
+    window.GKPublicBlogFeed.readPost(id).then(item => {
+      if(olderPost!==req)return;
+      req.post=item?BlogStore.normalizePosts([item])[0]||null:null;
+      req.state='ok';
+    }).catch(() => { if(olderPost===req)req.state='error'; })
+      .finally(() => { if(olderPost===req&&curFolder==='blog'&&curApp===id)renderBlog(); });
+  }
   let localAdds = [];
   const localDels = new Set();
   const merge = list => {
@@ -153,7 +181,7 @@
     if (postsReq) return postsReq;
     postsState = 'loading';
     renderBlog();
-    postsReq = Promise.resolve().then(() => window.GKPublicBlogFeed.readPosts())
+    postsReq = (window.GKPublicBlogFeed || PasskeyBlog).readPosts()
       .then(j => {
         if (!Array.isArray(j)) throw new Error('invalid posts');
         return { posts: j, live: true };
@@ -208,32 +236,29 @@
     const line = String(p.text || '').split('\n').map(s => s.replace(/[#*_`>\[\]()!-]/g, '').trim()).find(Boolean) || '';
     return line.length > 24 ? line.slice(0, 23).trim() + '…' : line;
   };
-  // Keep the old project routes available to inbound links, without listing them in the tablet.
   const projectApps = () => [
-      { id: 'studio', name: 'QuaTro Studios', ic: IC.studio, c: ['#7c3aed', '#facc15'] },
-      { id: 'quatro', name: 'Cyber Simulator', ic: IC.quatro, c: ['#0ea5a4', '#1e3a8a'] },
-      { id: 'codlab', name: 'QuaTro Codlab', ic: IC.codlab, c: ['#8b5cf6', '#ec4899'] },
-      { id: 'store', name: 'QuaTro Store', ic: IC.store, c: ['#f59e0b', '#ef4444'] },
-      { id: 'tablepay', name: 'TablePay', ic: IC.tablepay, c: ['#c8693f', '#7c2d12'] },
-      { id: 'rs', name: tt('app.rs'), ic: IC.rs, c: ['#22c55e', '#15803d'] },
-      { id: 'demolar', name: tt('app.demos'), ic: IC.demolar, c: ['#64748b', '#0ea5e9'] }];
+    { id:'codlab-lite', name:'QuaTro CodLab Lite', ic:'<img class="tb-official-mark" src="img/quatro-codlab-icon-192.png" alt="">', c:PAL[2] },
+    { id:'quatro', name:tt('portfolio.quatro'), ic:IC.quatro, c:PAL[0] }
+  ];
   function folderApps(f) {
     if (f === 'yetenekler') return SKILLS.map((g, i) => ({ id: g.cat, name: tt('cat.' + g.cat), ic: IC[g.cat], c: PAL[i] }));
-    if (f === 'projeler') return projectApps().filter(a => a.id === 'quatro' || a.id === 'codlab');
+    if (f === 'projeler') return projectApps();
     if (f === 'egitim') return [
       { id: 'okul', name: tt('app.school'), ic: IC.okul, c: PAL[3] }, { id: 'dersler', name: tt('app.courses'), ic: IC.dersler, c: PAL[0] },
       { id: 'sertifika', name: tt('edu.certs'), ic: IC.sertifika, c: PAL[5] }, { id: 'diller', name: tt('edu.langs'), ic: IC.diller, c: PAL[4] }];
-    if (f === 'blog') return [{ id: 'hepsi', name: tt('app.all'), ic: IC.hepsi, c: PAL[2] }]
+    if (f === 'blog') return (window.GKPublicBlogFeed ? [] : [{ id: 'giris', name: tt('app.login'), ic: IC.giris, c: ['#334155', '#0f172a'], lock: true }])
+      .concat([{ id: 'hepsi', name: tt('app.all'), ic: IC.hepsi, c: PAL[2] }])
       .concat(POSTS.filter(p => p.kind !== 'note').map((p, i) => ({ id: p.id, name: postTitle(p) || BlogStore.formatStamp(p.date, tabletLang), ic: IC.yazi, c: PAL[(i + 3) % PAL.length] })));
     if (f === 'oyunlar') return Games.list().map(g => ({ id: g.id, name: tt('g.' + g.id + '.name'), ic: g.icon, c: GTONE[g.tone] || PAL[0] }));
     return [];
   }
-  const studioShortcut = { id: 'studio', name: 'QuaTro Studios', ic: IC.studio, c: ['#7c3aed', '#facc15'] };
-  const HOME_APP_IDS = ['basarim', 'ayarlar', ...MediaApps.tabletEntries.map(a => a.id), ...Productivity.keys.map(key => 'utility-' + key)];
+  const studioShortcut = { name: 'QuaTro Studios' };
+  const HOME_APP_IDS = ['basarim', 'ayarlar', 'codlab-lite', ...Productivity.keys.map(key => 'utility-' + key)];
   const homeApps = () => [
+    ...Productivity.tabletEntries(tabletLang),
     { id: 'basarim', name: tt('app.achv'), ic: IC.basarim, c: ['#facc15', '#f97316'] },
     { id: 'ayarlar', name: tt('app.settings'), ic: IC.ayarlar, c: ['#94a3b8', '#475569'] },
-    ...MediaApps.tabletEntries, ...Productivity.tabletEntries(tabletLang)
+    { id: 'codlab-lite', name: 'QuaTro CodLab Lite', ic: '<img class="tb-official-mark" src="img/quatro-codlab-icon-192.png" width="192" height="192" alt="" decoding="async">', c: ['#b66eff', '#5a376f'] },
   ];
   const isHomeApp = id => HOME_APP_IDS.includes(id);
   const glyph = (a, cls) => '<span class="' + cls + '" style="--g1:' + a.c[0] + ';--g2:' + a.c[1] + '">' + a.ic + (a.lock ? '<i class="ic-lock" aria-hidden="true"></i>' : '') + '</span>';
@@ -241,39 +266,40 @@
   const tablet = $('#tablet'), tbScreen = $('#tablet-dev .tb-screen'), tbLock = $('#tb-lock'), tbHome = $('#tb-home'), tbGrid = $('#tb-grid');
   const tbFolder = $('#tb-folder'), tfGrid = $('#tf-grid'), tfTitle = $('#tf-title');
   const tbApp = $('#tb-app'), tbView = $('#tb-view'), tbTitle = $('#tb-app-title'), tbBackLbl = $('#tb-back span');
+  const backButton = $('#tb-back');
+  function labelAppBack(section) {
+    const destination = tt(isHomeApp(section) ? 'tab.home' : FNAME[section]);
+    tbBackLbl.textContent = destination;
+    backButton.classList.toggle('blog-exit', section === 'blog');
+    if (section === 'blog') backButton.setAttribute('aria-label', tabletLang === 'en' ? 'Close and return to Blog' : 'Kapat ve Blog’a dön');
+    else backButton.removeAttribute('aria-label');
+  }
   let curFolder = null, curApp = null, gamesOpen = false, gamesMounted = false, target = null;
   function clearHash() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* önizlemede yok sayılır */ } }
   function setHash(h) { try { history.pushState(null, '', '#' + h); } catch (e) { /* önizlemede yok sayılır */ } }
   function tabletInView() { const r = tablet.getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4; }
   function showTablet() {
     const dev = $('#tablet-dev'), r = dev.getBoundingClientRect();
-    if (r.top < 60 || r.top > innerHeight * 0.4) dev.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    if(dev.hasAttribute('data-tb-fullscreen'))return;
+    const top=($('#bar')?.getBoundingClientRect().bottom||0)+8;
+    if (r.top < top || r.top > innerHeight * .4) window.scrollBy({top:r.top-top,behavior:reduced?'instant':'smooth'});
   }
   const focusQ = el => { if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* eski */ } };
 
-  const namePrompt = $('#tb-name-prompt'), nameInput = $('#tb-name-input'), nameError = $('#tb-name-error');
-  const nameSessionKey = 'gk-tablet-name';
-  const cleanTabletName = value => value.replace(/[\u202A-\u202E\u2066-\u2069]/g, '').trim().replace(/\s+/g, ' ').slice(0, 32);
-  let tabletName = '';
-  try {
-    const navigation = performance.getEntriesByType?.('navigation')[0];
-    // A fresh navigation may have an opener's initial copy of session storage.
-    if (navigation?.type === 'reload') tabletName = cleanTabletName(sessionStorage.getItem(nameSessionKey) || '');
-    else sessionStorage.removeItem(nameSessionKey);
-  } catch (e) { /* Storage unavailable: keep the name in this document only. */ }
+  const namePrompt = $('#tb-name-prompt'), authHost = $('#tb-auth-host');
+  let stopTabletAuth, pendingTabletRoute = null;
   const lockScans = new WeakMap();
   function paintTabletGreeting() {
-    const name = tbScreen.classList.contains('unlocked') ? tabletName : '';
-    $('#tb-hello-title').textContent = name ? tt('tab.helloNamed').replace('{name}', () => name) : tt('tab.hello');
-  }
-  function resetNamePrompt() {
-    nameInput.value = '';
-    nameInput.removeAttribute('aria-invalid');
-    nameError.textContent = '';
+    const name = tbScreen.classList.contains('unlocked') ? window.GKDeviceAuth.fullName() : '';
+    const nameLine = $('#tb-hello-name');
+    $('#tb-hello-title').textContent = tt('tab.hello');
+    nameLine.textContent = name;
+    nameLine.hidden = !name;
   }
   function hideNamePrompt() {
     namePrompt.hidden = true;
-    resetNamePrompt();
+    stopTabletAuth?.();
+    stopTabletAuth = null;
   }
   /* The tablet fingerprint is a local animation, not a credential or an account. */
   function clearLockScan(lock) {
@@ -303,58 +329,66 @@
     screen.classList.add('unlocked');
     if (lock === tbLock) paintTabletGreeting();
   }
-  setupLock(tbLock, tbScreen, null, () => {
-    if (tabletName) { unlock(tbLock, tbScreen); focusQ($('#tb-hello-title')); return; }
-    resetNamePrompt();
-    namePrompt.hidden = false;
-    focusQ(nameInput);
-  });
-  $('#tb-name-form').addEventListener('submit', e => {
-    e.preventDefault();
-    if (namePrompt.hidden) return;
-    const entered = cleanTabletName(nameInput.value);
-    if (!entered) {
-      nameInput.setAttribute('aria-invalid', 'true');
-      nameError.textContent = tt('tab.nameError');
-      focusQ(nameInput);
+  function needTabletAccess(next) {
+    if (window.GKDeviceAuthConfig.publicGuest || window.GKDeviceAuth.session()?.kind === "member") {
+      unlock(tbLock, tbScreen);
+      next?.();
+      if (!next) focusQ($('#tb-hello-title'));
       return;
     }
-    tabletName = entered;
-    try { sessionStorage.setItem(nameSessionKey, tabletName); } catch (e) { /* In-memory fallback. */ }
-    unlock(tbLock, tbScreen);
-    focusQ($('#tb-hello-title'));
-  });
-  nameInput.addEventListener('input', () => { nameInput.removeAttribute('aria-invalid'); nameError.textContent = ''; });
+    pendingTabletRoute = next || null;
+    clearLockScan(tbLock);
+    tbLock.hidden = true;
+    namePrompt.hidden = false;
+    stopTabletAuth?.();
+    stopTabletAuth = window.GKDeviceAuth.present(authHost, {
+      lang: tabletLang,
+      onAuthorized: () => {
+        const action = pendingTabletRoute;
+        pendingTabletRoute = null;
+        unlock(tbLock, tbScreen);
+        if (action) action(); else focusQ($('#tb-hello-title'));
+      },
+      onCancel: lockTablet
+    });
+  }
+  setupLock(tbLock, tbScreen, null, () => needTabletAccess());
   namePrompt.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); lockTablet(); }
     else trap(namePrompt, e);
   });
-  $('#tb-name-cancel').addEventListener('click', lockTablet);
-  // Discard unfinished input; an existing document can keep its own chosen name in the back/forward cache.
-  window.addEventListener('pagehide', resetNamePrompt);
+  window.addEventListener('pagehide', () => { if (!namePrompt.hidden) lockTablet(); });
 
   /* tableti yeniden kilitle: ana ekrandaki Kilitle düğmesi ya da kasanın üstündeki kilit tuşu */
   function lockTablet() {
     if (!tbScreen.classList.contains('unlocked') && namePrompt.hidden && !lockScans.has(tbLock)) { focusQ($('.lk-fp', tbLock)); return; }
     const inside = tablet.contains(document.activeElement);
-    hideNamePrompt(); goHome();
+    pendingTabletRoute = null; hideNamePrompt(); goHome();
     tbScreen.classList.remove('unlocked');
     paintTabletGreeting();
     clearLockScan(tbLock);
     tbLock.classList.remove('in'); void tbLock.offsetWidth;
     tbLock.hidden = false; tbLock.classList.add('in');
-    const h = decodeURIComponent(location.hash.slice(1));
+    let h='';try{h=decodeURIComponent(location.hash.slice(1));}catch{clearHash();}
     if (FOLDERS.includes(h.split('/')[0]) || isHomeApp(h) || h.indexOf('yazi-') === 0) setHash('tablet');
     if (inside) focusQ($('.lk-fp', tbLock));
   }
-  document.addEventListener('gk:end-guest', () => {
-    tabletName = '';
-    try { sessionStorage.removeItem(nameSessionKey); } catch (e) { /* in-memory guest cleared */ }
-    lockTablet();
-  });
-  $('#tb-lockbtn').addEventListener('click', lockTablet);
-  $('#tb-note-list').addEventListener('click', e => { if (e.target.closest('a')) $('#tb-announcements').open = false; });
+  document.addEventListener('gk:device-session', event => { if (!event.detail) lockTablet(); });
   $('#tb-key').addEventListener('click', () => { const k = $('#tb-key'); k.classList.remove('press'); void k.offsetWidth; k.classList.add('press'); lockTablet(); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      const frame=$('#tablet-dev');
+      if(entry && !entry.isIntersecting && entry.rootBounds && entry.boundingClientRect.bottom<=entry.rootBounds.top &&
+        !frame.hasAttribute('data-tb-fullscreen') &&
+        (tbScreen.classList.contains('unlocked')||!namePrompt.hidden||lockScans.has(tbLock)))lockTablet();
+    }).observe($('#tablet-dev'));
+  } else {
+    window.addEventListener('scroll',()=>{
+      const frame=$('#tablet-dev');
+      if(!frame.hasAttribute('data-tb-fullscreen') && frame.getBoundingClientRect().bottom<=0 &&
+        (tbScreen.classList.contains('unlocked')||!namePrompt.hidden||lockScans.has(tbLock)))lockTablet();
+    },{passive:true});
+  }
 
   function renderHome() {
     paintTabletGreeting();
@@ -367,7 +401,7 @@
       '<button class="tb-fold" type="button" data-home-app="' + a.id + '">' +
       glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>'
     ).join('') + '<a class="tb-fold tb-web-app" href="https://quatrostudios.com/" target="_blank" rel="noopener noreferrer">' +
-      glyph(studioShortcut, 'tb-glyph') + '<span class="tb-name">' + studioShortcut.name + ' <span aria-hidden="true">↗</span></span></a>';
+      '<span class="tb-glyph tb-studio-logo"><img src="img/quatro-studios-launcher.webp" alt="" width="160" height="160" decoding="async"></span><span class="tb-name">' + esc(studioShortcut.name) + '</span></a>';
   }
   function renderFolder() {
     tfTitle.textContent = tt(FNAME[curFolder]);
@@ -395,23 +429,43 @@
   }
   function appName(f, id) { const a = (isHomeApp(f) ? homeApps() : f === 'projeler' ? projectApps() : folderApps(f)).find(x => x.id === id); return a ? a.name : tt(FNAME[f]); }
   function openApp(f, id, scroll) {
+    if (f==='projeler' && !projectApps().some(a=>a.id===id)) {
+      setHash('projeler');openFolder('projeler',scroll);return;
+    }
+    if (f === 'projeler' && id === 'codlab-lite') { setHash('codlab-lite'); openApp('codlab-lite','codlab-lite',scroll); return; }
+    if (f === 'codlab-lite' && !tbScreen.classList.contains('unlocked')) return;
     if (f === 'blog' && id === 'giris') { openFolder('blog', false); location.hash = 'terminal'; return; }
     if (curApp && curFolder === 'oyunlar') { Games.stop(); gamesOpen = false; }
     curFolder = f; curApp = id;
+    if(f==='blog' && id==='hepsi')window.Achv?.unlock('reader');
+    if(f==='yetenekler' && SKILLS.some(g=>g.cat===id))window.Achv?.track('skill-areas',id,3,'skills_map',SKILLS.map(g=>g.cat));
+    tabletNavigation.remember({
+      key:f+'/'+id,label:()=>appName(f,id),
+      open:()=>{target=null;setHash(isHomeApp(f)?f:f+'/'+id);openApp(f,id);}
+    });
     $('#tablet-dev').dataset.activeApp=f;
     $$('.tapp', tbView).forEach(sec => { sec.hidden = sec.id !== f; });
     const sec = $('#' + f);
-    if (f === 'blog') { renderBlog(); loadPosts(); }
+    olderPost = null;
+    if (f === 'blog') {
+      if(id!=='hepsi')fetchOlderPost(id);
+      renderBlog(); loadPosts();
+    }
     showPart(sec, id);
     tbHome.hidden = true; tbFolder.hidden = true; tbApp.hidden = false;
     tablet.classList.add('in-app'); tablet.classList.remove('in-folder');
-    tbTitle.textContent = appName(f, id); tbBackLbl.textContent = tt(isHomeApp(f) ? 'tab.home' : FNAME[f]);
+    tbTitle.textContent = appName(f, id); labelAppBack(f);
     tbView.scrollTop = 0;
     if (f === 'oyunlar') {
       if (!gamesMounted) { Games.mount($('#games-body'), { t: k => tt(k), onMenu: () => { setHash('oyunlar'); openFolder('oyunlar'); } }); gamesMounted = true; }
       Games.start(id); gamesOpen = true;
     }
-    if (f === 'egitim') placeTimeline();
+    if (f === 'codlab-lite') window.GKCodlabLite?.render($('#codlab-lite-host'), tabletLang);
+    if (f === 'egitim') {
+      placeTimeline();
+      Achv.track('new-education-apps',id,4,'student',['okul','dersler','sertifika','diller']);
+    }
+    if (f.startsWith('utility-')) Achv.track('productivity-apps',f,4,'toolkit',Productivity.keys.map(key=>'utility-'+key));
     if (f === 'basarim' && window.Achv) Achv.show();
     if (f === 'ayarlar' && window.Settings) Settings.show();
     if (window.Achv) { if (FOLDERS.includes(f)) Achv.track('folders', f, FOLDERS.length, 'explorer', FOLDERS); if (f === 'oyunlar') Achv.track('games', id, 3, 'gamer'); }
@@ -420,7 +474,6 @@
     if (scroll) showTablet();
   }
   function goHome() {
-    $('#tb-announcements').open = false;
     if (curApp) closeApp();
     curFolder = null; target = null;
     tbFolder.hidden = true; tbHome.hidden = false; tablet.classList.remove('in-folder', 'in-app');
@@ -436,16 +489,25 @@
     renderHome();
     if (curApp) {
       tbTitle.textContent = appName(curFolder, curApp);
-      tbBackLbl.textContent = tt(isHomeApp(curFolder) ? 'tab.home' : FNAME[curFolder]);
+      labelAppBack(curFolder);
       if (curFolder === 'oyunlar') Games.start(curApp);
+      if (curFolder === 'codlab-lite') window.GKCodlabLite?.render($('#codlab-lite-host'), tabletLang);
       if (curFolder === 'basarim' && window.Achv) Achv.show();
       if (curFolder === 'ayarlar' && window.Settings) Settings.show();
     }
     else if (curFolder) renderFolder();
   }
   $('#tb-back').addEventListener('click', goBack);
-  $('#tb-homebar').addEventListener('click', () => { if (!tbScreen.classList.contains('unlocked')) return; goHome(); setHash('tablet'); focusQ($('.tb-fold', tbGrid)); });
+  const tabletNavigation=window.GKDeviceNavigation.install({
+    screen:tbScreen,button:$('#tb-homebar'),language:$('#tablet-dev'),
+    home:()=>{goHome();setHash('tablet');focusQ($('.tb-fold',tbGrid));}
+  });
   tbGrid.addEventListener('click', e => {
+    const studio=e.target.closest('.tb-web-app');
+    if(studio){
+      tabletNavigation.remember({key:'studio',label:()=>studioShortcut.name,open:()=>$('#tb-grid .tb-web-app')?.click()});
+      return;
+    }
     const direct = e.target.closest('[data-home-app]');
     if (direct) { const id = direct.dataset.homeApp; setHash(id); openApp(id, id); return; }
     const b = e.target.closest('[data-folder]'); if (!b) return;
@@ -477,37 +539,41 @@
 
   /* ---------- blog (tablette) ---------- */
   function renderBlog() {
+    if(curFolder==='blog'&&curApp==='hepsi')window.GKBlogCommunity?.mount($('#blog-community'),tabletLang,POSTS);
     const list = $('#post-list');
     const all = POSTS.filter(p => p.kind !== 'note');
     const selected = curFolder === 'blog' && curApp && curApp !== 'hepsi' && curApp !== 'giris' ? curApp : '';
     const filtering = !selected && (blogTag || blogQ.trim());
-    const posts = selected ? all.filter(p => p.id === selected) : filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
+    const detail=selected&&olderPost?.id===selected?olderPost:null;
+    const readerPosts=selected?all.filter(p=>p.id===selected):[];
+    const posts = selected ? (readerPosts.length?readerPosts:detail?.post?[detail.post]:[]) : filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
+    const state=selected&&detail&&!readerPosts.length?detail.state:postsState;
     list.classList.toggle('bl-index', !selected && posts.length > 0);
     renderBlogTools(all, posts, filtering);
     let html = '';
-    if (postsState === 'error') {
+    if (state === 'error') {
       html += '<div class="notice" data-part="*" role="status">' + esc(tt('blog.error')) +
         ' <button class="mini" type="button" data-blog-retry>' + esc(tt('blog.retry')) + '</button></div>';
     }
-    if (selected && postsState === 'ok' && !posts.length) {
+    if (selected && state === 'ok' && !posts.length) {
       html += '<div class="notice" role="status"><b>' + esc(tt('blog.notfound')) + '</b>' + esc(tt('blog.notfoundSub')) + '</div>';
     } else if (filtering && !posts.length && all.length) {
       html += '<div class="notice"><p>' + esc(tt('blog.noMatch')) + '</p><button class="mini" type="button" data-blog-clear>' + esc(tt('blog.clear')) + '</button></div>';
     } else if (!posts.length) {
-      if (postsState === 'loading') html += '<p class="bl-loading" role="status">' + esc(tt('blog.loading')) + '</p>';
-      else if (postsState === 'ok') html += '<div class="bl-empty"><span aria-hidden="true">✦</span>' +
+      if (state === 'loading') html += '<p class="bl-loading" role="status">' + esc(tt('blog.loading')) + '</p>';
+      else if (state === 'ok') html += '<div class="bl-empty"><span aria-hidden="true" class="bl-pen"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><path d="M6 41L16 18L32 13L37 18L30 33Z M6 41L22 25M29 11L35 5L44 14L38 20M16 42H42"/><circle cx="24" cy="23" r="3"/></svg></span>' +
         '<p class="empty-t">' + esc(tt('blog.empty')) + '</p><p class="mut">' + esc(tt('blog.emptySub')) + '</p></div>';
     } else if (!selected) {
-      html += posts.map(p => {
+      html += posts.map((p, index) => {
         const title = BlogStore.firstLine(p.text, 110) || tt('blog.untitled');
         const remainder = p.text.trim().split(/\r?\n/).slice(1).join('\n').replace(/^\s*#[^\n]*$/gm, '');
         const summary = BlogStore.firstLine(remainder, 155);
         const path = '#yazi-' + encodeURIComponent(p.id);
-        return '<article class="bl-card"><div class="bp-when"><time datetime="' + esc(p.date) + '">' + esc(BlogStore.formatStamp(p.date, tabletLang)) +
+        return '<article class="bl-card" data-post-key="' + esc(p.id) + '"><span class="bl-no" aria-hidden="true">' + String(index + 1).padStart(2,'0') + '</span><div class="bp-when"><time datetime="' + esc(p.date) + '">' + esc(BlogStore.formatStamp(p.date, tabletLang)) +
           '</time><span class="bp-read">' + esc(tt('blog.read').replace('{n}', readMins(p.text))) + '</span></div>' +
           '<h3><a href="' + esc(path) + '">' + esc(title) + '</a></h3>' + (summary ? '<p>' + esc(summary) + '</p>' : '') +
-          tagRow(p) + '<a class="bl-read" href="' + esc(path) + '" aria-label="' + esc(tt('blog.readPost') + ': ' + title) + '">' +
-          esc(tt('blog.readPost')) + ' <span aria-hidden="true">→</span></a></article>';
+          tagRow(p) + '<div class="bl-actions"><a class="bl-read" href="' + esc(path) + '" aria-label="' + esc(tt('blog.readPost') + ': ' + title) + '">' +
+          esc(tt('blog.readPost')) + ' <span aria-hidden="true">→</span></a><span class="bl-like"></span></div></article>';
       }).join('');
     } else {
       html += posts.map(p => '<article class="bp bl-reader" data-id="' + esc(p.id) + '"><div class="bp-meta"><span class="bp-when"><time datetime="' + esc(p.date) + '">' +
@@ -525,7 +591,10 @@
     if (curFolder === 'blog' && !curApp && !tbFolder.hidden) renderFolder();
   }
   $('#post-list').addEventListener('click', e => {
-    if (e.target.closest('[data-blog-retry]')) loadPosts();
+    if (e.target.closest('[data-blog-retry]')) {
+      if(olderPost?.id===curApp&&olderPost.state==='error')fetchOlderPost(curApp);
+      loadPosts();
+    }
     if (e.target.closest('[data-blog-clear]')) {
       blogQ = ''; blogTag = ''; $('#bl-ara').value = '';
       renderBlog(); focusQ($('#bl-ara'));
@@ -606,7 +675,29 @@
 
   /* ---------- duyuru bandı ---------- */
   const track = $('#tick-track'), tview = $('#tick-view');
+  const tickToggle = $('#tick-toggle'), tickRoot = $('#ticker');
+  const tickReduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let tickChoice = null;
+  function paintTickToggle() {
+    const running = tickChoice ?? !(tickReduce.matches || document.documentElement.classList.contains('az'));
+    tickRoot.dataset.flow = running ? 'on' : tickChoice === false ? 'paused' : 'off';
+    tickRoot.toggleAttribute('data-flow-manual', tickChoice !== null);
+    const label = lang === 'en'
+      ? (running ? 'Pause announcements' : 'Play announcements')
+      : (running ? 'Duyuru akışını duraklat' : 'Duyuru akışını başlat');
+    tickToggle.setAttribute('aria-label', label);
+    tickToggle.title = label;
+    tickToggle.firstElementChild.textContent = running ? '⏸' : '▶';
+  }
+  tickToggle.addEventListener('click', () => {
+    tickChoice = tickRoot.dataset.flow !== 'on';
+    if(tickChoice)tview.scrollLeft=0;
+    paintTickToggle();
+  });
+  tickReduce.addEventListener?.('change', paintTickToggle);
+  new MutationObserver(paintTickToggle).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   function renderTicker() {
+    paintTickToggle();
     const items = BlogStore.tickerItems(POSTS, t('tick.new'), [t('tick.d1'), t('tick.d2'), t('tick.d3')]);
     const one = items.map(it => it.id
       ? '<a class="tick-it" href="#yazi-' + esc(it.id) + '">' + esc(it.text) + '</a>'
@@ -619,19 +710,6 @@
     track.innerHTML = set + set.replace('class="tick-set"', 'class="tick-set" aria-hidden="true"');
     $$('.tick-set[aria-hidden] a', track).forEach(a => a.setAttribute('tabindex', '-1'));
     track.style.setProperty('--tick-dur', Math.max(24, (setW * reps) / 36) + 's');
-    /* Kilitliyken yalnızca sayı. Başlıklar tabletin ana ekranında, kilit açılınca görünür. */
-    const summary = $('#tb-notes'), list = $('#tb-note-list');
-    const tabletItems = BlogStore.tickerItems(POSTS, tt('tick.new'), [tt('tick.d1'),tt('tick.d2'),tt('tick.d3')]);
-    const n = new Intl.NumberFormat(tabletLoc()).format(tabletItems.length);
-    const msg = tt(tabletItems.length === 1 ? 'lock.notesOne' : 'lock.notesMany').replace('{n}', n);
-    if (summary.textContent !== msg) summary.textContent = msg;
-    $('#tb-note-count').textContent = n;
-    const fallback = POSTS.length ? null : ['#projeler/codlab', '#projeler/quatro', '#iletisim'];
-    const links = tabletItems.map((it, i) => {
-      const href = it.id ? '#yazi-' + it.id : (fallback ? fallback[i] : '');
-      return '<li>' + (href ? '<a href="' + esc(href) + '">' + esc(it.text) + '</a>' : '<span>' + esc(it.text) + '</span>') + '</li>';
-    }).join('');
-    if (list.dataset.markup !== links) { list.innerHTML = links; list.dataset.markup = links; }
   }
   window.addEventListener('gk:refresh-ticker',renderTicker);
   window.addEventListener('resize', () => { clearTimeout(renderTicker.tm); renderTicker.tm = setTimeout(renderTicker, 250); });
@@ -696,6 +774,10 @@
       '<input class="tin" id="np-in2" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" placeholder="' + esc(t('term.pw.again')) + '" aria-label="' + esc(t('term.pw.again')) + '">' +
       '<div class="trow"><button class="tbtn" type="submit">' + esc(t('term.pw.save')) + '</button><button class="tbtn warn" id="setpw-cancel" type="button">' + esc(t('term.pw.cancel')) + '</button></div></form>' +
       '</div></div>';
+    GKPassword.attach($('#pw-in'),lang);
+    GKPassword.attach($('#pw-in2'),lang,'confirm');
+    GKPassword.attach($('#np-in'),lang,'new');
+    GKPassword.attach($('#np-in2'),lang,'confirm');
     termBuilt = true;
 
     $('#term-close').addEventListener('click', () => closeTerm(false));
@@ -723,6 +805,14 @@
       : setup ? t('term.auth.first')
       : auth.passkey === false ? t('term.fp.noneYet') : '';
     $('#fp-btn').hidden = !fpOk || (!setup && auth.passkey === false);
+    if(PasskeyBlog.accountOnly){
+      const label=lang==='en'?'Blog owner account password':'Blog sahibi hesabının şifresi';
+      $('#pw-lbl').textContent=label; $('#pw-in').placeholder=label;
+      $('#pw-in2').hidden=true; $('#pw-in').disabled=false; $('#pw-btn').disabled=false;
+      $('#pw-note').textContent=lang==='en'?'Only the site owner can publish.':'Yalnızca site sahibi yazı yayımlayabilir.';
+      note.textContent='';
+      return;
+    }
     const pwSetup = setup, pwNone = !setup && auth.password === false;
     $('#pw-lbl').textContent = t(pwSetup ? 'term.pw.setLabel' : 'term.pw.label');
     $('#pw-in').placeholder = t(pwSetup ? 'term.pw.setLabel' : 'term.pw.label');
@@ -739,11 +829,12 @@
     focusQ($('#fp-btn').hidden ? $('#pw-in') : $('#fp-btn'));
     PasskeyBlog.status().then(s => { applyStatus(s); setFpLabel(); }).catch(e => log('[HATA] ' + errMsg(e), 'err'));
   }
-  function showCompose() { $('#login-form').hidden = true; $('#compose-form').hidden = false; $('#setpw-form').hidden = true; $('#pw-in').value = ''; $('#pw-in2').value = ''; $('#post-text').focus(); renderMine(); updateAuthBtns(); }
+  function showCompose() { GKPassword.mask(term); $('#login-form').hidden = true; $('#compose-form').hidden = false; $('#setpw-form').hidden = true; $('#pw-in').value = ''; $('#pw-in2').value = ''; $('#post-text').focus(); renderMine(); updateAuthBtns(); }
   function updateAuthBtns() {
     const b = $('#setpw-btn'); if (!b) return;
     b.textContent = t(auth.password ? 'term.pw.change' : 'term.pw.set');
     $('#addkey-btn').hidden = !PasskeyBlog.supported();
+    b.hidden = PasskeyBlog.accountOnly === true;
   }
   function showPanel() {
     if (!PasskeyBlog.session.get()) { showLogin(); return; }
@@ -780,6 +871,7 @@
   function toggleSetPw(force) {
     const f = $('#setpw-form'), open = force === undefined ? f.hidden : force;
     f.hidden = !open; $('#setpw-btn').setAttribute('aria-expanded', String(open));
+    GKPassword.mask(term);
     if (open) { $('#np-in').value = ''; $('#np-in2').value = ''; $('#np-in').focus(); } else $('#setpw-btn').focus();
   }
   function doSetPw() {
@@ -799,6 +891,7 @@
   }
   function closeTerm(fromRoute) {
     if (!termOpen) return;
+    GKPassword.mask(term);
     term.hidden = true; termOpen = false; document.body.style.overflow = '';
     if (!fromRoute && location.hash === '#terminal') clearHash();
     if (termOpener && termOpener.focus) termOpener.focus();
@@ -869,21 +962,44 @@
 
   /* ---------- yönlendirme ---------- */
   function route() {
-    const h = decodeURIComponent(location.hash.slice(1));
+    if(location.hash.startsWith('#sifre-sifirla=')&&!window.GKDeviceAuth.enabled){history.replaceState(null,'',location.pathname+'#tablet');}
+    if(location.hash.startsWith('#sifre-sifirla=')){
+      const recovery=location.hash.slice('#sifre-sifirla='.length);
+      history.replaceState(null,'',location.pathname+'#tablet');
+      root.classList.add('booted');
+      closeTerm(true);
+      goHome();hideNamePrompt();clearLockScan(tbLock);
+      tbScreen.classList.remove('unlocked');tbLock.hidden=true;namePrompt.hidden=false;
+      pendingTabletRoute=null;
+      stopTabletAuth=window.GKDeviceAuth.present(authHost,{
+        lang:tabletLang,recovery,onCancel:lockTablet,
+        onAuthorized:()=>{unlock(tbLock,tbScreen);focusQ($('#tb-hello-title'));}
+      });
+      return;
+    }
+    let h='';try{h=decodeURIComponent(location.hash.slice(1));}catch{clearHash();}
+    if (!namePrompt.hidden) { hideNamePrompt(); pendingTabletRoute = null; tbLock.hidden = false; }
     if (h === 'terminal') { openTerm(); return; }
     closeTerm(true);
     const parts = h.split('/');
+    if ((h === 'codlab-lite' || (parts[0] === 'araclar' && parts[1] === 'codlab-lite')) && !tbScreen.classList.contains('unlocked')) {
+      history.replaceState(null, '', '#tablet');
+      goHome(); showTablet(); return;
+    }
     if (parts[0] === 'araclar' || isHomeApp(h)) {
       const app = isHomeApp(h) ? h : (isHomeApp(parts[1]) ? parts[1] : '');
       if (parts[0] === 'araclar') history.replaceState(null, '', '#' + (app || 'tablet'));
-      if (app) { unlock(tbLock, tbScreen); openApp(app, app, true); }
+      if (app) { showTablet(); needTabletAccess(() => openApp(app, app, true)); }
       else { goHome(); showTablet(); }
       return;
     }
-    if (h.indexOf('yazi-') === 0) { unlock(tbLock, tbScreen); target = h.slice(5); openApp('blog', target, true); return; }
+    if (h.indexOf('yazi-') === 0) { showTablet(); needTabletAccess(() => { target = h.slice(5); openApp('blog', target, true); }); return; }
     if (FOLDERS.indexOf(parts[0]) >= 0) {
-      unlock(tbLock, tbScreen);
-      if (parts[1]) { if (curApp !== parts[1]) target = null; openApp(parts[0], parts[1], true); } else openFolder(parts[0], true);
+      showTablet();
+      needTabletAccess(() => {
+        if (parts[1]) { if (curApp !== parts[1]) target = null; openApp(parts[0], parts[1], true); }
+        else openFolder(parts[0], true);
+      });
       return;
     }
     if (h === 'tablet') { goHome(); showTablet(); return; }
@@ -896,225 +1012,30 @@
     if (termOpen) closeTerm(false); else if ((curApp || curFolder) && tablet.contains(document.activeElement)) goBack();
   });
 
-  /* ---------- TablePay demosu ---------- */
-  const ITEMS = { tr: [['Latte', 2, 70], ['Cheesecake', 1, 120], ['Tost', 1, 110], ['Limonata', 1, 90]], en: [['Latte', 2, 70], ['Cheesecake', 1, 120], ['Toast', 1, 110], ['Lemonade', 1, 90]] };
-  const TOTAL = ITEMS.tr.reduce((sum, [, qty, unit]) => sum + qty * unit * 100, 0);
-  const MY_ITEMS = (ITEMS.tr[1][2] + ITEMS.tr[0][2]) * 100;
-  const TP = { step: 0, amt: TOTAL, code: '' };
-  const evenShares = (total, count) => Array.from({ length: count }, (_, i) => Math.floor(total / count) + (i < total % count ? 1 : 0));
-  function customCents(input) {
-    const match = /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(input.trim());
-    if (!match) return null;
-    const cents = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
-    return cents >= 1 && cents <= TOTAL ? cents : null;
-  }
-  const money = v => { try { return new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-US', { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' }).format(v / 100); } catch (e) { return (v / 100).toFixed(2) + ' TL'; } };
-  const LOCK = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
-  const CHECK = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#2F7D55"/><path d="M24 41l11 11 21-23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function renderPhone() {
-    let body = '';
-    if (TP.step === 0) {
-      body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.bill')) + '</p><ul class="ph-items">' +
-        ITEMS[lang].map(i => '<li><span>' + i[1] + '× ' + esc(i[0]) + '</span><b>' + money(i[1] * i[2] * 100) + '</b></li>').join('') +
-        '</ul><div class="ph-total"><span>' + esc(t('tp.m.total')) + '</span><b>' + money(TOTAL) + '</b></div>' +
-        '<button class="ph-btn" type="button" data-go="1">' + esc(t('tp.m.split')) + '</button></div>';
-    } else if (TP.step === 1) {
-      body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.how')) + '</p><div class="ph-opts">' +
-        [['all', TOTAL], ['mine', MY_ITEMS]].map(([key, cents]) =>
-          '<button class="ph-opt" type="button" data-amt="' + cents + '"><span>' + esc(t('tp.m.' + key)) + '</span><b>' + money(cents) + '</b></button>').join('') +
-        '<button class="ph-opt" type="button" data-go="4">' + esc(t('tp.m.equal')) + '</button>' +
-        '<button class="ph-opt" type="button" data-go="5">' + esc(t('tp.m.custom')) + '</button></div></div>';
-    } else if (TP.step === 4) {
-      body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.equal')) + '</p><p>' +
-        esc(t('tp.m.total')) + ': <b>' + money(TOTAL) + '</b></p><div class="ph-opts">' +
-        evenShares(TOTAL, 3).map((cents, i) => '<button class="ph-opt" type="button" data-amt="' + cents +
-          '"><span>' + esc(t('tp.m.person').replace('{n}', i + 1)) + '</span><b>' + money(cents) + '</b></button>').join('') +
-        '</div><button class="ph-btn ghost" type="button" data-go="1">' + esc(t('tp.m.back')) + '</button></div>';
-    } else if (TP.step === 5) {
-      body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.custom')) + '</p>' +
-        '<form id="tp-custom" novalidate><label for="tp-amount">' + esc(t('tp.m.amount')) + '</label>' +
-        '<input id="tp-amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="tp-error" maxlength="7">' +
-        '<p id="tp-error" role="alert"></p><button class="ph-btn" type="submit">' + esc(t('tp.m.continue')) + '</button></form>' +
-        '<button class="ph-btn ghost" type="button" data-go="1">' + esc(t('tp.m.back')) + '</button></div>';
-    } else if (TP.step === 2) {
-      body = '<div class="ph-body"><p class="ph-h">' + esc(t('tp.m.share')) + '</p><p class="ph-amt">' + money(TP.amt) + '</p>' +
-        '<div class="ph-card"><span>' + LOCK + esc(t('tp.m.secure')) + '</span><span class="ph-cardnum">•••• •••• •••• 4242</span><span>3D Secure</span></div>' +
-        '<button class="ph-btn" type="button" data-go="3">' + esc(t('tp.m.pay')) + '</button></div>';
-    } else {
-      body = '<div class="ph-body"><div class="ph-done">' + CHECK + '<p class="ph-h">' + esc(t('tp.m.paid')) + '</p><p>' + money(TP.amt) + '</p>' +
-        '<p class="ph-code">' + esc(t('tp.m.code')) + ': <b>' + esc(TP.code) + '</b></p></div>' +
-        '<button class="ph-btn ghost" type="button" data-go="0">' + esc(t('tp.m.again')) + '</button></div>';
-    }
-    $('#tp-phone').innerHTML = '<div class="ph-top"><span class="ph-brand">TablePay</span><span class="ph-table">' + esc(t('tp.m.table')) +
-      '</span></div><p class="ph-demo">' + esc(t('tp.m.demo')) + '</p>' + body;
-  }
-  $('#tp-phone').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-amt')) { TP.amt = Number(b.getAttribute('data-amt')); TP.step = 2; }
-    else if (b.hasAttribute('data-go')) {
-      TP.step = Number(b.getAttribute('data-go'));
-      if (TP.step === 3) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; TP.code = Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
-    } else return;
-    renderPhone();
-    const nb = $('#tp-phone input, #tp-phone button'); if (nb && e.detail === 0) nb.focus();
-  });
-  $('#tp-phone').addEventListener('submit', e => {
-    if (e.target.id !== 'tp-custom') return;
-    e.preventDefault();
-    const input = $('#tp-amount'), cents = customCents(input.value);
-    if (cents === null) {
-      input.setAttribute('aria-invalid', 'true');
-      $('#tp-error').textContent = t('tp.m.invalid').replace('{max}', money(TOTAL));
-      input.focus();
-      return;
-    }
-    TP.amt = cents;
-    TP.step = 2;
-    renderPhone();
-    $('#tp-phone button')?.focus();
-  });
-
-  /* ---------- uygulama ekranları (QuaTro, Codlab) ---------- */
-  $$('.app-view').forEach(view => {
-    const main = $('.app-main', view), cap = $('.app-cap', view), ths = $$('.app-th', view);
-    let cur = 0, timer = null, seen = false;
-    const show = (i, user) => {
-      cur = (i + ths.length) % ths.length;
-      const b = ths[cur], key = b.getAttribute('data-cap');
-      ths.forEach((x, j) => { x.classList.toggle('on', j === cur); x.setAttribute('aria-selected', j === cur ? 'true' : 'false'); });
-      main.src = b.getAttribute('data-src');
-      main.setAttribute('data-i18n-alt', key); main.alt = t(key);
-      cap.setAttribute('data-i18n', key); cap.textContent = t(key);
-      if (user) stop();
-    };
-    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
-    const start = () => { if (!reduced && !timer) timer = setInterval(() => show(cur + 1), 4200); };
-    ths.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
-    $('.app-thumbs', view).addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      e.preventDefault(); show(cur + (e.key === 'ArrowRight' ? 1 : -1), true); ths[cur].focus();
-    });
-    view.addEventListener('pointerenter', stop);
-    view.addEventListener('pointerleave', () => { if (seen) start(); });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { seen = true; start(); } else stop(); }), { threshold: .4 }).observe(view);
-    }
-  });
-
   /* ---------- bölüm dersleri ---------- */
   function renderCourses() {
     if (typeof COURSES === 'undefined' || !$('#crs-now')) return;
-    const li = c => '<li><code>' + esc(c.c) + '</code><span>' + esc(tabletPick(c)) + (c.el ? ' <em>' + esc(tt('crs.elective')) + '</em>' : '') + '</span></li>';
+    const li = (c, i) => '<li><span class="crs-order" aria-hidden="true">' + String(i + 1).padStart(2, '0') +
+      '</span><div><strong>' + esc(tabletPick(c)) + '</strong><span class="crs-meta"><code>' + esc(c.c) +
+      '</code>' + (c.el ? ' <em>' + esc(tt('crs.elective')) + '</em>' : '') + '</span></div></li>';
     $('#crs-now').innerHTML = COURSES.now.map(li).join('');
     $('#crs-done').innerHTML = COURSES.done.map(li).join('');
+    $('#crs-count').textContent = new Intl.NumberFormat(tabletLoc()).format(COURSES.done.length);
     $('#crs-learned').innerHTML = COURSES.learned.map(x => '<span class="lchip">' + esc(typeof x === 'string' ? x : tabletPick(x)) + '</span>').join('');
   }
 
-  /* ---------- galeri ---------- */
-  const rsTrack = $('#rs-track');
-  const slide = dir => rsTrack.scrollBy({ left: dir * Math.max(rsTrack.clientWidth * .8, 180), behavior: reduced ? 'auto' : 'smooth' });
-  $('#rs-prev').addEventListener('click', () => slide(-1));
-  $('#rs-next').addEventListener('click', () => slide(1));
-  rsTrack.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); slide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); slide(-1); } });
-
   /* ---------- zaman çizelgesi ---------- */
   function placeTimeline() {
-    const s = Date.parse('2025-09-15'), e = Date.parse('2027-06-15'), now = Date.now();
-    const pct = d => Math.max(0, Math.min(100, (d - s) / (e - s) * 100));
-    const md = d => { try { return new Intl.DateTimeFormat(tabletLoc(), { month: 'long', year: 'numeric' }).format(d); } catch (x) { return ''; } };
-    $$('#tl [data-when]').forEach(m => {
-      const w = m.getAttribute('data-when') === 'today' ? now : Date.parse(m.getAttribute('data-when'));
-      m.style.left = pct(w) + '%';
-      $('em', m).textContent = md(new Date(w));
+    const now = Date.now();
+    const md = new Intl.DateTimeFormat(tabletLoc(), { month:'long', year:'numeric', timeZone:'UTC' });
+    $$('#tl [data-when]').forEach(mark => {
+      const date = mark.getAttribute('data-when');
+      $('time', mark).textContent = md.format(date === 'today' ? now : Date.parse(date));
     });
-    $('#tl-fill').style.width = pct(now) + '%';
   }
 
-  /* ---------- hakkımda: büyüteç, Linux masaüstü, kurulum animasyonu ---------- */
-  {
-    const sahne = $('#ab-sahne'), app = $('#ab-app'), out = $('#ab-out'), kapat = $('#ab-kapat');
-    const desk = $('#ab-pencere'), reader = $('#ab-oku');
-    const themeButtons = $$('[data-ab-theme]', desk), viewButtons = $$('[data-ab-view]', desk);
-    const setTheme = (id, remember) => {
-      if (!themeButtons.some(b => b.dataset.abTheme === id)) id = 'dark';
-      desk.dataset.theme = id;
-      themeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.abTheme === id)));
-      if (remember) store('gk_about_theme', id);
-    };
-    setTheme(store('gk_about_theme'), false);
-    themeButtons.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.abTheme, true)));
-    const setView = (read) => {
-      sahne.classList.toggle('oku', read);
-      reader.inert = !read;
-      viewButtons.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.abView === 'reader') === read)));
-    };
-    setView(false);
-    let timers = [], running = false;
-    const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
-    const clear = () => { timers.forEach(clearTimeout); timers = []; running = false; };
-    const steps = () => [
-      ['cmd', 'whoami'], ['out', 'geylani karagenç'],
-      ['cmd', 'sudo apt install ' + (lang === 'tr' ? 'hakkimda' : 'about-me')], ['out', t('about.i1'), 'dim'], ['out', t('about.i2'), 'dim'], ['bar'], ['out', t('about.i3'), 'dim'],
-      ['cmd', 'cat hedef.txt'], ['out', t('about.goal')],
-      ['cmd', 'ls ~/simdi'], ['out', t('about.now')],
-      ['cmd', 'echo $ACIK'], ['out', t('about.open')],
-      ['out', '[ OK ] ' + t('about.i4'), 'ok']
-    ];
-    const line = (cls) => { const p = document.createElement('span'); p.className = 'ab-l' + (cls ? ' ' + cls : ''); out.appendChild(p); return p; };
-    const openReader = () => {
-      running = false; setView(true);
-      reader.setAttribute('tabindex', '-1');
-      later(() => { if (sahne.classList.contains('acik') && sahne.classList.contains('oku') && !desk.contains(document.activeElement)) reader.focus({ preventScroll: true }); }, reduced ? 0 : 450);
-    };
-    const renderAll = () => {
-      out.textContent = '';
-      steps().forEach(st => {
-        if (st[0] === 'cmd') line('cmd').innerHTML = '<b>$</b> ' + esc(st[1]);
-        else if (st[0] === 'out') line(st[2]).textContent = st[1];
-        else line('bar').textContent = '[####################] 100%';
-      });
-    };
-    const play = () => {
-      clear(); out.textContent = ''; running = true;
-      if (reduced) { renderAll(); openReader(); return; }
-      const list = steps(); let i = 0;
-      const next = () => {
-        if (!running) return;
-        if (i >= list.length) { later(openReader, 500); return; }
-        const st = list[i++];
-        if (st[0] === 'cmd') {
-          const el = line('cmd'); let c = 0;
-          const type = () => { if (!running) return; c = Math.min(st[1].length, c + 2); el.innerHTML = '<b>$</b> ' + esc(st[1].slice(0, c)) + '<span class="caret"></span>'; if (c < st[1].length) later(type, 28); else { el.innerHTML = '<b>$</b> ' + esc(st[1]); later(next, 160); } };
-          type();
-        } else if (st[0] === 'out') { line(st[1].indexOf('[ OK ]') === 0 ? 'ok' : st[2]).textContent = st[1]; later(next, 120); }
-        else {
-          const el = line('bar'); let pc = 0;
-          const fill = () => { if (!running) return; pc = Math.min(100, pc + 5 + Math.floor(Math.random() * 9)); const n = Math.round(pc / 5); el.textContent = '[' + '#'.repeat(n) + '-'.repeat(20 - n) + '] ' + pc + '%'; if (pc < 100) later(fill, 45); else later(next, 160); };
-          fill();
-        }
-        const term = $('#ab-term pre'); term.scrollTop = term.scrollHeight;
-      };
-      later(next, 650);
-    };
-    const setClock = () => { $('#ab-saat').textContent = new Date().toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); };
-    const open = () => {
-      if (sahne.classList.contains('acik')) return;
-      setClock(); setView(false); sahne.classList.add('acik'); app.setAttribute('aria-expanded', 'true'); play();
-    };
-    const close = () => {
-      if (!sahne.classList.contains('acik')) return;
-      clear(); sahne.classList.remove('acik'); setView(false); app.setAttribute('aria-expanded', 'false'); app.focus({ preventScroll: true });
-    };
-    app.addEventListener('click', () => (sahne.classList.contains('acik') ? close() : open()));
-    kapat.addEventListener('click', close);
-    viewButtons.forEach(b => b.addEventListener('click', () => {
-      clear();
-      renderAll();
-      setView(b.dataset.abView === 'reader');
-    }));
-    $('#ab-term').addEventListener('click', () => { if (running) { clear(); renderAll(); openReader(); } });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sahne.classList.contains('acik') && sahne.contains(document.activeElement)) close(); });
-  }
+  /* ---------- Hakkımda: tarayıcı içi Linux masaüstü ---------- */
+  window.GKAboutLinux?.init({t, loc, store});
 
   /* ---------- KVKK aydınlatma metni ---------- */
   {
@@ -1137,7 +1058,7 @@
   applyI18n();
   renderSkills();
   renderCourses();
-  renderPhone();
+
   placeTimeline();
   updateClock();
   renderBlog();

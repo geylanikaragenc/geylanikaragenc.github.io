@@ -126,7 +126,7 @@
 }
 #iletisim .cphone::before,
 #iletisim .cphone::after {background:#866d5b}
-#iletisim .cphone[data-theme] :is(.cp-screen,.cp-media,.cp-productivity) {
+#iletisim .cphone[data-theme] :is(.cp-screen,.cp-utility) {
   border-color:#201611;
   background:
     radial-gradient(ellipse 65% 43% at 90% 8%,var(--atelier-wash),transparent 84%),
@@ -153,7 +153,7 @@
 #iletisim .cphone[data-theme] :is(.cp-act:hover,.cp-mail[open] summary,.cp-mail-panel a:hover,.cp-dial-panel .mini:hover,.cp-mail-panel .cp-panel-close:hover) {
   background:var(--atelier-raised);border-color:var(--atelier-accent);
 }
-#iletisim .cphone[data-theme] .cp-acts .cp-act:not(.li,.ig,.gh,.media-youtube,.media-spotify) svg,
+#iletisim .cphone[data-theme] .cp-acts .cp-act:not(.li,.ig,.gh) svg,
 #iletisim .cphone .cp-home-lock svg,
 #iletisim .cphone .cp-welcome svg {color:var(--atelier-accent)}
 #iletisim .cphone[data-theme] .cp-bar {background:var(--atelier-muted);opacity:.75}

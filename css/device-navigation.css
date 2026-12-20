@@ -1,0 +1,42 @@
+#tablet-dev #tb-homebar,#iletisim #cp-homebar {
+  cursor:pointer;touch-action:none;-webkit-touch-callout:none;user-select:none;
+  -webkit-user-select:none;
+}
+#tablet-dev #tb-homebar:disabled,#iletisim #cp-homebar:disabled {cursor:default}
+#iletisim #cp-homebar {
+  width:116px;max-width:42%;height:25px;bottom:3px;margin-left:0;
+  transform:translateX(-50%);background:transparent;padding:0;border:0;border-radius:8px;z-index:11;
+}
+#tablet-dev #tb-homebar {z-index:11}
+#iletisim #cp-homebar::after {
+  content:"";position:absolute;inset-inline:14px;height:4px;top:10px;border-radius:99px;background:var(--atelier-muted);
+}
+#iletisim #cp-homebar:hover::after {background:var(--atelier-accent)}
+#iletisim .cphone[data-cp-fullscreen] .cp-screen #cp-homebar {bottom:1px}
+.device-recents[hidden] {display:none!important}
+.device-recents {
+  position:absolute;z-index:10;inset:0;display:grid;align-items:end;justify-items:center;
+  padding:10px 12px 32px;background:#060413a6;
+}
+.device-recents-panel {
+  position:relative;width:min(100%,580px);max-height:100%;overflow:auto;overscroll-behavior:contain;
+  box-sizing:border-box;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;
+  border:1px solid var(--atelier-edge,#786893);border-radius:15px;background:var(--atelier-surface,#211830);color:var(--atelier-ink,#fff);
+  box-shadow:0 5px 26px #0101049e;font:500 .87rem/1.25 var(--sans,system-ui);
+}
+.device-recents-panel h2 {font:700 clamp(17px,4.5cqw,22px)/1.15 var(--disp,system-ui);margin:0}
+.device-recents-list {grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(119px,100%),1fr));gap:7px}
+.device-recents-list p {margin:5px 0;color:var(--atelier-muted)}
+.device-recents button {color:inherit;cursor:pointer}
+.device-recents-close,.device-recents-app {
+  font:650 .81rem/1.2 var(--sans,system-ui);min-height:37px;border:1px solid var(--atelier-edge);
+  border-radius:9px;background:var(--atelier-raised);color:var(--atelier-ink);padding:5px 8px;
+}
+.device-recents-app {display:flex;align-items:center;gap:6px;text-align:start;overflow-wrap:anywhere;min-width:0}
+.device-recents-app>span:last-child {min-width:0}
+.device-recents :focus-visible {outline:2px solid var(--atelier-focus);outline-offset:1px}
+.device-recents-icon {
+  display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:6px;
+  color:#fff;background:linear-gradient(135deg,#7756b4,#442b71);
+}
+.device-recents-icon>svg {width:16px;height:16px}

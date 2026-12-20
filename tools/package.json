@@ -1,1 +1,1 @@
-{"name":"gk-site-checks","version":"1.0.0","private":true,"scripts":{"test":"node qa.cjs"},"devDependencies":{"playwright":"1.62.1"}}
+{"name":"gk-site-checks","version":"1.0.0","private":true,"scripts":{"test":"node visitor-release.cjs","test:legacy":"node qa.cjs"},"devDependencies":{"playwright":"1.62.1"}}

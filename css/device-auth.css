@@ -1,0 +1,51 @@
+/* A shared, keyboard-accessible account panel for the simulated devices. */
+#tablet-dev #tb-name-prompt {overflow:auto;overscroll-behavior:contain}
+#tablet-dev #tb-name-prompt .tb-name-card {max-height:100%;overflow:auto}
+#iletisim .cp-lock[data-stage="name"] {overflow:auto;overscroll-behavior:contain}
+#iletisim .cp-lock[data-stage="name"] #cp-name-form {max-height:100%;overflow:auto}
+.gka-shell {display:grid;gap:10px;width:100%;min-width:0;font:500 14px/1.45 var(--sans,system-ui);color:var(--atelier-ink,var(--cp-text,var(--ink)))}
+.gka-shell :is(p,h3) {margin:0}
+.gka-intro,.gka-note {font-size:13px;color:var(--atelier-muted,var(--cp-muted,var(--mut)))}
+.gka-shell a {color:inherit;text-decoration:underline}
+.gka-shell .gka-form {display:grid;gap:8px;padding:0;margin:0;min-width:0}
+.gka-shell .gka-form label,.gka-name-row {display:grid;gap:3px;min-width:0}
+.gka-name-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gka-shell .gka-form input {box-sizing:border-box;min-width:0;min-height:42px;width:100%;padding:7px 9px;color:inherit;background:var(--atelier-screen,var(--cp-card,var(--bg)));border:1px solid var(--atelier-edge,var(--cp-line,var(--line)));border-radius:9px;font:inherit;font-size:16px}
+.gka-shell button {min-height:44px;padding:6px 10px;border:1px solid var(--atelier-edge,var(--cp-line,var(--line)));border-radius:9px;background:var(--atelier-surface,var(--cp-card,var(--bg)));font:650 13px/1.3 var(--sans,system-ui);color:inherit;cursor:pointer}
+.gka-shell button.gka-primary {background:var(--atelier-accent,var(--cp-accent,#d8b984));color:#22190e;border-color:transparent}
+.gka-shell button:disabled {opacity:.66;cursor:wait}
+.gka-shell :is(button,input,a):focus-visible {outline:2px solid var(--atelier-accent,var(--cp-accent,#efb347));outline-offset:2px}
+.gka-shell .gka-status:empty {display:none}
+.gka-shell .gka-status {border-left:2px solid currentColor;padding-left:7px}
+.gka-actions {display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+
+.gka-shell[data-gka-state=preview] :is(input,button):disabled{cursor:not-allowed}
+
+.foot .gk-version{font:600 .875rem/1.4 var(--mono,monospace);letter-spacing:.04em;color:inherit;font-variant-numeric:tabular-nums}
+.gka-shell .gka-form .gka-link{background:none;border:0;color:inherit;justify-self:end;text-decoration:underline;text-underline-offset:4px;padding:0 2px;min-height:36px}
+.gka-shell input[name=token]{text-align:center;font:600 1.3rem/1.25 var(--mono,monospace);letter-spacing:.34em;font-variant-numeric:tabular-nums}
+.gka-shell .gka-form label{font-weight:600;text-align:left}
+.gka-shell .gka-form .gka-primary{background:#ffd888;color:#1b1923;font-weight:750;font-size:.95rem}
+.gka-shell .gka-form .gka-primary:hover{background:#ffe4ac}
+.gka-shell .gka-actions button{font-size:.875rem;flex:1 1 auto}
+.gka-shell .gka-actions button:focus-visible{outline-offset:-3px}
+.gka-shell[data-mode=renew] .gka-form{gap:14px}
+#tablet-dev #tb-auth-host,#iletisim #cp-name-form{max-width:100%;box-sizing:border-box;overscroll-behavior:contain;scrollbar-width:thin}
+#tablet-dev #tb-auth-host{width:min(100%,450px);padding:clamp(14px,3vw,24px)}
+.gka-shell .gka-status{overflow-wrap:anywhere}
+#cp-name-form .gka-shell .gka-status{color:var(--cp-text)}
+
+.gk-secret-field{display:grid;gap:3px;min-width:0}
+.gk-secret{position:relative;display:block;width:100%;min-width:0}
+.gk-secret:has(input[hidden]),.gk-secret input:disabled+.gk-eye{display:none}
+.gka-shell .gka-form .gk-secret input,#cp-name-form .gk-secret input,.gk-secret input.tin{box-sizing:border-box;padding-inline-end:48px;min-height:44px;width:100%}
+.gk-secret input::-ms-reveal{display:none}
+.gk-secret .gk-eye,.gka-shell .gk-secret .gk-eye,#cp-name-form .gk-secret .gk-eye{
+  position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;
+  width:44px;height:44px;padding:0;margin:0;background:transparent;color:inherit;
+  border:0;border-radius:9px;cursor:pointer;touch-action:manipulation;box-shadow:none
+}
+.gk-secret .gk-eye svg{display:block;pointer-events:none;opacity:.8}
+.gk-secret .gk-eye:is(:hover,:focus-visible,[aria-pressed=true]) svg{opacity:1}
+.gk-secret .gk-eye[aria-pressed=false] .gk-eye-slash{display:none}
+.gk-secret .gk-eye:focus-visible{outline:2px solid currentColor;outline-offset:-4px}

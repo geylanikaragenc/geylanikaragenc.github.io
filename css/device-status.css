@@ -51,3 +51,19 @@
 .light #tablet-dev .device-panel-action,#iletisim .cphone[data-theme="light"] .device-panel-action {
   border-color:#8faaBE;background:#dceaf9;
 }
+
+.device-panel {
+  box-sizing:border-box;width:min(245px,calc(100vw - 64px));max-height:min(290px,55dvh);
+  overflow:auto;overscroll-behavior:contain;
+}
+.device-detail-rows {display:grid;gap:0;margin:0}
+.device-detail-rows>div {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+  gap:8px;padding:5px 0;border-bottom:1px solid currentColor;
+  border-bottom-color:color-mix(in srgb,currentColor 20%,transparent);
+}
+.device-detail-rows dt,.device-detail-rows dd {margin:0;min-width:0;overflow-wrap:anywhere}
+.device-detail-rows dd {text-align:end;font:600 .95em/1.35 var(--mono,monospace)}
+.virtual-about {margin-block:14px 6px;font:500 .8125rem/1.4 var(--sans,system-ui);text-align:start}
+.virtual-about h3,.virtual-about p {margin:0 0 6px}
+.virtual-about h3 {font-size:.9375rem}

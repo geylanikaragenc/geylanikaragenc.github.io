@@ -2,7 +2,7 @@
 (function () {
   var root = document.documentElement;
   var tablet = document.getElementById('tablet-dev');
-  var KEY = 'gk_theme', TAB = 'gk_tablet_theme', NOTES = 'gk_notifications';
+  var KEY = 'gk_theme', TAB = 'gk_tablet_theme';
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
   var t = function (k) { return k; }, language = () => 'tr', changeLanguage = () => {};
   var body = null;
@@ -12,17 +12,18 @@
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  function mode() { var m = get(KEY); return m === 'light' || m === 'auto' ? m : 'dark'; }
-  function tabletMode() { var m = get(TAB); return m === 'light' || m === 'auto' ? m : 'dark'; }
+  function mode() { var m = get(KEY); return ['light','auto','color-access'].includes(m) ? m : 'dark'; }
+  function tabletMode() { var m = get(TAB); return ['light','auto','color-access'].includes(m) ? m : 'dark'; }
   function isLight(m) { return m === 'light' || (m === 'auto' && !!(mq && mq.matches)); }
 
   function apply() {
-    var on = isLight(mode());
-    var was = root.classList.contains('light');
+    var m = mode(), on = isLight(m), access = m === 'color-access';
+    var was = root.classList.contains('light'), wasAccess = root.classList.contains('color-access');
     root.classList.toggle('light', on);
+    root.classList.toggle('color-access', access);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', on ? '#f6f1e7' : '#1c1917');
-    if (was !== on) { try { window.dispatchEvent(new CustomEvent('gk-theme', { detail: { light: on } })); } catch (e) {} }
+    if (meta) { const color=getComputedStyle(root).getPropertyValue('--neon-bg').trim(); meta.setAttribute('content',color|| (on?'#f6f8f7':'#0c151f')); }
+    if (was !== on || wasAccess !== access) { try { window.dispatchEvent(new CustomEvent('gk-theme', { detail: { light: on, mode: m } })); } catch (e) {} }
   }
 
   /* The wallpaper is a tablet preference only. */
@@ -38,23 +39,16 @@
   }
 
   function setMode(m) {
-    if (!['dark','light','auto'].includes(m)) return;
+    if (!['dark','light','auto','color-access'].includes(m)) return;
     if (m === 'dark') del(KEY); else set(KEY, m);
     apply();
   }
-  function applyTablet(){ if(tablet) tablet.dataset.tabTheme=isLight(tabletMode())?'light':'dark'; }
+  function applyTablet(){ const mode=tabletMode(); if(tablet) tablet.dataset.tabTheme=mode==='color-access'?mode:isLight(mode)?'light':'dark'; }
   function setTabletMode(m){
-    if (!['dark','light','auto'].includes(m)) return;
+    if (!['dark','light','auto','color-access'].includes(m)) return;
     if(m==='dark')del(TAB);else set(TAB,m);
-    applyTablet(); render();
+    applyTablet(); if(m==='color-access')window.Achv?.unlock('palette'); render();
   }
-  function applyNotices(){
-    const show = get(NOTES)!=='off';
-    const lock=tablet?.querySelector('.lk-notes'), home=tablet?.querySelector('#tb-announcements');
-    if(lock)lock.hidden=!show;
-    if(home){home.hidden=!show;if(!show)home.open=false;}
-  }
-
   if (mq) {
     var onOs = function () { if (mode() === 'auto') apply(); if (tabletMode() === 'auto') { applyTablet(); render(); } };
     if (mq.addEventListener) mq.addEventListener('change', onOs); else if (mq.addListener) mq.addListener(onOs);
@@ -111,9 +105,10 @@
     var card=el('header','st-private-card');card.append(el('span','st-private-kicker',t('st.device.kicker')),el('h2','',t('st.device.title')),el('p','',t('st.device.help')));body.append(card);
     var g1 = group(t('st.theme'), t('st.themeLead'));
     g1.appendChild(choices('st-theme', [
-      { v: 'dark', l: t('st.dark') }, { v: 'light', l: t('st.light') }, { v: 'auto', l: t('st.auto') }
+      { v: 'dark', l: t('st.dark') }, { v: 'light', l: t('st.light') }, { v: 'auto', l: t('st.auto') }, { v: 'color-access', l: t('device.colorAccess') }
     ], tabletMode(), setTabletMode));
     if (tabletMode() === 'auto') g1.appendChild(el('p', 'st-note', t(isLight('auto') ? 'st.autoNowLight' : 'st.autoNowDark')));
+    if(tabletMode()==='color-access')g1.appendChild(el('p','st-note',t('device.colorAccessHelp')));
     body.appendChild(g1);
 
     var gw = group(t('st.wall'), t('st.wallLead'));
@@ -125,18 +120,6 @@
       { v: 'tr', l: 'Türkçe' }, { v: 'en', l: 'English' }
     ], language(), changeLanguage));
     body.appendChild(g3);
-    const notifications=group(t('st.device.notices'),t('st.device.noticesHelp'));
-    const toggle=el('label','st-native-toggle'), check=el('input');
-    check.type='checkbox';check.name='st-notices';check.checked=get(NOTES)!=='off';
-    toggle.append(el('span','',t('st.device.showNotices')),check);
-    check.addEventListener('change',()=>{set(NOTES,check.checked?'on':'off');applyNotices();});
-    notifications.append(toggle);
-    const audio=el('label','st-native-toggle'), audioInput=el('input');
-    audioInput.type='checkbox';audioInput.name='st-audio';audioInput.checked=!!window.GKSoundControl?.enabledFor('tablet');
-    audio.append(el('span','',t('st.device.sounds')),audioInput);
-    audioInput.addEventListener('change',()=>window.GKSoundControl?.setEnabledFor('tablet',audioInput.checked));
-    notifications.append(audio);
-    body.append(notifications);
 
     var g4 = group(t('st.data'), t('st.dataLead'));
     var n = dataKeys().length;
@@ -173,8 +156,7 @@
   apply();
   applyWall();
   applyTablet();
-  applyNotices();
-  window.addEventListener('storage',e=>{ if(e.key===NOTES) applyNotices(); if(e.key===TAB) applyTablet(); if(e.key===KEY) apply(); if(e.key==='gk_wall') applyWall(); });
+  window.addEventListener('storage',e=>{ if(e.key===TAB) applyTablet(); if(e.key===KEY) apply(); if(e.key==='gk_wall') applyWall(); });
   window.Settings = {
     init: function (o) { if (o?.t) t = o.t; if(o?.language)language=o.language; if(o?.changeLanguage)changeLanguage=o.changeLanguage; },
     show: function () { render(); },

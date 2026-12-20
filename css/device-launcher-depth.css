@@ -1,0 +1,100 @@
+/* Directional highlights, an extruded edge and a softer cast shadow. Only launchers change. */
+#tablet-dev .tb-fold :is(.tb-glyph,.tb-fbox),#tablet-dev .tf-app .tb-glyph {
+  isolation:isolate;position:relative;
+  border:1px solid color-mix(in srgb,var(--g1,#ab86cd) 66%,#fff);
+  background:
+    radial-gradient(ellipse at 14% -25%,#ffffff69,transparent 66%),
+    linear-gradient(148deg,var(--g1,#a76cdc),var(--g2,#412054) 85%);
+  box-shadow:inset 0 1px 1px #ffffff55,inset -2px -5px 11px #1409234a,
+    0 3px 0 color-mix(in srgb,var(--g2,#553572) 76%,#090511),0 8px 11px -6px #000c;
+}
+#tablet-dev .tb-fold .tb-fbox {
+  background:
+    linear-gradient(150deg,color-mix(in srgb,var(--g1) 45%,#2a2036),color-mix(in srgb,var(--g2) 67%,#131020));
+}
+#tablet-dev .tb-mini {
+  border:1px solid #ffffff36;
+  box-shadow:inset 0 1px 0 #ffffff38,0 1px 2px #0008;
+}
+#tablet-dev .tb-glyph svg {filter:drop-shadow(1px 2px 1px #130a24a8)}
+#tablet-dev .tb-fold .tb-studio-logo,#tablet-dev [data-home-app="codlab-lite"] .tb-glyph {overflow:hidden;background:#19132b}
+#tablet-dev .tb-official-mark {display:block;width:100%;height:100%;object-fit:contain}
+#tablet-dev :is(.tb-fold,.tf-app):active .tb-glyph {transform:translateY(2px) scale(.98)}
+#tablet-dev .device-welcome-name,#iletisim .device-welcome-name {
+  display:block;min-width:0;max-width:min(100%,28ch);overflow-wrap:anywhere;text-align:center;
+  color:var(--atelier-accent);font:750 clamp(.95rem,3cqw,1.48rem)/1.12 var(--disp,system-ui);
+}
+#tablet-dev .device-welcome-name[hidden],#iletisim .device-welcome-name[hidden] {display:none}
+#tablet-dev .tb-hello>span {font-size:clamp(.72rem,2cqw,.93rem);text-wrap:balance;line-height:1.22}
+#iletisim .cp-welcome {gap:6px;padding-inline:6px}
+#iletisim .cp-welcome #cp-hello,#iletisim .cp-welcome p {margin:0;text-align:center;line-height:1.22}
+#iletisim .cp-welcome p {color:var(--atelier-muted);font-size:.85rem;max-width:27ch;text-wrap:balance}
+#iletisim .cp-welcome .device-welcome-name {font-size:clamp(1.05rem,5vw,1.65rem)}
+
+#iletisim .cp-acts {grid-auto-rows:clamp(54px,17vw,63px);grid-template-rows:auto}
+#iletisim .cp-widgets {
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0;
+}
+#iletisim .cp-widget {
+  display:grid;gap:3px;align-content:center;min-width:0;min-height:62px;padding:6px 8px;
+  text-align:start;color:#fff;border:1px solid color-mix(in srgb,var(--widget-top) 76%,#fff);border-radius:12px;
+  background:radial-gradient(ellipse at 14% -20%,#ffffff24,transparent 66%),
+    linear-gradient(145deg,color-mix(in srgb,var(--widget-top) 50%,#172031),color-mix(in srgb,var(--widget-base) 66%,#141120));
+  box-shadow:inset 0 1px 0 #ffffff35,inset -2px -4px 9px #10082263,
+    0 3px 0 color-mix(in srgb,var(--widget-base) 64%,#10071a),0 6px 10px -4px #0008;
+  cursor:pointer;touch-action:manipulation;font:600 .78rem/1.12 var(--sans,system-ui);
+}
+#iletisim .cp-widget-top {display:flex;min-width:0;align-items:center;gap:5px}
+#iletisim .cp-widget-top>svg {width:15px;height:15px;flex:none}
+#iletisim .cp-widget-label {overflow-wrap:anywhere}
+#iletisim .cp-widget-main {font:750 clamp(1.05rem,4.5vw,1.32rem)/1 var(--disp,system-ui)}
+#iletisim .cp-widget-foot {font-size:.68rem;color:#fffc;overflow-wrap:anywhere}
+#iletisim .cp-widget:active {transform:translateY(2px)}
+#iletisim .cp-widget:focus-visible {outline:2px solid var(--cp-accent);outline-offset:-3px}
+
+#iletisim .cp-acts .cp-act {
+  --plate:#674d9c;--plate-edge:#3b285e;
+}
+#iletisim .cp-acts .cp-act.gh {--plate:#5d7393;--plate-edge:#273755}
+#iletisim .cp-acts .cp-act.li {--plate:#287bd1;--plate-edge:#133a85}
+#iletisim .cp-acts .cp-act.ig {--plate:#be528c;--plate-edge:#65376d}
+#iletisim .cp-acts .cp-act.mail {--plate:#3f96ab;--plate-edge:#21576e}
+#iletisim .cp-acts .cp-act.dial {--plate:#3b9d69;--plate-edge:#255a49}
+#iletisim .cp-acts .cp-act.docs {--plate:#b37a34;--plate-edge:#724319}
+#iletisim .cp-acts .cp-act.settings {--plate:#7164a5;--plate-edge:#47385e}
+#iletisim .cp-acts .cp-act>svg {
+  box-sizing:content-box;width:18px;height:18px;padding:4px;color:#fff;border-radius:8px;
+  background:radial-gradient(ellipse at 14% -20%,#fff7,transparent 68%),linear-gradient(145deg,var(--plate),var(--plate-edge));
+  box-shadow:inset 0 1px 0 #fff7,inset 0 -2px 2px #0005,0 2px 0 var(--plate-edge),0 5px 6px -2px #0009;
+}
+@container tablet-screen (max-width:550px) {
+  #tablet-dev .tb-hello>span {display:block}
+}
+@media(max-width:640px) {
+  #tablet-dev:not([data-tb-fullscreen]) .tb-screen {min-height:455px}
+}
+@container tablet-screen (max-height:390px) {
+  #tablet-dev .tb-hello>span {font-size:.68rem;line-height:1.12}
+  #tablet-dev .tb-home {gap:4px}
+  #tablet-dev .device-welcome-name {font-size:.85rem}
+}
+@media(max-width:365px) {
+  #iletisim .cp-widget {font-size:.71rem;padding-inline:5px}
+  #iletisim .cp-widget-main {font-size:1.03rem}
+}
+@media(max-height:535px) {
+  #iletisim .cphone[data-cp-fullscreen] .cp-widgets {gap:4px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-widget {min-height:47px;gap:2px;padding:3px 5px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-widget-main {font-size:.98rem}
+  #iletisim .cphone[data-cp-fullscreen] .cp-widget-top>svg {width:12px;height:12px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-acts .cp-act>svg {padding:2px;width:15px;height:15px}
+}
+@media(max-height:410px) and (min-width:450px) {
+  #iletisim .cphone[data-cp-fullscreen] .cp-widgets {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce) {
+  #tablet-dev .tb-glyph,#tablet-dev .tb-fbox,#iletisim .cp-widget {transition:none}
+}
+@media(forced-colors:active) {
+  #tablet-dev .tb-glyph,#tablet-dev .tb-fbox,#iletisim .cp-widget,#iletisim .cp-acts .cp-act>svg {box-shadow:none}
+}

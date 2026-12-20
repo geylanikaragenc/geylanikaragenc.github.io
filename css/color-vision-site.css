@@ -1,0 +1,35 @@
+/* Site chrome only; device-level palettes and Ubuntu modes stay independent. */
+html.color-access {
+  --neon-bg:#10161d;
+  --neon-surface:#18222d;
+  --neon-raised:#263746;
+  --neon-text:#f8fafc;
+  --neon-muted:#d1dae4;
+  --neon-hot:#ffcf66;
+  --neon-ice:#8bd5ff;
+  --neon-line:#91a6bd;
+  --neon-focus:#fce49d;
+  --neon-orbit:#c7e7fa;
+  --neon-shadow:#7fbce226;
+  --neon-grid:#a2c4df2b;
+  color-scheme:dark;
+}
+.color-access :is(#bar, #site-settings, body>.foot) {
+  --bg:var(--neon-bg);--bg2:var(--neon-surface);--bg3:var(--neon-raised);
+  --ink:var(--neon-text);--mut:var(--neon-muted);--line:var(--neon-line);
+  --aqua:var(--neon-ice);--aqua2:var(--neon-ice);
+}
+.color-access :is(#bar, #site-settings, body>.foot) a,
+.color-access #home>.hero .ctas a .atelier-action-title {
+  text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.17em;
+}
+.color-access #home>#top .ctas a {text-decoration:underline;text-underline-offset:.2em}
+.color-access #home>#top .ctas a small {text-decoration:none}
+.color-access #bar .links [aria-current] {text-decoration:underline double;text-underline-offset:.22em}
+.color-access #home>#top .ctas .btn:first-child {border-width:2px}
+.color-access #site-settings #ss-color-help {color:var(--neon-text)}
+.color-access #ss-color-help[hidden] {display:none}
+.color-access :is(#site-settings,#bar,body>.foot) :focus-visible {outline:3px solid var(--neon-focus);outline-offset:3px}
+@media(forced-colors:active) {
+  .color-access :is(#site-settings,#bar,body>.foot) :focus-visible {outline-color:Highlight}
+}

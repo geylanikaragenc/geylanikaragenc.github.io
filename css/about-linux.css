@@ -1,0 +1,84 @@
+/* Ubuntu GNOME/Yaru-inspired presentation inside the existing magnifier. */
+#hakkimda #ab-pencere{border-radius:12px}
+#hakkimda #ab-pencere[data-theme="dark"]{
+  --ab-wall:linear-gradient(136deg,#37112f,#63204a 43%,#2c102f);
+  --ab-bar:#211921;--ab-ui:#3b343a;--ab-text:#fff8fc;--ab-muted:#e3d3dc;--ab-accent:#ff9b73;
+  --ab-border:#806878;--ab-paper:#30252c;--ab-term:#30102b;--ab-ink:#fff5fb;
+}
+#hakkimda #ab-pencere[data-theme="light"]{
+  --ab-wall:linear-gradient(135deg,#f3b394,#f1dce9 70%);
+  --ab-bar:#fff8f5;--ab-ui:#f2e9ed;--ab-text:#2f2129;--ab-muted:#513945;--ab-accent:#9b2d0a;
+  --ab-border:#9f8494;--ab-paper:#fffbfb;--ab-term:#fff8fb;--ab-ink:#2f212d;
+}
+#hakkimda #ab-sahne.acik #ab-pencere:is([data-theme="dark"],[data-theme="light"]){
+  background:linear-gradient(0deg,#1c0b1e42,#1c0b1e08),url("../img/ubuntu-noble-wallpaper.webp") center/cover no-repeat,var(--ab-wall)
+}
+#hakkimda #ab-pencere .ab-panel{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(36px,1fr);
+  min-height:42px;padding-inline:11px
+}
+#hakkimda .gnome-activities{display:flex;align-items:center;gap:7px;font:650 .8rem/1.2 var(--sans)}
+#hakkimda .gnome-activities::before{content:"";width:17px;height:6px;border-radius:9px;background:currentColor;flex:none}
+#hakkimda #ab-saat{margin:0;justify-self:center}
+#hakkimda #ab-kapat{justify-self:end;width:35px;height:35px;border-radius:50%;font-size:20px}
+#hakkimda .linux-stage{display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(8px,2.3vw,21px);min-height:0}
+#hakkimda .linux-terminal-window{
+  grid-area:1/1;min-width:0;min-height:0;display:flex;flex-direction:column;
+  overflow:hidden;border:1px solid var(--ab-border);border-radius:12px;
+  box-shadow:0 12px 30px #0006;background:var(--ab-term);color:var(--ab-ink)
+}
+#hakkimda .linux-terminal-window[hidden]{display:none}
+#hakkimda .linux-caption{
+  flex:none;display:grid;grid-template-columns:50px minmax(0,1fr) 50px;align-items:center;gap:5px;
+  min-height:39px;padding:2px 7px;background:var(--ab-ui);border-bottom:1px solid var(--ab-border);color:var(--ab-text)
+}
+#hakkimda .linux-caption h3{margin:0;font:650 .84rem/1.3 var(--sans);text-align:center;overflow-wrap:anywhere}
+#hakkimda .linux-terminal-icon{justify-self:start;border:1px solid var(--ab-border);border-radius:4px;padding:2px 3px;font:700 .7rem/1 var(--mono)}
+#hakkimda .linux-caption-end{justify-self:end;padding-right:8px;font-size:.54rem;color:var(--ab-accent)}
+#hakkimda #linux-skip{min-height:33px;border:1px solid var(--ab-border);border-radius:6px;background:var(--ab-bar);color:var(--ab-text);font-size:.75rem;cursor:pointer}
+#hakkimda .linux-demo{flex:none;margin:0;padding:8px 12px 0;color:var(--ab-muted);font:500 .75rem/1.45 var(--mono)}
+#hakkimda .linux-transcript,#hakkimda .linux-profile-content{
+  min-height:0;flex:1;overflow:auto;margin:0;padding:10px 12px;scrollbar-color:var(--ab-border) transparent;
+  font:500 clamp(.77rem,1.3vw,.9rem)/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere
+}
+#hakkimda .linux-line{display:block;min-height:1.4em}
+#hakkimda .linux-cmd,#hakkimda .linux-cat span{color:var(--ab-accent)}
+#hakkimda #ab-pencere[data-theme="dark"] :is(.linux-cmd,.linux-cat span){color:#a5da89}
+#hakkimda .linux-out{color:var(--ab-muted)}
+#hakkimda .linux-profile-window{animation:gk-profile-reveal .26s ease both}
+@keyframes gk-profile-reveal{from{opacity:0;transform:translateY(5px) scale(.99)}to{opacity:1;transform:none}}
+#hakkimda .linux-profile-content{white-space:normal}
+#hakkimda .linux-profile-content h3{margin:0 0 10px;color:var(--ab-ink);font:700 clamp(1.12rem,2vw,1.5rem)/1.25 var(--sans)}
+#hakkimda .linux-profile-content p{margin:0 0 9px}
+#hakkimda .linux-profile-content .linux-cat{margin:0 0 12px;font-size:.81em}
+#hakkimda .linux-swatches{
+  width:auto;grid-template-columns:repeat(4,44px);gap:6px;
+  padding:4px;margin:0 auto 10px;border:0;background:transparent
+}
+#hakkimda .linux-swatches button{min-height:44px;height:44px;padding:0;border:1px solid var(--ab-border);border-radius:8px}
+#hakkimda .linux-swatches .d1{background:#f2dfbc}
+#hakkimda .linux-swatches .d2{background:#30223c;color:#fff}
+#hakkimda .linux-swatches .d3{background:linear-gradient(135deg,#fadb67 0 50%,#382f23 50%);color:#17110b}
+#hakkimda .linux-swatches .d4{background:linear-gradient(135deg,#7e58ac 0 53%,#84e8df 53%);color:#100f1b}
+#hakkimda .linux-swatches button[aria-pressed="true"]{outline:2px solid var(--ab-accent);outline-offset:1px}
+#hakkimda .linux-swatches button[aria-pressed="true"]::after{
+  color:inherit;top:50%;right:50%;transform:translate(50%,-50%);font-size:17px
+}
+#hakkimda .linux-swatches button:focus-visible{outline:3px solid var(--ab-accent);outline-offset:3px}
+#hakkimda .linux-theme-warning{
+  box-sizing:border-box;width:min(calc(100% - 32px),380px);max-height:calc(100% - 32px);
+  padding:21px;border:1px solid var(--ab-border);border-radius:13px;
+  background:var(--ab-bar);color:var(--ab-text);box-shadow:0 20px 70px #0009
+}
+#hakkimda .linux-theme-warning::backdrop{background:#090610a8}
+#hakkimda .linux-theme-warning h3{margin:0 0 8px;font:700 1.2rem/1.2 var(--sans)}
+#hakkimda .linux-theme-warning p{margin:0 0 17px;font:500 .98rem/1.45 var(--sans)}
+#hakkimda #linux-warning-dismiss{
+  display:block;min-height:44px;margin-inline-start:auto;padding:5px 17px;border:1px solid var(--ab-accent);
+  border-radius:8px;background:var(--ab-ui);color:var(--ab-text);font:650 .91rem var(--sans);cursor:pointer
+}
+@media(max-width:760px){
+  #hakkimda .linux-stage{padding:7px}
+  #hakkimda .linux-caption{min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){#hakkimda .linux-profile-window{animation:none}}

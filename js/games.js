@@ -25,6 +25,19 @@ var Games = (function () {
     { id: 'sifre', tone: 'g10', icon: SVG('<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>') }
   ];
 
+  var GUIDES={
+    g2048:['Sayılar','Numbers','Birleşmeye yer açmak için yüksek taşlarını bir köşede tutmayı dene.','Keep your biggest tiles in one corner to leave room for merges.'],
+    mines:['Mantık','Logic','Bir sayının gösterdiği komşu mayınları işaretledikten sonra güvenli kareleri aç.','Once the adjacent mines are flagged, open the safe squares around that number.'],
+    sudoku:['Mantık','Logic','En az boşluğu olan satır veya kutudan başla.','Start with the row or box that has the fewest empty cells.'],
+    kelime:['Kelime','Word','Sık kullanılan farklı harflerle başlayıp ipuçlarına göre daralt.','Open with common, distinct letters, then narrow your choices from the clues.'],
+    blok:['Refleks','Arcade','Düz bir yüzey bırakırsan sonraki parçayı yerleştirmek kolaylaşır.','Leave a flat surface so the next piece has more places to land.'],
+    yilan:['Refleks','Arcade','Yem uzaktaysa kenarda yer bırak; gövden uzadıkça geniş dönüş yap.','Leave room at the edges and take wider turns as the snake grows.'],
+    xox:['Düello','Duel','Merkez ve köşeler birden fazla kazanma çizgisine bağlanır.','The center and corners connect several winning lines.'],
+    hafiza:['Hafıza','Memory','İlk turlarda açtığın kartları satır ve sütunuyla hatırla.','Remember each revealed card by its row and column.'],
+    oltalama:['Güvenli alışkanlık','Safety habits','Bağlantılara tıklamadan, ekrandaki örneği inceleyerek karar ver.','Inspect the example on screen without following any links.'],
+    sifre:['Güvenli alışkanlık','Safety habits','Bu alanda gerçek hesap şifreni kullanma.','Do not enter a real account password here.']
+  };
+
   function mount(el, a) { root = el; api = a; menu(); }
   var result = null;
   function resultOpen() { return Boolean(result && result.open); }
@@ -57,14 +70,23 @@ var Games = (function () {
 
   function frame(id, inner, level) {
     clearResult();
-    root.innerHTML = '<div class="gm-top"><button class="mini" type="button" data-menu>' + esc(t('games.back')) + '</button>' +
-      '<span class="gm-title">' + esc(t('g.' + id + '.name')) + '</span><button class="mini gm-result-link" type="button" data-result hidden>' +
-      esc(L('Sonucu göster', 'Show result')) + '</button></div><div class="gm-term gm-' + id + '" id="gm-stage">' + inner + '</div>';
-    var stage = root.querySelector('#gm-stage');
     var item = LIST.find(function (g) { return g.id === id; });
+    var guide=GUIDES[id], displayName=t('g.'+id+'.name');
+    root.innerHTML = '<div class="gm-top"><button class="mini" type="button" data-menu>' + esc(t('games.back')) + '</button>' +
+      '<button class="mini gm-result-link" type="button" data-result hidden>' + esc(L('Sonucu göster', 'Show result')) + '</button></div>'+
+      '<div class="gm-term gm-' + id + '" id="gm-stage">'+
+      '<header class="game-title-strip"><span class="game-emblem" aria-hidden="true">'+(item?.icon||'')+'</span><div><small>'+esc(L(guide[0],guide[1]))+'</small><h3>'+esc(displayName)+'</h3></div></header>'+
+      '<div class="game-play-area">'+inner+'</div><details class="game-brief"><summary>'+esc(L('Oyun ipucu','Play tip'))+'</summary><p>'+esc(L(guide[2],guide[3]))+'</p></details></div>';
+    var stage = root.querySelector('#gm-stage');
     stage.dataset.tone = item ? item.tone : 'g1';
     stage.dataset.level = level || '';
     stage.dataset.initialBest = best(id);
+    if (Number(stage.dataset.initialBest)>0 && id!=='sifre' && id!=='oltalama') {
+      var personal = document.createElement('span');
+      personal.className='game-personal-best';
+      personal.textContent=L('Rekorum','Best')+' · '+stage.dataset.initialBest;
+      stage.querySelector('.game-title-strip').append(personal);
+    }
     return stage;
   }
   function endScreen(stage, id, score, win, msg, opts) {
@@ -73,6 +95,11 @@ var Games = (function () {
     opts = opts || {};
     var prev = Number(stage.dataset.initialBest) || 0, rec = opts.record !== false && score > prev;
     if (opts.record !== false && score > best(id)) best(id, score);
+    if (id!=='oltalama' && id!=='sifre') {
+      window.Achv?.track('games-finished',id,5,'arcade_five',LIST.slice(0,8).map(g=>g.id));
+      if (win&&!opts.draw) window.Achv?.unlock('first_victory');
+      if (rec&&prev>0) window.Achv?.unlock('record_runner');
+    }
     var outcome = opts.draw ? 'draw' : win ? 'win' : 'loss';
     var title = opts.title || (opts.draw ? L('Berabere', 'Draw') : win ? L('Tebrikler!', 'Well done!') : L('Oyun bitti', 'Game over'));
     var rows = opts.stats || [[t('g.score'), score], [t('games.best'), Math.max(best(id), score)]];
@@ -749,10 +776,10 @@ var Games = (function () {
       '<div id="pw-words" hidden><label class="pw-range">' + esc(L('Kelime sayısı', 'Words')) + ' <b id="pw-wn">6</b><input type="range" min="4" max="10" value="6" id="pw-wr"></label>' +
       '<div class="pw-opts"><label class="pw-opt">' + esc(L('Ayraç', 'Separator')) + ' <select id="pw-sep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value=" ">' + esc(L('boşluk', 'space')) + '</option></select></label>' + chk('num', L('Sonuna sayı ekle', 'Add a number')) + '</div></div>' +
       '<div id="pw-genmeter"></div><p class="dim pw-note">' + esc(L('Şifre bu cihazda, tarayıcının güvenli rastgele sayı üreticisiyle oluşturulur. Hiçbir yere gönderilmez ve kaydedilmez.', 'Passwords are made on this device with the browser\'s secure random generator. Nothing is sent or stored.')) + '</p></section>' +
-      '<section class="pw-pane" id="pw-test" hidden><div class="pw-out"><input class="tin" id="pw-in" type="password" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="' + esc(L('Bir şifre yaz', 'Type a password')) + '" aria-label="' + esc(L('Ölçülecek şifre', 'Password to check')) + '">' +
+      '<section class="pw-pane" id="pw-test" hidden><div class="pw-out"><input class="tin" id="pw-check-input" type="password" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="' + esc(L('Bir şifre yaz', 'Type a password')) + '" aria-label="' + esc(L('Ölçülecek şifre', 'Password to check')) + '">' +
       '<button class="tbtn ghost" type="button" id="pw-eye" aria-pressed="false">' + esc(L('Göster', 'Show')) + '</button></div><div id="pw-testmeter"></div>' +
       '<p class="dim pw-note">' + esc(L('Yazdığın şifre bu cihazdan çıkmaz, hiçbir yere gönderilmez. Yine de gerçek şifren yerine ona benzer bir örnek denemeni öneririm. Süreler kaba bir tahmindir.', 'What you type never leaves this device. Still, try something similar instead of your real password. Times are rough estimates.')) + '</p></section>');
-    var out = stage.querySelector('#pw-out'), inp = stage.querySelector('#pw-in');
+    var out = stage.querySelector('#pw-out'), inp = stage.querySelector('#pw-check-input');
     var gen = function () {
       out.value = o.mode === 'words' ? C.pwPassphrase(o.words, o.sep, o.num) : C.pwGenerate(o);
       stage.querySelector('#pw-genmeter').innerHTML = meter(C.pwAnalyze(out.value));
@@ -762,7 +789,7 @@ var Games = (function () {
       var el = e.target;
       if (el.id === 'pw-lenr') { o.length = +el.value; stage.querySelector('#pw-len').textContent = el.value; gen(); }
       else if (el.id === 'pw-wr') { o.words = +el.value; stage.querySelector('#pw-wn').textContent = el.value; gen(); }
-      else if (el.id === 'pw-in') stage.querySelector('#pw-testmeter').innerHTML = meter(C.pwAnalyze(el.value));
+      else if (el.id === 'pw-check-input') stage.querySelector('#pw-testmeter').innerHTML = meter(C.pwAnalyze(el.value));
     });
     stage.addEventListener('change', function (e) {
       var el = e.target;

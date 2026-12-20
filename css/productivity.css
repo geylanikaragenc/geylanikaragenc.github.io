@@ -9,7 +9,19 @@
   --pa-bg:#f4f8ff; --pa-surface:#fff; --pa-accent:#254d82;
 }
 .utility-tablet .productivity-host {max-width:850px;margin:auto;padding:clamp(10px,3vw,24px) 0}
-#iletisim .cp-utility {overflow:auto}
+#iletisim .cp-utility {
+  position:absolute;inset:46px 0 24px;z-index:5;overflow:auto;
+  padding:10px 12px 16px;background:#0c131e;overscroll-behavior:contain;
+}
+#iletisim .cp-utility[hidden] {display:none}
+#iletisim .cphone[data-theme="light"] .cp-utility {background:#e8eff8}
+#iletisim .cp-utility-back {
+  display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;min-height:44px;margin-bottom:8px;padding:6px 10px;
+  border:1px solid var(--cp-line);border-radius:9px;background:var(--cp-card);color:var(--cp-text);
+  font:650 13px/1.2 var(--sans);cursor:pointer;
+}
+#iletisim .cp-utility-back:focus-visible {outline:2px solid var(--cp-accent,#9cf1de);outline-offset:2px}
 #iletisim .cp-utility h2.cp-utility-title {font:750 23px/1.2 var(--disp);color:var(--cp-text);margin:0 0 12px}
 #iletisim .cp-utility-key[data-phone-utility="notes"] svg {color:#f5c66a}
 #iletisim .cp-utility-key[data-phone-utility="todo"] svg {color:#91e3bf}

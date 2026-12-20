@@ -1,0 +1,51 @@
+/* Independent from tablet/phone simulations and the left-hand rocket. */
+#gk-help-panel,#gk-help-launch {
+  --gkh-bg:var(--neon-bg,#181421);--gkh-panel:var(--neon-raised,#29243a);
+  --gkh-ink:var(--neon-text,#f6f2fa);--gkh-muted:var(--neon-muted,#c2b8d0);
+  --gkh-line:var(--neon-line,#655576);--gkh-accent:var(--neon-hot,#cbb0ff);
+  --gkh-on:var(--neon-bg,#181421);
+  box-sizing:border-box;
+  color:var(--gkh-ink);
+}
+#gk-help-launch {
+  position:fixed;z-index:61;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-width:52px;min-height:52px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 11px;
+  border:1px solid var(--gkh-accent);border-radius:18px;background:var(--gkh-panel);
+  box-shadow:0 8px 24px #0004;font:650 12px/1.2 var(--sans,system-ui);cursor:pointer;
+}
+#gk-help-launch svg{width:24px;height:24px;color:var(--gkh-accent)}
+#gk-help-launch[aria-expanded=true] .gkh-launch-label{display:none}
+#gk-help-panel {
+  position:fixed;z-index:62;inset:auto max(14px,env(safe-area-inset-right)) max(76px,calc(env(safe-area-inset-bottom) + 62px)) auto;
+  width:min(390px,calc(100vw - 28px));height:min(570px,calc(100vh - 100px));height:min(570px,calc(100dvh - 100px));
+  max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;min-height:0;
+  border:1px solid var(--gkh-line);border-radius:19px;background:var(--gkh-bg);
+  font:500 14px/1.45 var(--sans,system-ui);box-shadow:0 18px 75px -18px #0008;
+}
+#gk-help-panel[open]{display:flex;flex-direction:column}
+#gk-help-panel :where(p,h2,ol){margin:0}
+.gkh-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--gkh-line);background:var(--gkh-panel)}
+.gkh-head p{color:var(--gkh-muted);font-size:11px}.gkh-head h2{font:700 23px/1.2 var(--disp,var(--sans,system-ui))}
+.gkh-content{min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:7px;padding:10px;flex:1}
+.gkh-guide,.gkh-privacy{font-size:12px;color:var(--gkh-muted)}
+.gkh-shortcuts,.gkh-buttons{display:flex;gap:5px;flex-wrap:wrap}
+#gk-help-panel button{min-height:42px;padding:6px 9px;background:var(--gkh-panel);color:var(--gkh-ink);border:1px solid var(--gkh-line);border-radius:8px;cursor:pointer;font:650 13px/1.2 var(--sans,system-ui)}
+#gk-help-panel button.gkh-primary{color:var(--gkh-on);background:var(--gkh-accent);border-color:var(--gkh-accent)}
+#gk-help-panel button:disabled{opacity:.65;cursor:not-allowed}
+#gk-help-panel button.gkh-icon{min-width:42px;font-size:23px}
+#gk-help-panel :focus-visible,#gk-help-launch:focus-visible{outline:2px solid var(--gkh-accent);outline-offset:2px}
+.gkh-stream{display:flex;flex-direction:column;gap:7px;min-height:0;list-style:none;overflow:auto;overscroll-behavior:contain;padding:4px 2px 8px}
+.gkh-message{max-width:93%;display:grid;gap:4px;align-self:flex-start;padding:7px 9px;border:1px solid var(--gkh-line);border-radius:10px 10px 10px 3px;background:var(--gkh-panel);overflow-wrap:anywhere}
+.gkh-message.gkh-user{align-self:flex-end;border-color:var(--gkh-accent);border-radius:10px 10px 3px 10px}
+.gkh-message p{white-space:pre-wrap}
+#gk-help-panel a{color:var(--gkh-accent);text-underline-offset:2px}
+.gkh-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:stretch}
+#gk-help-panel :is(input,textarea){box-sizing:border-box;max-width:100%;min-width:0;width:100%;min-height:42px;padding:7px 8px;border:1px solid var(--gkh-line);border-radius:8px;background:var(--gkh-panel);color:var(--gkh-ink);font:500 16px/1.4 var(--sans,system-ui)}
+#gk-help-panel textarea{resize:vertical}
+#gk-help-panel .gkh-input{max-height:105px;resize:none}
+.gkh-support{display:grid;gap:8px;padding:11px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.gkh-support label{display:grid;gap:3px}
+.gkh-support input[readonly]{font-size:14px}
+@media(max-width:390px){#gk-help-launch{min-width:52px;padding:7px}#gk-help-launch .gkh-launch-label{display:none}#gk-help-panel button{min-height:44px}.gkh-shortcuts button{flex:1 1 42%}}
+@media(max-height:510px){#gk-help-panel{inset:auto max(9px,env(safe-area-inset-right)) 8px auto;height:calc(100dvh - 16px)}.gkh-shortcuts{display:none}}
+@media print{#gk-help-panel,#gk-help-launch{display:none!important}}

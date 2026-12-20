@@ -11,6 +11,7 @@
   for(const scope of Object.keys(keys)){
     try{pref[scope]=settings(localStorage.getItem(keys[scope]));}catch{pref[scope]=settings();}
   }
+  pref.site.enabled=false;
   const scopeFor = node => node?.closest?.('#tablet-dev')?'tablet':node?.closest?.('.cphone')?'phone':'site';
   let context, master, last = -Infinity;
   const Audio = window.AudioContext || window.webkitAudioContext;
@@ -42,9 +43,7 @@
   function play(name,scope='site') {
     const notes = tones[name], p=pref[scope];
     if (!notes || !p?.enabled || !p.volume || document.hidden || context?.state !== 'running') return;
-    if (name === 'notification' && scope==='tablet') {
-      try { if (localStorage.getItem('gk_notifications') === 'off' && arguments[2] === 'announcement') return; } catch (_) {}
-    }
+
     const now = performance.now();
     if (now - last < (name === 'tap' ? 120 : 57)) return;
     last = now;
@@ -70,14 +69,26 @@
     enabledFor(scope) {return !!pref[scope]?.enabled;},
     setEnabledFor(scope,value) {toggle(scope,value);}
   });
+  for(const button of document.querySelectorAll('[data-device-mute]')){
+    const scope=button.dataset.deviceMute, frame=button.closest('#tablet-dev,.cphone');
+    const paint=()=>{
+      const on=!!pref[scope]?.enabled,en=frame.lang==='en';
+      const cue=en?(on?'Sound on. Press to mute.':'Sound off. Press to turn on.'):(on?'Ses açık. Kapatmak için bas.':'Ses kapalı. Açmak için bas.');
+      button.setAttribute('aria-label',cue);button.title=cue;button.setAttribute('aria-pressed',String(on));
+    };
+    button.addEventListener('click',()=>{toggle(scope,!pref[scope]?.enabled);paint();if(pref[scope]?.enabled)play('tap',scope);});
+    document.addEventListener('gk:sound-settings',paint);
+    new MutationObserver(paint).observe(frame,{attributeFilter:['lang']});
+    paint();
+  }
   document.addEventListener('pointerdown', arm,{capture:true,passive:true});
   document.addEventListener('keydown', event => { if (event.isTrusted && !event.repeat) arm(); },true);
   document.addEventListener('click', event => {
     if (!event.isTrusted || !event.target.closest) return;
     arm(); const scope=scopeFor(event.target);
     if (event.target.closest('#tb-lock .lk-fp,#cp-lock .lk-fp')) play('scan',scope);
-    else if (event.target.closest('#tb-lockbtn,#cp-home-lock')) play('lock',scope);
-    else if (event.target.closest('#tb-grid .tb-fold,#tf-grid .tf-app,.cphone .cp-act')) play('tap',scope);
+    else if (event.target.closest('#tb-key,#cp-power')) play('lock',scope);
+    else if (event.target.closest('#tb-grid .tb-fold,#tf-grid .tf-app,.cphone .cp-act,.cphone .cp-widget')) play('tap',scope);
   },true);
   document.addEventListener('gk:audio-cue', event => play(event.detail?.id,event.detail?.scope,event.detail?.kind));
   for (const target of document.querySelectorAll('#tablet-dev .tb-screen,#cp-screen')) {

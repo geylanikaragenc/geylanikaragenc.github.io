@@ -1,26 +1,42 @@
 .rocket-symbols{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 #top-rocket{
-  --rocket-safe-left:env(safe-area-inset-left,0px);--rocket-safe-right:env(safe-area-inset-right,0px);
-  --rocket-safe-top:env(safe-area-inset-top,0px);--rocket-safe-bottom:env(safe-area-inset-bottom,0px);
-  position:fixed;z-index:40;right:max(15px,var(--rocket-safe-right));bottom:max(15px,var(--rocket-safe-bottom));
-  box-sizing:border-box;display:grid;place-items:center;width:50px;height:50px;
+  --rocket-safe-left:env(safe-area-inset-left,0px);
+  --rocket-safe-bottom:env(safe-area-inset-bottom,0px);
+  position:fixed;z-index:41;left:max(6px,var(--rocket-safe-left));bottom:max(8px,var(--rocket-safe-bottom));
+  box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;
   border:1px solid transparent;border-radius:50%;background:transparent;color:#fff;
-  text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation
+  text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 #top-rocket svg{width:28px;height:34px;pointer-events:none}
-#top-rocket[data-rocket-ready]{left:0;top:0;right:auto;bottom:auto;will-change:transform;z-index:41}
+#top-rocket[data-rocket-ready]{left:0;top:0;right:auto;bottom:auto;will-change:transform}
 #top-rocket[data-rocket-ready] svg{visibility:hidden}
-#top-rocket[data-flight]{pointer-events:none}
 #top-rocket:hover{border-color:#d4baff66;background:#a789de20}
-#top-rocket:focus-visible{outline:3px solid #f3cf8b;outline-offset:2px;background:#774ca940}
+#top-rocket:focus-visible{outline:2px solid #ebcfac;outline-offset:1px;background:#774ca933}
 #rocket-scene{position:fixed;z-index:39;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
 #rocket-scene[hidden]{display:none}
-.rocket-moon,.rocket-flight{position:absolute;top:0;left:0;display:block;pointer-events:none;will-change:transform,opacity}
-.rocket-moon{width:128px;height:128px;z-index:2;transform-origin:64px 64px;filter:drop-shadow(0 0 12px #8770bc81)}
-.rocket-flight{width:64px;height:80px;z-index:3;transform-origin:32px 32px;filter:drop-shadow(0 0 9px #a984ffd3)}
+.rocket-moon,.rocket-flight,.rocket-astronaut,.rocket-flag,.rocket-cabin-light{
+  position:absolute;top:0;left:0;display:block;pointer-events:none;will-change:transform,opacity;
+}
+.rocket-moon{width:128px;height:128px;z-index:2;transform-origin:64px 64px;filter:drop-shadow(0 1px 6px #8770bc74)}
+.rocket-flight{width:64px;height:80px;z-index:3;transform-origin:32px 32px;filter:drop-shadow(0 1px 5px #a984ff9a)}
 .rocket-flight[data-depth=back]{z-index:1;filter:brightness(.83) drop-shadow(0 0 5px #a984ff9c)}
 .rocket-fire{transform-box:fill-box;transform-origin:center top;opacity:0}
+.rocket-astronaut{width:54px;height:74px;z-index:5;opacity:0;filter:drop-shadow(0 1px 2px #30194caa)}
+.rocket-flag{width:152px;height:82px;z-index:4;opacity:0;filter:drop-shadow(0 1px 3px #30194caa)}
+.rocket-flag text{font-family:var(--sans,system-ui,sans-serif)}
+.rocket-flag-cloth{transform-box:fill-box;transform-origin:left center;transform:scaleX(var(--rocket-cloth,.01))}
+.rocket-cabin-light{
+  width:10px;height:10px;z-index:4;opacity:0;border-radius:50%;
+  background:#b5f0fe;box-shadow:0 0 8px 3px #a68cfa;
+}
+.rocket-boot-near,.rocket-boot-far,.rocket-arm{transform-origin:center top;transform-box:fill-box}
+.rocket-astronaut[data-walk=true] .rocket-boot-near{animation:rocket-step .22s alternate ease-in-out infinite}
+.rocket-astronaut[data-walk=true] .rocket-boot-far{animation:rocket-step .22s alternate-reverse ease-in-out infinite}
+.rocket-astronaut[data-walk=true] .rocket-arm{animation:rocket-step .28s alternate ease-in-out infinite}
+@keyframes rocket-step{from{transform:rotate(11deg)}to{transform:rotate(-12deg)}}
 #rocket-scene[data-phase=home] .rocket-moon,#rocket-scene[data-phase=drift] .rocket-moon{filter:drop-shadow(0 1px 3px #47396568)}
 #rocket-scene[data-phase=home] .rocket-flight,#rocket-scene[data-phase=drift] .rocket-flight{filter:drop-shadow(0 2px 4px #5c487d95)}
-#rocket-scene[data-phase=landed] .rocket-moon{filter:drop-shadow(0 0 17px #b891ffbb)}
+html.light #top-rocket:focus-visible{outline-color:#503788}
+html.light .rocket-flight{filter:drop-shadow(0 1px 2px #41297580)}
+@media(prefers-reduced-motion:reduce){.rocket-astronaut *{animation:none!important}}
 @media print{#rocket-scene,#top-rocket{display:none}}

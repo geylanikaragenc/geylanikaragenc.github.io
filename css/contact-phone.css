@@ -241,7 +241,7 @@
 #iletisim .cphone[data-theme="light"] .cp-act.ig svg {color:#9b356a}
 #iletisim .cphone[data-theme="light"] .cp-act:is(.mail,.dial,.docs,.settings) svg {color:var(--cp-accent)}
 #iletisim .cp-av {display:block;object-fit:cover;object-position:center}
-#iletisim .cp-app-row {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#iletisim .cp-app-row {display:flex;align-items:center;justify-content:flex-end;gap:6px}
 #iletisim .cp-home-lock {
   display:inline-flex;align-items:center;gap:5px;
   min-height:44px;padding:4px 8px;border:1px solid var(--cp-line);border-radius:9px;
@@ -253,8 +253,10 @@
 
 #iletisim .cp-lock[data-stage] {
   display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-content:stretch;
   place-items:center;
-  padding:38px 14px 28px;
+  padding:clamp(24px,8vw,38px) 14px;
 }
 #iletisim .cp-lock[data-stage] :is(.lk-top,.cp-unlock),
 #iletisim .cp-lock :is(.cp-name,.cp-welcome)[hidden] {display:none}
@@ -341,3 +343,65 @@
   cursor:pointer;
 }
 @media (max-width:359px) {#iletisim .cp-acts {gap:6px}}
+
+/* The email app displays plain, selectable addresses without launching a mail client. */
+#iletisim #cp-mail .cp-mail-panel{grid-template-columns:minmax(0,1fr)}
+#iletisim .cp-email-entry{
+  display:grid;gap:3px;padding:8px 10px;border:1px solid var(--cp-line);border-radius:8px;
+  text-align:start;color:var(--cp-text);font:500 .875rem/1.35 var(--sans)
+}
+#iletisim .cp-email-entry>span:first-child{font-weight:650;color:var(--cp-muted)}
+#iletisim .cp-email-address{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+
+/* Keep all seven icons in one phone launcher and size overlays to the actual screen. */
+#iletisim .cp-acts {grid-auto-rows:clamp(60px,18vw,73px)}
+#iletisim .cp-acts>.cp-act,#iletisim .cp-acts>.cp-mail>summary {
+  box-sizing:border-box;min-block-size:0;grid-template-rows:auto minmax(0,2.4em);
+  padding:4px 2px;gap:3px;
+}
+#iletisim .cp-acts .cp-mail-panel {max-block-size:calc(100% - 65px);inset:auto 10px 19px}
+#iletisim .cp-settings-panel .virtual-about {margin-block:4px 2px}
+#iletisim .cp-settings-panel .device-detail-rows>div {padding-block:3px}
+@media(max-width:365px) {
+  #iletisim .cp-acts .cp-act {font-size:.69rem}
+  #iletisim .cp-acts .cp-act>svg {width:18px;height:18px}
+}
+
+/* Keep the same phone and state in native fullscreen and the modal fallback. */
+#iletisim #cp-expand {
+  position:absolute;z-index:10;inset:14px auto auto 14px;display:grid;place-items:center;
+  box-sizing:border-box;width:36px;height:36px;padding:0;border:1px solid var(--atelier-edge,var(--cp-line));
+  border-radius:9px;background:var(--atelier-surface,var(--cp-card));color:var(--atelier-ink,var(--cp-text));
+  cursor:pointer;touch-action:manipulation;
+}
+#iletisim #cp-expand svg {display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#iletisim #cp-expand[aria-pressed="false"] .cp-expand-close,
+#iletisim #cp-expand[aria-pressed="true"] .cp-expand-open {display:none}
+#iletisim .cp-screen>.tb-status {padding-inline-start:44px}
+#cp-fullscreen-shell:not([open]) {display:none}
+#cp-fullscreen-shell[open] {
+  position:fixed;inset:0;margin:0;padding:0;border:0;
+  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#0a0815;
+}
+html.gk-cp-fullscreen {overflow:hidden}
+#iletisim .cphone[data-cp-fullscreen] {
+  box-sizing:border-box;width:100%;height:100%;max-width:none;min-height:0;margin:0;
+  display:grid;place-items:stretch center;background:var(--atelier-screen,#151124);box-shadow:none;border:0;border-radius:0;
+  padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+}
+#iletisim .cphone[data-cp-fullscreen]::before,#iletisim .cphone[data-cp-fullscreen]::after {display:none}
+#iletisim .cphone[data-cp-fullscreen] .cp-screen {width:min(100%,560px);height:100%;min-height:0;box-sizing:border-box;border-radius:12px}
+#iletisim .cphone[data-cp-fullscreen] #cp-expand {
+  left:max(12px,calc((100% - 560px)/2 + 13px),env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));
+}
+@media(max-height:535px) {
+  #iletisim .cphone[data-cp-fullscreen] .cp-screen {gap:5px;padding-bottom:15px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-head {padding:4px 7px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-av {width:32px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-acts {grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:49px;gap:4px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-acts .cp-act {font-size:.68rem;gap:1px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-acts .cp-act>svg {width:16px;height:16px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-lock {gap:8px;padding-block:44px 20px}
+  #iletisim .cphone[data-cp-fullscreen] .cp-lock .lk-clock {font-size:clamp(38px,13vh,60px)}
+  #iletisim .cphone[data-cp-fullscreen] .cp-lock .lk-fp {width:58px;height:58px}
+}

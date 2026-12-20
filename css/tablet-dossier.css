@@ -1,0 +1,136 @@
+/* Tablet dossier: project/course statuses and study history, independent of the site theme. */
+#tablet-dev :is(#yetenekler,#egitim) {
+  --ds-paper:var(--atelier-screen);--ds-raised:var(--atelier-raised);--ds-text:var(--atelier-ink);
+  --ds-muted:var(--atelier-muted);--ds-line:var(--atelier-edge);--ds-accent:var(--atelier-accent);
+}
+#tablet-dev :is(#yetenekler,#egitim) .wrap {max-width:960px;margin-inline:auto;container-type:inline-size}
+#tablet-dev :is(#yetenekler,#egitim) :is(button,a,summary):focus-visible {outline:2px solid var(--ds-accent);outline-offset:3px}
+#tablet-dev #yetenekler :is(.ska,.ska-it)[hidden],#tablet-dev #egitim [data-part][hidden]{display:none!important}
+#tablet-dev #yetenekler .ska {--ds-current:#9fc6db;--ds-practice:#f3ab7e;--ds-human:#a8cf9e}
+#tablet-dev[data-tab-theme=light] #yetenekler .ska {--ds-current:#2c647d;--ds-practice:#9f421e;--ds-human:#417144}
+#tablet-dev #yetenekler .ska-head {
+  display:flex;align-items:center;gap:clamp(10px,3cqi,24px);padding:clamp(14px,3cqi,30px) 0;margin:0;
+  border:0;border-bottom:1px solid var(--ds-line);border-radius:0;background:none;
+}
+#tablet-dev #yetenekler .ska-head h2,#tablet-dev #egitim .edu-feature h2 {
+  color:var(--ds-text);font:750 clamp(23px,5.4cqi,42px)/1.05 var(--sans);letter-spacing:-.045em;text-wrap:balance;
+}
+#tablet-dev #yetenekler .ska-head p,#tablet-dev #egitim .edu-feature p {color:var(--ds-muted)}
+#tablet-dev #yetenekler .ska-head .ska-kicker,#tablet-dev .edu-kicker {
+  margin:0 0 5px;color:var(--ds-accent);font:700 10px/1.25 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+}
+#tablet-dev #yetenekler .ska-ic,#tablet-dev #egitim .edu-mark {
+  display:grid;place-items:center;flex:none;width:clamp(45px,12cqi,72px);height:clamp(45px,12cqi,72px);
+  border:1px solid var(--ds-line);border-radius:14px;background:var(--ds-raised);color:var(--ds-accent);
+}
+#tablet-dev #egitim .edu-mark svg {width:63%;height:63%}
+#tablet-dev #yetenekler .ska-summary {margin-top:13px}
+#tablet-dev #yetenekler .ska-stripe {display:flex;gap:4px;height:5px;overflow:hidden;border-radius:10px}
+#tablet-dev #yetenekler .ska-stripe span {flex-basis:0%;background:var(--state-color);border-radius:4px}
+#tablet-dev #yetenekler .used {--state-color:var(--ds-practice)}
+#tablet-dev #yetenekler .learning {--state-color:var(--ds-current)}
+#tablet-dev #yetenekler .personal {--state-color:var(--ds-human)}
+#tablet-dev #yetenekler .ska-stats {margin:8px 0 12px}
+#tablet-dev #yetenekler .ska-stats li {padding:0;border:0;background:none}
+#tablet-dev #yetenekler .ska-stats button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;
+  padding:4px 8px;border:1px solid var(--ds-line);border-radius:8px;background:transparent;
+  color:var(--ds-text);font:650 12px/1.2 var(--sans);cursor:pointer;
+}
+#tablet-dev #yetenekler .ska-stats button[aria-pressed=true] {background:var(--ds-raised);border-color:var(--state-color,var(--ds-accent))}
+#tablet-dev #yetenekler .ska-stats button b {color:var(--state-color,var(--ds-accent));font:700 12px var(--mono)}
+#tablet-dev #yetenekler .ska-list {
+  display:grid;grid-template-columns:minmax(0,1fr);column-gap:clamp(12px,4cqi,34px);
+  row-gap:0;padding:0;margin:0;list-style:none;
+}
+#tablet-dev #yetenekler .ska-list>.ska-it {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:start;
+  padding:11px 0;border:0;border-top:1px solid var(--ds-line);border-radius:0;background:none;box-shadow:none;
+}
+#tablet-dev #yetenekler .ska-index {
+  align-self:start;min-width:26px;padding:3px 4px;border-radius:4px;background:var(--ds-raised);
+  color:var(--state-color,var(--ds-accent));font:650 11px var(--mono);text-align:center;
+}
+#tablet-dev #yetenekler .ska-copy {min-width:0}
+#tablet-dev #yetenekler .ska-n {align-items:baseline;gap:3px 9px}
+#tablet-dev #yetenekler .ska-n h3 {color:var(--ds-text)}
+#tablet-dev #yetenekler .ska-it .ska-badge {
+  padding:0;border:0;background:none;color:var(--state-color,var(--ds-accent));
+  font:650 11px/1.3 var(--sans);
+}
+#tablet-dev #yetenekler .ska-it p {margin-top:4px;color:var(--ds-muted)}
+#tablet-dev #egitim .edu-feature {
+  display:flex;align-items:center;gap:clamp(10px,3cqi,20px);padding-block:11px 16px;
+  border-bottom:1px solid var(--ds-line);
+}
+#tablet-dev #egitim .edu-feature>div {min-width:0;overflow-wrap:anywhere}
+#tablet-dev #egitim .edu-feature h2,#tablet-dev #egitim .edu-feature p {margin:0}
+#tablet-dev #egitim .edu-feature .edu-kicker {color:var(--ds-accent);margin-bottom:5px}
+#tablet-dev #egitim .edu-feature h2+p {margin-top:6px;color:var(--ds-text);font-weight:650}
+#tablet-dev #egitim .edu-feature .edu-date {margin-top:4px;font-size:12px}
+#tablet-dev #egitim .edu-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+#tablet-dev #egitim .edu-stats>div {
+  min-width:0;padding:12px;border:1px solid var(--ds-line);border-radius:11px;
+  background:linear-gradient(135deg,var(--ds-raised),transparent);color:var(--ds-text);
+}
+#tablet-dev #egitim .edu-stats dd {color:var(--ds-muted)}
+#tablet-dev #egitim .edu-heading {margin:0 0 10px;color:var(--ds-text);font:750 clamp(19px,4.5cqi,31px)/1.15 var(--sans);letter-spacing:-.035em}
+#tablet-dev #egitim .edu-journey {display:grid;gap:0;padding:0;margin:0;list-style:none}
+#tablet-dev #egitim .edu-journey li {position:relative;display:grid;gap:1px;padding:4px 5px 13px 20px;border-inline-start:1px solid var(--ds-line);color:var(--ds-text)}
+#tablet-dev #egitim .edu-journey li::before {
+  content:"";position:absolute;inset-inline-start:-5px;top:9px;width:9px;height:9px;border-radius:50%;
+  border:1px solid var(--ds-accent);background:var(--ds-paper);
+}
+#tablet-dev #egitim .edu-journey .today::before {background:var(--ds-accent);outline:2px solid var(--ds-paper)}
+#tablet-dev #egitim .edu-journey .forecast::before {border-style:dashed}
+#tablet-dev #egitim .edu-journey time {color:var(--ds-muted);font-size:12px;text-transform:capitalize}
+#tablet-dev #egitim .edu-course-deck {display:grid;gap:12px}
+#tablet-dev #egitim .edu-course-current {min-width:0}
+#tablet-dev #egitim .edu-course-current .crs-h,.edu-course-archive summary {color:var(--ds-text)}
+#tablet-dev #egitim .edu-course-archive summary {
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:44px;padding:7px 8px;
+  border:1px solid var(--ds-line);border-radius:9px;background:var(--ds-raised);cursor:pointer;
+}
+#tablet-dev #egitim .edu-course-archive summary::-webkit-details-marker {display:none}
+#tablet-dev #egitim .edu-course-archive summary::after {content:"+";margin-inline-start:auto;color:var(--ds-accent);font:750 19px var(--mono)}
+#tablet-dev #egitim .edu-course-archive[open] summary::after {content:"−"}
+#tablet-dev #egitim #crs-count {padding:2px 5px;border:1px solid var(--ds-line);border-radius:5px;color:var(--ds-text);font:650 11px var(--mono)}
+#tablet-dev #egitim .crs-list li {grid-template-columns:auto minmax(0,1fr);gap:9px;padding:9px 0;color:var(--ds-text)}
+#tablet-dev #egitim .crs-order {color:var(--ds-accent);font:650 11px/1.5 var(--mono)}
+#tablet-dev #egitim .crs-list strong {display:block;font-weight:650;overflow-wrap:anywhere}
+#tablet-dev #egitim .crs-meta {display:flex;flex-wrap:wrap;gap:5px;color:var(--ds-muted)}
+#tablet-dev #egitim .crs-meta :is(code,em) {margin:0;font:500 11px/1.4 var(--mono);color:inherit}
+#tablet-dev #egitim .crs-learned {margin:0 0 14px}
+#tablet-dev #egitim .crs-learned .lchip {margin:2px 4px 2px 0}
+#tablet-dev #egitim .edu-cols {display:block}
+#tablet-dev #egitim :is(.edu-cert-list,.edu-language-list) {display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#tablet-dev #egitim .edu-cert-list>li {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-content:start;min-width:0;
+  padding:12px;border:1px solid var(--ds-line);border-top:4px solid var(--ds-accent);border-radius:12px;
+  background:linear-gradient(143deg,var(--ds-raised),var(--ds-paper));
+}
+#tablet-dev #egitim .edu-cert-list>li>b {grid-column:1/-1;line-height:1.2;color:var(--ds-text)}
+#tablet-dev #egitim .edu-cert-list>li>.mut {line-height:1.2;font-size:12px}
+#tablet-dev #egitim .edu-cert-list .cert-v {grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 0}
+#tablet-dev #egitim .cert-v a,#tablet-dev #egitim .cert-li a {
+  display:inline-flex;align-items:center;min-height:40px;padding:4px 8px;border:1px solid var(--ds-line);border-radius:8px;
+  color:var(--ds-text);font:650 12px/1.2 var(--sans);text-decoration:none;
+}
+#tablet-dev #egitim .cert-v a:first-child {border-color:var(--ds-accent);color:var(--ds-accent)}
+#tablet-dev #egitim .cert-v>.mut {flex-basis:100%;overflow-wrap:anywhere}
+#tablet-dev #egitim .edu-language-list li {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;padding:8px 0;
+  border-bottom:1px solid var(--ds-line);color:var(--ds-text);
+}
+#tablet-dev #egitim .edu-lang-code {
+  display:grid;grid-row:span 2;place-items:center;align-self:center;width:44px;height:44px;
+  border:1px solid var(--ds-line);border-radius:8px;background:var(--ds-raised);
+  color:var(--ds-accent);font:750 15px var(--mono);
+}
+#tablet-dev #egitim .edu-language-list .mut {font-size:13px}
+@container (min-width:540px) {
+  #tablet-dev #yetenekler .ska-list,#tablet-dev #egitim .edu-course-deck,#tablet-dev #egitim .edu-cert-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tablet-dev #egitim .edu-journey {grid-template-columns:repeat(5,minmax(0,1fr));margin-top:20px}
+  #tablet-dev #egitim .edu-journey li {padding:13px 6px 0 1px;border-inline-start:0;border-top:1px solid var(--ds-line)}
+  #tablet-dev #egitim .edu-journey li::before {inset-inline-start:0;top:-5px}
+}

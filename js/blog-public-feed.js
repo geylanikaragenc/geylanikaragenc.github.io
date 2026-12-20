@@ -14,11 +14,11 @@
       typeof row.announce === 'boolean';
   }
 
-  async function readPosts() {
+  async function fetchPosts(url) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(endpoint, { method: 'GET', headers: { apikey: publishableKey },
+      const response = await fetch(url, { method: 'GET', headers: { apikey: publishableKey },
         credentials: 'omit', redirect: 'error', cache: 'no-store', signal: controller.signal });
       if (!response.ok) throw new Error('Editorial feed unavailable');
       const rows = await response.json();
@@ -29,5 +29,15 @@
     }
   }
 
-  window.GKPublicBlogFeed = Object.freeze({ readPosts });
+  const readPosts=()=>fetchPosts(endpoint);
+  async function readPost(id){
+    if(typeof id!=='string'||!(/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(id)))return null;
+    const url=new URL(endpoint);
+    url.searchParams.set('id','eq.'+id);
+    url.searchParams.set('kind','eq.post');
+    url.searchParams.set('limit','1');
+    const [post]=await fetchPosts(url);
+    return post?.id===id&&post.kind==='post'?post:null;
+  }
+  window.GKPublicBlogFeed = Object.freeze({readPosts,readPost});
 })();
