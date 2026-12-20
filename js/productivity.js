@@ -10,6 +10,57 @@ const Productivity = (() => {
   const lang=root=>root.lang==='en'?'en':'tr';
   const name=(key,locale)=>apps[key][locale==='en'?1:0];
   const tabletEntries=locale=>keys.map(key=>({id:'utility-'+key,name:name(key,locale),c:apps[key][2],ic:apps[key][3]}));
+  function widgetValues(locale, summary, includePersonal) {
+    const en=locale==='en', l=en?'en-GB':'tr-TR', now=new Date();
+    const num=new Intl.NumberFormat(l);
+    const daily=includePersonal?(window.GKProductivityTime?.eventCount(now)??0):null;
+    return {
+      clock:[new Intl.DateTimeFormat(l,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now),en?'Local time':'Yerel saat'],
+      calendar:[new Intl.DateTimeFormat(l,{day:'numeric',month:'short'}).format(now),
+        daily===null?(en?'Today':'Bugün'):en?(num.format(daily)+(daily===1?' event today':' events today')):(num.format(daily)+' etkinlik bugün')],
+      todo:[Number.isInteger(summary.todo)?num.format(summary.todo):'—',en?'Open tasks':'Açık görev'],
+      notes:[Number.isInteger(summary.notes)?num.format(summary.notes):'—',en?'Saved notes':'Kayıtlı not']
+    };
+  }
+  const tablet=document.querySelector('#tablet-dev'), tabletScreen=tablet?.querySelector('.tb-screen');
+  let tabletSummary={}, tabletRead=0;
+  function tabletWidgetMarkup(locale,esc) {
+    return keys.map(key=>{
+      const label=esc(name(key,locale)), [top,base]=apps[key][2], id='tb-widget-'+key;
+      return '<button class="tb-widget" type="button" data-home-app="utility-'+key+'" aria-label="'+label+
+        '" aria-describedby="'+id+'" style="--widget-top:'+top+';--widget-base:'+base+'">'+
+        '<span class="tb-widget-top">'+apps[key][3]+'<span>'+label+'</span></span>'+
+        '<span class="tb-widget-reading" id="'+id+'"><strong class="tb-widget-main"></strong> <small class="tb-widget-foot"></small></span></button>';
+    }).join('');
+  }
+  function paintTabletWidgets() {
+    if(!tabletScreen)return;
+    const unlocked=tabletScreen.classList.contains('unlocked');
+    const values=widgetValues(lang(tablet),unlocked?tabletSummary:{},unlocked);
+    tabletScreen.querySelectorAll('.tb-widget[data-home-app]').forEach(button=>{
+      const [value,caption]=values[button.dataset.homeApp.slice(8)];
+      button.querySelector('.tb-widget-main').textContent=value;
+      button.querySelector('.tb-widget-foot').textContent=caption;
+    });
+  }
+  async function refreshTabletWidgets() {
+    if(!tabletScreen?.classList.contains('unlocked'))return;
+    const run=++tabletRead;
+    try {
+      const value=await window.GKProductivityNotes?.widgetSummary();
+      if(run===tabletRead&&tabletScreen.classList.contains('unlocked')){tabletSummary=value||{};paintTabletWidgets();}
+    } catch { if(run===tabletRead){tabletSummary={};paintTabletWidgets();} }
+  }
+  if(tabletScreen){
+    new MutationObserver(()=>{
+      if(!tabletScreen.classList.contains('unlocked')){++tabletRead;tabletSummary={};}
+      paintTabletWidgets();refreshTabletWidgets();
+    }).observe(tabletScreen,{attributeFilter:['class']});
+    const update=()=>{paintTabletWidgets();refreshTabletWidgets();};
+    document.addEventListener('gk:productivity-changed',update);
+    window.addEventListener('focus',update);
+    setInterval(()=>{if(!document.hidden&&tabletScreen.classList.contains('unlocked'))paintTabletWidgets();},12000);
+  }
   function mount(key,host,langRoot) {
     const module = (key==='notes'||key==='todo') ? window.GKProductivityNotes : window.GKProductivityTime;
     let cleanup, currentLang;
@@ -67,17 +118,7 @@ const Productivity = (() => {
       widgets.append(button);
     });
     function paintWidgets(){
-      const locale=lang(phone), en=locale==='en', l=en?'en-GB':'tr-TR', now=new Date();
-      const num=new Intl.NumberFormat(l);
-      const daily=window.GKProductivityTime?.eventCount(now)??0;
-      const total=summary.todo, notes=summary.notes;
-      const values={
-        clock:[new Intl.DateTimeFormat(l,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now),en?'Local time':'Yerel saat'],
-        calendar:[new Intl.DateTimeFormat(l,{day:'numeric',month:'short'}).format(now),
-          en?(num.format(daily)+(daily===1?' event today':' events today')):(num.format(daily)+' etkinlik bugün')],
-        todo:[Number.isInteger(total)?num.format(total):'—',en?'Open tasks':'Açık görev'],
-        notes:[Number.isInteger(notes)?num.format(notes):'—',en?'Saved notes':'Kayıtlı not']
-      };
+      const values=widgetValues(lang(phone),summary,true);
       widgets.querySelectorAll('[data-phone-utility]').forEach(b=>{
         const [value,caption]=values[b.dataset.phoneUtility];
         b.querySelector('.cp-widget-main').textContent=value;
@@ -121,5 +162,5 @@ const Productivity = (() => {
     setInterval(()=>{if(!document.hidden&&screen.classList.contains('unlocked'))paintWidgets();},12000);
     labels();
   }
-  return {keys,tabletEntries};
+  return {keys,tabletEntries,tabletWidgetMarkup,paintTabletWidgets};
 })();

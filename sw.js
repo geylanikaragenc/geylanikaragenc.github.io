@@ -2,7 +2,7 @@
    aynı alan adındaki başka projeler (/codlab/, /quatro-web/ ...) ve
    Supabase gibi dış adresler olduğu gibi ağdan gelir. */
 'use strict';
-var CACHE = 'gk-portfolio-v103';
+var CACHE = 'gk-portfolio-v104';
 function obsoletePortfolioCache(name) {
   return name !== CACHE && (name === 'gk-v1' || /^gk-portfolio-v[0-9]+$/.test(name));
 }

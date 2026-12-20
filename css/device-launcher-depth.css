@@ -98,3 +98,114 @@
 @media(forced-colors:active) {
   #tablet-dev .tb-glyph,#tablet-dev .tb-fbox,#iletisim .cp-widget,#iletisim .cp-acts .cp-act>svg {box-shadow:none}
 }
+
+/* Tablet launch order: folders, live utility cards, then other apps. The layout
+   follows the phone widget hierarchy without borrowing its language or theme. */
+#tablet-dev .tb-screen .tb-home {overflow-y:auto;overflow-x:hidden;justify-content:safe center;scrollbar-width:none}
+#tablet-dev .tb-screen .tb-home::-webkit-scrollbar {display:none}
+#tablet-dev .tb-home #tb-grid {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(7px,1.8cqh,15px);
+}
+#tablet-dev #tb-grid :is(.tb-launch-folders,.tb-launch-widgets,.tb-launch-apps) {
+  display:grid;min-width:0;gap:clamp(4px,1.35cqw,12px);
+}
+#tablet-dev #tb-grid .tb-launch-folders {grid-template-columns:repeat(5,minmax(0,1fr))}
+#tablet-dev #tb-grid :is(.tb-launch-widgets,.tb-launch-apps) {grid-template-columns:repeat(4,minmax(0,1fr))}
+#tablet-dev #tb-grid .tb-widget {
+  display:grid;align-content:center;gap:5px;min-width:0;min-height:clamp(56px,13cqh,88px);
+  padding:clamp(5px,1.4cqw,12px) clamp(7px,1.65cqw,15px);
+  font:650 .8rem/1.15 var(--sans,system-ui);line-height:1.15;text-align:start;cursor:pointer;
+  color:var(--atelier-ink);border:1px solid color-mix(in srgb,var(--widget-top) 31%,var(--rule,var(--atelier-edge)));
+  border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--widget-top) 14%,var(--atelier-screen)),color-mix(in srgb,var(--widget-base) 7%,var(--atelier-screen)));
+}
+#tablet-dev #tb-grid .tb-widget-top {display:flex;align-items:center;gap:5px;min-width:0}
+#tablet-dev #tb-grid .tb-widget-top svg {width:15px;height:15px;flex:none}
+#tablet-dev #tb-grid .tb-widget-top span {min-width:0;overflow-wrap:anywhere}
+#tablet-dev #tb-grid .tb-widget-reading {display:grid;gap:2px;min-width:0}
+#tablet-dev #tb-grid .tb-widget-main {
+  display:block;color:var(--atelier-accent);font:720 clamp(1.08rem,3cqw,1.55rem)/1.1 var(--disp,system-ui);
+  letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere;
+}
+#tablet-dev #tb-grid .tb-widget-foot {color:var(--atelier-muted);font:.7rem/1.15 var(--sans,system-ui);overflow-wrap:anywhere}
+#tablet-dev #tb-grid .tb-widget:hover {border-color:var(--atelier-accent)}
+#tablet-dev #tb-grid .tb-widget:focus-visible {outline:2px solid var(--atelier-focus,var(--atelier-accent));outline-offset:-3px}
+#tablet-dev[data-tab-theme="color-access"] #tb-grid .tb-widget:nth-child(odd) {--widget-top:#397cb6!important;--widget-base:#1b365a!important}
+#tablet-dev[data-tab-theme="color-access"] #tb-grid .tb-widget:nth-child(even) {--widget-top:#a36b22!important;--widget-base:#624216!important}
+#tablet-dev[data-tab-theme="color-access"] #tb-grid :is(.tb-launch-folders,.tb-launch-apps)>:nth-child(2n) :is(.tb-fbox,.tb-glyph:not(.tb-studio-logo):not(:has(img))) {
+  --g1:#9b6829!important;--g2:#634624!important;
+}
+@container tablet-screen (max-width:500px) {
+  #tablet-dev #tb-grid .tb-launch-widgets {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tablet-dev #tb-grid .tb-widget {gap:2px;min-height:53px}
+}
+@media (forced-colors:active) {
+  #tablet-dev #tb-grid .tb-widget {border-color:ButtonText}
+  #tablet-dev #tb-grid .tb-widget:focus-visible {outline-color:Highlight}
+}
+
+/* Folder-only tray: back wall with tab, inset rim, and a raised front face.
+   Mini apps remain legible and familiar; ordinary app icons stay circular. */
+#tablet-dev #tb-grid .tb-launch-folders [data-folder] .tb-fbox {
+  position:relative;isolation:isolate;align-content:center;
+  grid-auto-rows:minmax(0,1fr);gap:8%;width:min(var(--gk-tile-fit),91%);
+  aspect-ratio:1.24;min-width:0;padding:18% 15% 12%;
+  border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
+}
+#tablet-dev #tb-grid [data-folder] .tb-fbox::before,
+#tablet-dev #tb-grid [data-folder] .tb-fbox::after {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+}
+#tablet-dev #tb-grid [data-folder] .tb-fbox::before {
+  inset:0 2% 10%;
+  border-radius:clamp(4px,1cqw,8px);
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--g1) 75%,#fff),
+    color-mix(in srgb,var(--g2) 72%,#0f1424) 75%);
+  clip-path:polygon(0 0,41% 0,54% 18%,100% 18%,100% 100%,0 100%);
+}
+#tablet-dev #tb-grid [data-folder] .tb-fbox::after {
+  inset:19% 0 0;
+  border:1px solid color-mix(in srgb,var(--g1) 49%,var(--atelier-screen));
+  border-radius:clamp(4px,1cqw,8px);
+  background:
+    linear-gradient(153deg,
+      color-mix(in srgb,var(--g1) 26%,var(--atelier-screen)),
+      color-mix(in srgb,var(--g2) 15%,var(--atelier-screen)) 66%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--g1) 43%,transparent),
+    inset -2px -3px 4px #08132135,
+    0 2px 0 color-mix(in srgb,var(--g2) 60%,#152030),
+    0 8px 9px -6px #0b142da0;
+}
+#tablet-dev #tb-grid [data-folder] .tb-fbox .tb-mini {min-width:0;min-height:0}
+#tablet-dev #tb-grid [data-folder] .tb-fbox .tb-mini svg {width:min(83%,17px);height:min(83%,17px)}
+#tablet-dev #tb-grid [data-folder] .tb-fbox .tb-mini img {width:100%;height:100%;object-fit:contain}
+#tablet-dev #tb-grid [data-folder] .tb-fbox .tb-badge {top:auto;bottom:1px;right:-4px}
+@media (forced-colors:active) {
+  #tablet-dev #tb-grid [data-folder] .tb-fbox::before {background:ButtonText}
+  #tablet-dev #tb-grid [data-folder] .tb-fbox::after {background:ButtonFace;border-color:ButtonText;box-shadow:none}
+}
+
+/* The missing-name setup is optional and available only inside an unlocked member tablet. */
+#tablet-dev .tb-welcome-setup {box-sizing:border-box;flex:none;width:min(100%,460px);text-align:start;color:var(--atelier-ink)}
+#tablet-dev .tb-welcome-setup[hidden] {display:none}
+#tablet-dev .tb-welcome-setup > summary {
+  box-sizing:border-box;min-height:44px;padding:9px 12px;align-content:center;cursor:pointer;text-align:center;
+  border:1px solid var(--rule,var(--atelier-edge));border-radius:10px;color:var(--atelier-accent);
+  background:var(--atelier-surface);font:650 .84rem/1.3 var(--sans,system-ui)
+}
+#tablet-dev .tb-welcome-setup[open] > summary {border-radius:10px 10px 0 0}
+#tablet-dev #tb-welcome-form {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;
+  border:1px solid var(--rule,var(--atelier-edge));border-top:0;border-radius:0 0 10px 10px;background:var(--atelier-surface)
+}
+#tablet-dev #tb-welcome-form label {display:grid;gap:3px;min-width:0;font:.78rem/1.3 var(--sans,system-ui)}
+#tablet-dev #tb-welcome-form :is(input,button) {
+  box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:6px 9px;
+  border:1px solid var(--atelier-edge);border-radius:8px;background:var(--atelier-screen);
+  color:var(--atelier-ink);font:inherit
+}
+#tablet-dev #tb-welcome-form button {grid-column:1/-1;cursor:pointer;color:var(--atelier-accent)}
+#tablet-dev #tb-welcome-form button:disabled {cursor:wait;opacity:.75}
+#tablet-dev #tb-welcome-feedback {grid-column:1/-1;margin:0;color:var(--atelier-muted);font-size:.83rem}
+#tablet-dev #tb-welcome-feedback:empty {display:none}
+#tablet-dev .tb-welcome-setup :focus-visible {outline:2px solid var(--atelier-focus,var(--atelier-accent));outline-offset:1px}

@@ -1,0 +1,96 @@
+/* The owner editor shares the portfolio palette. Keep this isolated from Blog reading and tablet apps. */
+#term {
+  --studio-bg: var(--neon-bg, var(--bg));
+  --studio-panel: var(--neon-surface, var(--bg2));
+  --studio-raised: var(--neon-raised, var(--bg3));
+  --studio-ink: var(--neon-text, var(--ink));
+  --studio-muted: var(--neon-muted, var(--mut));
+  --studio-edge: var(--neon-line, var(--line));
+  --studio-accent: var(--neon-hot, var(--aqua));
+  --studio-focus: var(--neon-focus, var(--aqua));
+  padding: clamp(8px, 3vw, 24px);
+}
+#term[hidden], #term [hidden] { display: none !important }
+#term .studio-window {
+  width: min(100%, 920px); max-height: min(94dvh, 900px); min-height: 0;
+  border: 1px solid var(--studio-edge); border-radius: 21px;
+  background: var(--studio-bg); color: var(--studio-ink);
+  box-shadow: 0 22px 94px #030711a0; font: 400 1rem/1.45 var(--sans);
+}
+#term .studio-header {
+  flex: none; display: flex; align-items: center; gap: 12px; padding: clamp(12px, 3vw, 20px);
+  border-bottom: 1px solid var(--studio-edge);
+  background: linear-gradient(120deg, var(--studio-raised), var(--studio-panel) 70%);
+}
+#term .studio-icon, #term .studio-close {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  border: 1px solid var(--studio-edge); border-radius: 12px; background: var(--studio-bg); color: var(--studio-ink)
+}
+#term .studio-icon { color: var(--studio-accent) }
+#term .studio-icon svg, #term .studio-close svg { width: 22px; height: 22px }
+#term .studio-close { margin-left: auto; cursor: pointer }
+#term .studio-kicker { display: block; color: var(--studio-accent); font-size: .68rem; font-weight: 800; letter-spacing: .12em }
+#term .studio-brand { min-width: 0 }
+#term .studio-brand h2 { margin: 2px 0 0; font: 700 clamp(1.25rem, 4vw, 1.75rem)/1.08 var(--disp) }
+#term .studio-scroll { padding: clamp(10px, 3vw, 22px); min-height: 0; overscroll-behavior: contain }
+#term .studio-layout {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 13px; align-items: start; margin: 0;
+}
+#term .studio-card {
+  min-width: 0; margin: 0; padding: clamp(11px, 2.6vw, 20px);
+  border: 1px solid var(--studio-edge); border-radius: 16px;
+  background: var(--studio-panel); color: var(--studio-ink)
+}
+#term .studio-card h3 {
+  margin: 0; color: var(--studio-ink); font: 680 1.12rem/1.25 var(--disp);
+}
+#term .studio-help { margin: 5px 0 12px; color: var(--studio-muted); font-size: .86rem }
+#term .studio-scroll :is(.tarea,.tin) {
+  width: 100%; min-width: 0; background: var(--studio-bg); border-color: var(--studio-edge);
+  color: var(--studio-ink); font: 400 1rem/1.62 var(--sans);
+}
+#term .studio-scroll :is(.tarea,.tin)::placeholder { color: var(--studio-muted) }
+#term .studio-compose .tarea { min-height: clamp(132px, 28dvh, 240px); resize: vertical; padding: 12px; border-radius: 12px }
+#term .studio-scroll .trow { gap: 8px; margin: 0; }
+#term .studio-compose :is(.studio-options,.studio-actions) { margin-top: 10px }
+#term .studio-options { justify-content: space-between; flex-wrap: wrap }
+#term .studio-options .tchk { min-height: 44px; color: var(--studio-ink); font-size: .84rem }
+#term .studio-options input { width: 18px; height: 18px; accent-color: var(--studio-accent); flex: none }
+#term .studio-options .sp { margin: 0; color: var(--studio-muted); font: 500 .78rem/1.25 var(--sans) }
+#term .studio-scroll .tbtn {
+  justify-content: center; min-height: 44px; height: auto; white-space: normal;
+  padding: 8px 12px; background: var(--studio-raised); border-color: var(--studio-edge);
+  color: var(--studio-ink); font: 650 .88rem/1.25 var(--sans);
+}
+#term .studio-actions #share-btn, #term #pw-form #pw-btn {
+  background: var(--studio-accent); color: var(--studio-bg); border-color: var(--studio-accent);
+}
+#term :is(.studio-close,.tbtn):hover:not(:disabled) { border-color: var(--studio-accent); box-shadow: inset 0 0 0 1px var(--studio-accent) }
+#term :focus-visible { outline: 2px solid var(--studio-focus); outline-offset: 2px }
+#term .studio-account { grid-column: 1 / -1; justify-content: flex-end; padding-top: 2px }
+#term .studio-recent .mine { margin: 10px 0 0 }
+#term .studio-recent .mine li { flex-wrap: wrap; gap: 7px; border-color: var(--studio-edge); font: 450 .88rem/1.4 var(--sans) }
+#term .studio-recent .mine li > span { min-width: 0; flex: 1 1 130px; overflow-wrap: anywhere }
+#term .studio-recent .mine :is(small,.mut), #term .studio-scroll .fp-note { color: var(--studio-muted) }
+#term .studio-scroll .term-msg {
+  min-height: 0; margin: 0 0 12px; padding: 9px 12px; border: 1px solid var(--studio-edge);
+  border-radius: 11px; background: var(--studio-panel); color: var(--studio-ink); font: 550 .88rem/1.4 var(--sans)
+}
+#term .studio-scroll .term-msg:empty, #term .studio-scroll .fp-note:empty { display: none }
+#term .studio-scroll .term-msg.ok { border-inline-start: 3px solid var(--studio-accent) }
+#term .studio-scroll .term-msg.err { border-inline-start: 3px solid var(--red, #e66c7c) }
+#term #login-form { margin: 0 auto; }
+#term #pw-form { width: min(100%, 375px); }
+#term #pw-form .fp-note { min-height: 0; }
+@media (max-width: 690px) {
+  #term .studio-layout { grid-template-columns: minmax(0, 1fr) }
+  #term .studio-account { justify-content: flex-start }
+}
+@media (max-width: 400px) {
+  #term .studio-actions > .tbtn { flex: 1 1 115px }
+}
+@media (forced-colors: active) {
+  #term :focus-visible { outline-color: Highlight }
+  #term :is(.studio-icon,.studio-close,.tbtn,.studio-card) { border: 1px solid ButtonText }
+}

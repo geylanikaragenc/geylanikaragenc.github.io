@@ -289,13 +289,40 @@
   const namePrompt = $('#tb-name-prompt'), authHost = $('#tb-auth-host');
   let stopTabletAuth, pendingTabletRoute = null;
   const lockScans = new WeakMap();
+  const welcomeSetup=$('#tb-welcome-setup'), welcomeForm=$('#tb-welcome-form');
+  const welcomeFeedback=$('#tb-welcome-feedback'), welcomeSave=$('#tb-welcome-save');
+  const welcomeNames={
+    tr:{setup:'Adını ve soyadını ekle',first:'Ad',last:'Soyad',save:'Kaydet',invalid:'Adını ve soyadını gir.',error:'Ad ve soyad kaydedilemedi. Yeniden dene.'},
+    en:{setup:'Add your first and last name',first:'First name',last:'Last name',save:'Save',invalid:'Enter your first and last name.',error:'Your name could not be saved. Try again.'}
+  };
   function paintTabletGreeting() {
-    const name = tbScreen.classList.contains('unlocked') ? window.GKDeviceAuth.fullName() : '';
-    const nameLine = $('#tb-hello-name');
-    $('#tb-hello-title').textContent = tt('tab.hello');
-    nameLine.textContent = name;
-    nameLine.hidden = !name;
+    const member=tbScreen.classList.contains('unlocked')&&window.GKDeviceAuth.session()?.kind==='member';
+    const name=member?window.GKDeviceAuth.fullName():'';
+    const nameLine=$('#tb-hello-name'),words=welcomeNames[tabletLang];
+    $('#tb-hello-title').textContent=tt('tab.hello');
+    nameLine.textContent=name;
+    nameLine.hidden=!name;
+    welcomeSetup.hidden=!member||Boolean(name);
+    $('#tb-welcome-summary').textContent=words.setup;
+    $('#tb-welcome-first').textContent=words.first;
+    $('#tb-welcome-last').textContent=words.last;
+    welcomeSave.textContent=words.save;
+    if(welcomeSetup.hidden){welcomeSetup.open=false;welcomeForm.reset();welcomeFeedback.textContent='';}
   }
+  welcomeForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(welcomeSetup.hidden||welcomeSave.disabled||!tbScreen.classList.contains('unlocked'))return;
+    const {first,last}=welcomeForm.elements;
+    welcomeSave.disabled=true;
+    welcomeFeedback.textContent='';
+    try {
+      await window.GKDeviceAuth.saveWelcomeName(first.value,last.value);
+      paintTabletGreeting();
+      if(!$('#tb-hello-name').hidden)focusQ($('#tb-hello-title'));
+    }catch(error){
+      if(!welcomeSetup.hidden)welcomeFeedback.textContent=welcomeNames[tabletLang][error.message==='firstLastMissing'?'invalid':'error'];
+    }finally{welcomeSave.disabled=false;}
+  });
   function hideNamePrompt() {
     namePrompt.hidden = true;
     stopTabletAuth?.();
@@ -374,7 +401,7 @@
     if (FOLDERS.includes(h.split('/')[0]) || isHomeApp(h) || h.indexOf('yazi-') === 0) setHash('tablet');
     if (inside) focusQ($('.lk-fp', tbLock));
   }
-  document.addEventListener('gk:device-session', event => { if (!event.detail) lockTablet(); });
+  document.addEventListener('gk:device-session', event => { if (!event.detail) lockTablet(); else if(tbScreen.classList.contains('unlocked'))paintTabletGreeting(); });
   $('#tb-key').addEventListener('click', () => { const k = $('#tb-key'); k.classList.remove('press'); void k.offsetWidth; k.classList.add('press'); lockTablet(); });
   if('IntersectionObserver' in window){
     new IntersectionObserver(([entry])=>{
@@ -393,16 +420,21 @@
 
   function renderHome() {
     paintTabletGreeting();
-    tbGrid.innerHTML = FOLDERS.map(f => {
+    const group = (kind, label) => '<div class="tb-launch-' + kind + '" role="group" aria-label="' + esc(label) + '">';
+    const en = tabletLang === 'en';
+    tbGrid.innerHTML = group('folders', en ? 'Folders' : 'Klasörler') + FOLDERS.map(f => {
       const apps = folderApps(f), n = f === 'blog' ? POSTS.filter(p => p.kind !== 'note').length : 0;
       return '<button class="tb-fold" type="button" data-folder="' + f + '" style="--g1:' + FCOL[f][0] + ';--g2:' + FCOL[f][1] + '">' +
         '<span class="tb-fbox">' + apps.slice(0, 4).map(a => glyph(a, 'tb-mini')).join('') + (n ? '<b class="tb-badge">' + n + '</b>' : '') + '</span>' +
         '<span class="tb-name">' + esc(tt(FNAME[f])) + '</span></button>';
-    }).join('') + homeApps().map(a =>
+    }).join('') + '</div>' + group('widgets', en ? 'Tablet widgets' : 'Tablet widget’ları') +
+      Productivity.tabletWidgetMarkup(tabletLang, esc) + '</div>' + group('apps', en ? 'Apps' : 'Uygulamalar') +
+      homeApps().filter(a => !a.id.startsWith('utility-')).map(a =>
       '<button class="tb-fold" type="button" data-home-app="' + a.id + '">' +
       glyph(a, 'tb-glyph') + '<span class="tb-name">' + esc(a.name) + '</span></button>'
     ).join('') + '<a class="tb-fold tb-web-app" href="https://quatrostudios.com/" target="_blank" rel="noopener noreferrer">' +
-      '<span class="tb-glyph tb-studio-logo"><img src="img/quatro-studios-launcher.webp" alt="" width="160" height="160" decoding="async"></span><span class="tb-name">' + esc(studioShortcut.name) + '</span></a>';
+      '<span class="tb-glyph tb-studio-logo"><img src="img/quatro-studios-launcher.webp" alt="" width="160" height="160" decoding="async"></span><span class="tb-name">' + esc(studioShortcut.name) + '</span></a></div>';
+    Productivity.paintTabletWidgets();
   }
   function renderFolder() {
     tfTitle.textContent = tt(FNAME[curFolder]);
@@ -715,9 +747,9 @@
   window.addEventListener('gk:refresh-ticker',renderTicker);
   window.addEventListener('resize', () => { clearTimeout(renderTicker.tm); renderTicker.tm = setTimeout(renderTicker, 250); });
 
-  /* ---------- sahibine özel terminal (#terminal): parmak izi ya da şifreyle giriş ---------- */
+  /* ---------- Blog yayın paneli (#blog/giris; eski #terminal bağlantısı da çalışır) ---------- */
   const term = $('#term');
-  let termBuilt = false, termOpen = false, termOpener = null, myPosts = [], greeted = false, registered = null, auth = { passkey: null, password: null };
+  let termBuilt = false, termOpen = false, termOpener = null, myPosts = [], registered = null, auth = { passkey: null, password: null };
   const errMsg = e => t('term.err.' + ((e && e.code) || 'http'));
   const FP_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M32 8c-11 0-20 7-22 17"/><path d="M54 25C52 15 43 8 32 8"/><path d="M18 46c-3-5-4-10-4-15 0-10 8-17 18-17s18 7 18 17"/><path d="M50 38c-1 6-3 11-6 15"/><path d="M24 54c-3-5-4-11-4-17 0-7 5-12 12-12s12 5 12 12c0 3 0 6-1 9"/><path d="M40 52c2-5 3-10 3-15"/><path d="M30 57c-3-6-4-13-4-20 0-3 3-6 6-6s6 3 6 6c0 8-2 15-5 21"/><path d="M32 37c0 8-1 15-4 22"/></svg>';
 
@@ -727,50 +759,45 @@
     m.className = 'term-msg ' + cls;
     m.textContent = text.replace(/^\[ ?(OK|HATA) ?\] /, '');
   }
-  /* açılışta terminal satırları yazılır, sonra yalnızca kilit ekranı kalır */
-  function playIntro(done) {
-    const box = $('#term-log');
-    const lines = [['$ ssh geylani@blog', 'cmd'], [t('term.intro.conn'), 'dim'], ['[ OK ] ' + t('term.intro.ready'), 'ok']];
-    if (reduced) { box.hidden = true; done(); return; }
-    box.hidden = false; box.classList.remove('gone'); box.innerHTML = ''; term.classList.add('intro');
-    let i = 0;
-    const next = () => {
-      if (!termOpen) { box.hidden = true; term.classList.remove('intro'); done(); return; }
-      if (i < lines.length) {
-        const p = document.createElement('p'); p.className = lines[i][1]; p.textContent = lines[i][0];
-        box.appendChild(p); i++; setTimeout(next, i === lines.length ? 700 : 450); return;
-      }
-      box.classList.add('gone');
-      setTimeout(() => { box.hidden = true; term.classList.remove('intro'); done(); }, 350);
-    };
-    next();
-  }
   function buildTerm() {
-    term.innerHTML = '<div class="term-win"><div class="term-bar"><i></i><i></i><i></i><span>geylani@blog: ~</span>' +
-      '<button class="mini" id="term-close" type="button">' + esc(t('term.close')) + '</button></div><div class="term-scroll">' +
-      '<div class="term-log" id="term-log" aria-hidden="true"></div>' +
+    const copy = lang === 'en' ? {
+      tag:'EDITOR', title:'Blog studio', heading:'New post', content:'Post content',
+      help:'Start with the title on the first line, then add your text below.',
+      recent:'Recent posts', owner:'Site owner'
+    } : {
+      tag:'YAYIN PANELİ', title:'Blog stüdyosu', heading:'Yeni paylaşım', content:'Yazı içeriği',
+      help:'İlk satıra başlığını, altına yazının metnini ekle.',
+      recent:'Son paylaşımlar', owner:'Site sahibi'
+    };
+    const pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 6 5 5M4 20l4.5-1 11-11a2 2 0 0 0 0-3l-1.5-1.5a2 2 0 0 0-3 0l-11 11L4 20Z"/><path d="M13 20h7"/></svg>';
+    const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+    term.innerHTML = '<div class="term-win studio-window"><header class="studio-header"><span class="studio-icon">' + pen + '</span>' +
+      '<div class="studio-brand"><span class="studio-kicker">' + esc(copy.tag) + '</span><h2 id="blog-studio-title">' + esc(copy.title) + '</h2></div>' +
+      '<button class="studio-close" id="term-close" type="button" aria-label="' + esc(t('term.close')) + '">' + cross + '</button></header><div class="term-scroll studio-scroll">' +
       '<p class="term-msg" id="term-msg" role="status" aria-live="polite"></p>' +
       '<div class="tform fp-login" id="login-form" hidden>' +
       '<button class="fp-btn" id="fp-btn" type="button">' + FP_SVG + '<span id="fp-lbl">' + esc(t('term.fp.login')) + '</span></button>' +
       '<p class="mut fp-note" id="fp-note"></p>' +
-      '<form class="pw-form" id="pw-form" autocomplete="on"><input type="text" name="username" value="geylani" autocomplete="username" hidden>' +
+      '<form class="pw-form studio-card" id="pw-form" autocomplete="on"><h3>' + esc(copy.owner) + '</h3><input type="text" name="username" value="geylani" autocomplete="username" hidden>' +
       '<label class="sr" for="pw-in" id="pw-lbl">' + esc(t('term.pw.label')) + '</label>' +
       '<input class="tin" id="pw-in" type="password" autocomplete="current-password" maxlength="200" spellcheck="false" placeholder="' + esc(t('term.pw.label')) + '">' +
       '<input class="tin" id="pw-in2" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" hidden aria-label="' + esc(t('term.pw.again')) + '" placeholder="' + esc(t('term.pw.again')) + '">' +
       '<button class="tbtn" id="pw-btn" type="submit">' + esc(t('term.pw.login')) + '</button>' +
       '<p class="mut fp-note" id="pw-note"></p></form></div>' +
-      '<form class="tform" id="compose-form" hidden><label class="pl" for="post-text">$ nano yeni-yazi.md</label>' +
-      '<textarea class="tarea" id="post-text" placeholder="' + esc(t('term.placeholder')) + '"></textarea>' +
-      '<div class="trow"><label class="tchk"><input type="checkbox" id="post-announce"><span>' + esc(t('term.announce')) + '</span></label>' +
+      '<form class="tform studio-layout" id="compose-form" hidden><section class="studio-card studio-compose" aria-labelledby="studio-compose-title"><h3 id="studio-compose-title">' + esc(copy.heading) + '</h3><label class="sr" for="post-text">' + esc(copy.content) + '</label><p class="studio-help" id="studio-help">' + esc(copy.help) + '</p>' +
+      '<textarea class="tarea" id="post-text" aria-describedby="studio-help post-count" placeholder="' + esc(t('term.placeholder')) + '"></textarea>' +
+      '<div class="trow studio-options"><label class="tchk"><input type="checkbox" id="post-announce"><span>' + esc(t('term.announce')) + '</span></label>' +
       '<span class="sp" id="post-count">0 ' + esc(t('term.chars')) + '</span></div>' +
-      '<div class="trow"><button class="tbtn" id="share-btn" type="submit">' + esc(t('term.share')) + '</button>' +
-      '<button class="tbtn ghost" id="note-btn" type="button">' + esc(t('term.note')) + '</button>' +
+      '<div class="trow studio-actions"><button class="tbtn" id="share-btn" type="submit">' + esc(t('term.share')) + '</button>' +
+      '<button class="tbtn ghost" id="note-btn" type="button">' + esc(t('term.note')) + '</button></div></section>' +
+      '<section class="studio-card studio-recent" aria-labelledby="studio-recent-title"><h3 id="studio-recent-title">' + esc(copy.recent) + '</h3><ul class="mine" id="my-posts"></ul></section>' +
+      '<div class="trow studio-account">' +
       '<button class="tbtn ghost" id="addkey-btn" type="button">' + esc(t('term.fp.add')) + '</button>' +
       '<button class="tbtn ghost" id="setpw-btn" type="button" aria-expanded="false" aria-controls="setpw-form">' + esc(t('term.pw.set')) + '</button>' +
       '<button class="tbtn warn" id="logout-btn" type="button">' + esc(t('term.logout')) + '</button></div>' +
-      '<p class="t-h">$ ls ~/paylasimlar · ' + esc(t('term.recent')) + '</p><ul class="mine" id="my-posts"></ul></form>' +
+      '</form>' +
       '<form class="tform" id="setpw-form" hidden autocomplete="on"><input type="text" name="username" value="geylani" autocomplete="username" hidden>' +
-      '<label class="pl" for="np-in">$ passwd · ' + esc(t('term.pw.setIntro')) + '</label>' +
+      '<label class="pl" for="np-in">' + esc(t('term.pw.setIntro')) + '</label>' +
       '<input class="tin" id="np-in" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" placeholder="' + esc(t('term.pw.new')) + '">' +
       '<input class="tin" id="np-in2" type="password" autocomplete="new-password" maxlength="200" spellcheck="false" placeholder="' + esc(t('term.pw.again')) + '" aria-label="' + esc(t('term.pw.again')) + '">' +
       '<div class="trow"><button class="tbtn" type="submit">' + esc(t('term.pw.save')) + '</button><button class="tbtn warn" id="setpw-cancel" type="button">' + esc(t('term.pw.cancel')) + '</button></div></form>' +
@@ -887,8 +914,7 @@
   function openTerm() {
     if (!termBuilt) buildTerm();
     if (!termOpen) { termOpener = document.activeElement; term.hidden = false; termOpen = true; document.body.style.overflow = 'hidden'; }
-    if (!greeted) { greeted = true; playIntro(showPanel); }
-    else showPanel();
+    showPanel();
   }
   function closeTerm(fromRoute) {
     if (!termOpen) return;

@@ -59,15 +59,16 @@
 <link rel="stylesheet" href="css/device-auth.css?v=1.0.0-56e5e903f">
 <link rel="stylesheet" href="css/tablet-responsive.css?v=1.0.0-7e3b98953">
 <link rel="stylesheet" href="css/codlab-demo.css?v=1.0.0-9bcf4c0b3">
-<link rel="stylesheet" href="css/device-launcher-depth.css?v=1.0.0-278108287">
+<link rel="stylesheet" href="css/device-launcher-depth.css?v=1.0.0-tablet-depth">
 <link rel="stylesheet" href="css/device-navigation.css?v=1.0.0-02d3c5ac4">
 <link rel="stylesheet" href="css/device-release.css?v=1.0.0-3575495b3">
 <link rel="stylesheet" href="css/tablet-game-room.css?v=1.0.0-8e589b64e">
 <link rel="stylesheet" href="css/blog-community.css?v=1.0.0-394e0c72a">
 <link rel="stylesheet" href="css/tablet-dossier.css?v=1.0.0-3d0177f30">
 <link rel="stylesheet" href="css/flow.css?v=1.0.0-5925cc00c">
-<link rel="stylesheet" href="css/helm-navigation.css?v=2">
+<link rel="stylesheet" href="css/helm-navigation.css?v=3">
 <link rel="stylesheet" href="css/support-chat.css?v=1">
+<link rel="stylesheet" href="css/blog-studio.css?v=1">
 </head>
 <body>
 <a class="skip" href="#hakkimda" data-i18n="skip">İçeriğe geç</a>
@@ -85,13 +86,23 @@
     <nav id="nav-links" class="links helm-nav" aria-label="Bölümler">
       <div class="helm-rotor" aria-hidden="true">
         <svg viewBox="0 0 96 96" focusable="false">
-          <circle class="helm-rim" cx="48" cy="48" r="32"/>
-          <path class="helm-grips" d="M17 17l62 62M79 17L17 79"/>
-          <path class="helm-spokes" d="M24 24l48 48m0-48L24 72M48 16v64M16 48h64"/>
-          <circle class="helm-rim" cx="48" cy="48" r="22"/>
-          <circle class="helm-hub" cx="48" cy="48" r="14"/>
-          <path class="helm-compass" d="M48 30l6 18-6 18-6-18zM30 48l18-6 18 6-18 6z"/>
-          <circle class="helm-core" cx="48" cy="48" r="4"/>
+          <defs>
+            <linearGradient id="gk-helm-enamel" x2="88%" y2="100%">
+              <stop class="helm-enamel-light" stop-color="#8494ff"/>
+              <stop class="helm-enamel-deep" offset="1" stop-color="#3345c5"/>
+            </linearGradient>
+            <radialGradient id="gk-helm-cap" cx="33%" cy="28%" r="78%">
+              <stop class="helm-enamel-light" stop-color="#8999ff"/>
+              <stop class="helm-enamel-deep" offset="1" stop-color="#3446ca"/>
+            </radialGradient>
+          </defs>
+          <g class="helm-structure">
+            <circle class="helm-rim" cx="48" cy="48" r="31"/>
+            <path class="helm-spokes" d="M48 36V5M58.4 42l26.8-15.5M58.4 54l26.8 15.5M48 60v31M37.6 54 10.8 69.5M37.6 42 10.8 26.5"/>
+            <circle class="helm-hub" cx="48" cy="48" r="11.5"/>
+          </g>
+          <circle class="helm-cap" cx="48" cy="48" r="6.5"/>
+          <circle class="helm-core" cx="48" cy="48" r="2.6"/>
         </svg>
       </div>
       <a class="helm-end helm-about" href="#hakkimda" data-helm-end="about" data-i18n-label="nav.about" aria-label="Hakkımda"><svg class="helm-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.4" r="3.2"/><path d="M5 20v-1.6c0-2.6 2.4-4.3 5-4.3h4c2.6 0 5 1.7 5 4.3V20"/></svg></a>
@@ -266,6 +277,15 @@
           </div>
           <div class="tb-home" id="tb-home">
             <p class="tb-hello"><b id="tb-hello-title" tabindex="-1">Zihnime ve hayatıma hoş geldin.</b><bdi class="device-welcome-name" id="tb-hello-name" dir="auto" hidden></bdi><span data-i18n="tab.helloDetail">Yaptıklarım, öğrendiklerim ve sıradaki fikirlerim burada.</span></p>
+            <details class="tb-welcome-setup" id="tb-welcome-setup" hidden>
+              <summary id="tb-welcome-summary">Adını ve soyadını ekle</summary>
+              <form id="tb-welcome-form" aria-labelledby="tb-welcome-summary">
+                <label><span id="tb-welcome-first">Ad</span><input name="first" autocomplete="given-name" maxlength="64" required></label>
+                <label><span id="tb-welcome-last">Soyad</span><input name="last" autocomplete="family-name" maxlength="64" required></label>
+                <button type="submit" id="tb-welcome-save">Kaydet</button>
+                <p id="tb-welcome-feedback" role="status" aria-live="polite"></p>
+              </form>
+            </details>
             <nav class="tb-grid" id="tb-grid" aria-label="Tablet" data-i18n-label="tab.title"></nav>
           </div>
           <div class="tb-folder" id="tb-folder" hidden>
@@ -500,7 +520,7 @@
   </section>
 </main>
 
-<div id="term" class="term-dlg" role="dialog" aria-modal="true" aria-label="Blog terminali" hidden></div>
+<div id="term" class="term-dlg" role="dialog" aria-modal="true" aria-labelledby="blog-studio-title" hidden></div>
 
 <footer class="foot">
   <span>© <span id="year">2026</span> Geylani Karagenç. <span data-i18n="footer.rights">Tüm hakları saklıdır.</span></span>
@@ -620,14 +640,14 @@
 <script src="js/settings.js?v=1.0.0-0f263a2ff"></script>
 <script src="js/productivity-notes.js?v=1.0.0-d8766a039"></script>
 <script src="js/productivity-time.js?v=1.0.0-1a78ed836"></script>
-<script src="js/productivity.js?v=1.0.0-794a44e17"></script>
+<script src="js/productivity.js?v=1.0.0-tablet-widgets"></script>
 <script src="js/about-linux.js?v=1.0.0-bf94c93a2"></script>
 <script src="js/device-auth-config.js?v=1.0.0-auth2"></script>
 <script src="js/blog-public-feed.js?v=1.0.0-audit-fixes"></script>
-<script src="js/device-auth.js?v=1.0.0-auth3"></script>
+<script src="js/device-auth.js?v=1.0.0-tablet-welcome"></script>
 <script src="js/codlab-demo.js?v=1.0.0-fedd80cd1"></script>
 <script src="js/device-navigation.js?v=1.0.0-da9c909b9"></script>
-<script src="js/main.js?v=1.0.0-auth3"></script>
+<script src="js/main.js?v=1.0.0-blog-studio"></script>
 <script src="js/tablet-fullscreen.js?v=1.0.0-f34d75abe" defer></script>
 <script src="js/atelier-blog.js?v=1.0.0-48de49374"></script>
 <script src="js/contact-phone.js?v=1.0.0-a7f98953e" defer></script>

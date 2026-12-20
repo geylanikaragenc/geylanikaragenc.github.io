@@ -9,16 +9,22 @@
 #bar .bar-row:has(.helm-nav){min-height:104px;padding-block:3px;}
 #bar .bar-row:has(.helm-nav) .menu-btn{display:none}
 #bar .bar-row:has(.helm-nav) .bar-r:has(> [hidden]){display:none}
-.helm-rotor{position:absolute;inset:50% auto auto 50%;width:78px;height:78px;
+.helm-rotor{position:absolute;inset:50% auto auto 50%;width:98px;height:98px;
+  --helm-wheel-highlight:#8299ff;--helm-wheel-shadow:#4356dc;
   transform:translate(-50%,-50%) rotate(var(--helm-turn,0deg));
-  color:var(--helm-accent);opacity:.78;pointer-events:none}
-.helm-rotor svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--helm-accent) 38%,transparent))}
-.helm-rim{fill:none;stroke:currentColor;stroke-width:3}
-.helm-grips{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round}
-.helm-spokes{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.63}
-.helm-hub{fill:var(--helm-surface);stroke:currentColor;stroke-width:1.5}
-.helm-compass{fill:currentColor;opacity:.7}
-.helm-core{fill:var(--helm-ink)}
+  pointer-events:none}
+.helm-rotor svg{display:block;width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(0 0 8px color-mix(in srgb,var(--helm-wheel-shadow) 52%,transparent))}
+.helm-enamel-light{stop-color:var(--helm-wheel-highlight)}
+.helm-enamel-deep{stop-color:var(--helm-wheel-shadow)}
+.helm-structure{fill:none;stroke:url(#gk-helm-enamel);stroke-linecap:round;stroke-linejoin:round}
+.helm-rim{stroke-width:5.2}
+.helm-spokes{stroke-width:3.8}
+.helm-hub{stroke-width:3.2}
+.helm-cap{fill:url(#gk-helm-cap)}
+.helm-core{fill:#fff;fill-opacity:.9}
+html.light .helm-rotor{--helm-wheel-highlight:#596fe7;--helm-wheel-shadow:#2e3eb9}
+html.color-access .helm-rotor{--helm-wheel-highlight:#9bcaff;--helm-wheel-shadow:#518be1}
 #bar #nav-links .helm-end {
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) translate(var(--helm-x),var(--helm-y));
   display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;
@@ -55,12 +61,12 @@
 @media(max-width:480px){
   #bar #nav-links.helm-nav{width:148px}
   .helm-about,.helm-settings{--helm-x:-47px}.helm-tablet,.helm-phone{--helm-x:47px}
-  .helm-rotor{width:70px;height:70px}
+  .helm-rotor{width:88px;height:88px}
 }
 @media(prefers-reduced-motion:reduce){.helm-projector{display:none!important}}
 @media(forced-colors:active){
   .helm-projector{display:none!important}
-  .helm-rim,.helm-grips,.helm-spokes,.helm-hub{stroke:ButtonText}
+  .helm-structure{stroke:ButtonText}.helm-cap{fill:ButtonText}.helm-core{fill:ButtonFace}
   #bar #nav-links .helm-end{background:ButtonFace;color:ButtonText;border-color:ButtonText}
   #bar #nav-links .helm-end:hover,#bar #nav-links .helm-end[data-helm-selected]{color:HighlightText;background:Highlight}
   #bar #nav-links .helm-end:focus-visible{outline-color:Highlight}

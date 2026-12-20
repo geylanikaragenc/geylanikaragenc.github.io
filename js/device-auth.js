@@ -12,7 +12,7 @@
       return Object.freeze({url:url.origin,key:opts.publishableKey});
     }catch{return null;}
   })();
-  let info=null,pendingClient=null,busy=false,generation=0;
+  let info=null,memberId=null,pendingClient=null,busy=false,generation=0;
   const keyOf=err=>err?.code||err?.message||'';
   const i18n={
     tr:{login:'Giriş yap',register:'Kayıt ol',verify:'E-postanı doğrula',back:'Blog',
@@ -54,11 +54,50 @@
     otp:'6-digit verification code',signupHint:'Use at least 8 characters. We will email you a 6-digit code.',
     otpNote:'Enter the 6-digit code from your email. Check your spam folder too.',badCode:'Enter exactly 6 digits.'
   });
-  const uidLabel=(u,key='first_name')=>String(u?.user_metadata?.[key]||'').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gi,'').trim().slice(0,50);
+  // Greeting only. User metadata never grants an account, role, or permission.
+  function cleanName(value,limit=64) {
+    if(typeof value!=='string')return '';
+    const text=value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu,'').trim().replace(/\s+/gu,' ');
+    return text.includes('@')?'':Array.from(text).slice(0,limit).join('');
+  }
+  const metadataName=(user,key)=>cleanName(user?.user_metadata?.[key]);
+  function memberName(user) {
+    const data=user?.user_metadata;
+    const first=metadataName(user,'first_name')||metadataName(user,'given_name')||metadataName(user,'firstName');
+    const last=metadataName(user,'last_name')||metadataName(user,'family_name')||metadataName(user,'lastName');
+    if(first&&last)return first+' '+last;
+    // Keep older full names intact: a space does not distinguish given names from surnames.
+    return cleanName(data?.full_name,129)||cleanName(data?.name,129);
+  }
   const verified=u=>!!(u?.id&&u.email&&u.email_confirmed_at&&!u.is_anonymous);
   function update(next) {
     info=next?Object.freeze(next):null;
+    if(!next)memberId=null;
     document.dispatchEvent(new CustomEvent('gk:device-session',{detail:info}));
+  }
+  function acceptMember(user) {
+    memberId=user.id;
+    update({kind:'member',label:metadataName(user,'first_name'),surname:metadataName(user,'last_name'),fullName:memberName(user)});
+  }
+  // This is only the current verified member's own missing display name.
+  async function saveWelcomeName(first,last) {
+    const first_name=cleanName(first), last_name=cleanName(last);
+    const current=info, id=memberId, rev=generation;
+    const stillCurrent=()=>info===current&&memberId===id&&generation===rev;
+    if(!first_name||!last_name)throw Error('firstLastMissing');
+    if(!id||current?.kind!=='member'||current.fullName||busy)throw Error('member_required');
+    busy=true;
+    try {
+      const api=await client();
+      const {data,error}=await api.auth.getUser(),user=data?.user;
+      if(error||!stillCurrent()||!verified(user)||user.id!==id)throw Error('member_required');
+      if(memberName(user)){acceptMember(user);return;}
+      const result=await api.auth.updateUser({data:{first_name,last_name}});
+      const saved=result.data?.user;
+      if(result.error||!stillCurrent()||!verified(saved)||saved.id!==id||
+         metadataName(saved,'first_name')!==first_name||metadataName(saved,'last_name')!==last_name)throw Error('name_not_saved');
+      acceptMember(saved);
+    }finally{busy=false;}
   }
   async function client() {
     if(!policy)throw Error('disabled');
@@ -143,7 +182,7 @@
         if(current())throw Error('unverified');
         return;
       }
-      update({kind:'member',label:uidLabel(data.user),surname:uidLabel(data.user,'last_name')});
+      acceptMember(data.user);
       grant();
     }
     async function changePassword(password,current){
@@ -280,7 +319,7 @@
     if(!policy||info?.kind!=='member')throw Error('member_required');
     const start=generation,api=await client(), {data,error}=await api.auth.getUser();
     if(error||generation!==start||!verified(data?.user)||info?.kind!=='member')throw Error('member_required');
-    return {api,id:data.user.id,email:data.user.email,name:[uidLabel(data.user),uidLabel(data.user,'last_name')].filter(Boolean).join(' ')};
+    return {api,id:data.user.id,email:data.user.email,name:memberName(data.user)};
   }
-  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?[info.label,info.surname].filter(Boolean).join(' '):'',account,signOut,present});
+  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,signOut,present,saveWelcomeName});
 })();
