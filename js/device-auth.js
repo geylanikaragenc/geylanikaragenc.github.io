@@ -399,6 +399,13 @@
     if(error||generation!==start||!verified(data?.user)||info?.kind!=='member'||data.user.id!==memberId)throw Error('member_required');
     return {api,id:data.user.id,email:data.user.email,name:memberName(data.user)};
   }
+  async function blogLocalKey(){
+    const id=memberId,rev=generation;
+    if(!id||info?.kind!=='member')return null;
+    const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gk-local-blog-profile-v1:'+id));
+    if(generation!==rev||memberId!==id||info?.kind!=='member')return null;
+    return 'gk-blog-local-v1:'+Array.from(new Uint8Array(raw),b=>b.toString(16).padStart(2,'0')).join('');
+  }
   async function virtualIdentity(){
     const id=memberId,rev=generation;
     if(!id||info?.kind!=='member')return null;
@@ -462,5 +469,5 @@
     paintSite();
     if(!dialog?.open)openSite();
   },{once:true});
-  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,isCurrentMember:id=>!!id&&memberId===id&&info?.kind==='member',signOut,present,openSite,saveWelcomeName,virtualIdentity,avatar:()=>info?.kind==='member'?phoneAvatar:'',saveAvatar});
+  window.GKDeviceAuth=Object.freeze({enabled:!!policy,session:()=>info,fullName:()=>info?.kind==='member'?info.fullName:'',account,blogLocalKey,isCurrentMember:id=>!!id&&memberId===id&&info?.kind==='member',signOut,present,openSite,saveWelcomeName,virtualIdentity,avatar:()=>info?.kind==='member'?phoneAvatar:'',saveAvatar});
 })();

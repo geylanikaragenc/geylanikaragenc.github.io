@@ -1,6 +1,6 @@
 /* Portfolio only: requests for independent apps and external services stay on the network. */
 'use strict';
-const CACHE = 'gk-portfolio-v118';
+const CACHE = 'gk-portfolio-v119';
 const OWN = ['', 'index.html', '404.html', 'cv', 'projeler', 'sertifika', 'demos', 'quatro-store-demo', 'profesyonel', 'yasal',
   'css', 'js', 'fonts', 'img', 'favicon.ico', 'favicon.svg', 'site.webmanifest'];
 const origin = self.location.origin;

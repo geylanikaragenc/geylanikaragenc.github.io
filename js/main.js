@@ -692,7 +692,6 @@
     const filtering = !selected && (blogTag || blogQ.trim());
     const posts = selected ? (reader?[reader]:[]) : filtering ? all.filter(p => BlogStore.matches(p, blogQ, blogTag)) : all;
     if (!selected) {
-      window.GKBlogCommunity?.mount($('#blog-community'),tabletLang,POSTS);
       renderBlogTools(all, posts, filtering);
     }
     list.classList.toggle('bl-index', !selected && posts.length > 0);
@@ -719,7 +718,7 @@
           '</time><span class="bp-read">' + esc(tt('blog.read').replace('{n}', readMins(p.text))) + '</span></div>' +
           '<h3><a href="' + esc(path) + '">' + esc(title) + '</a></h3>' + (summary ? '<p>' + esc(summary) + '</p>' : '') +
           tagRow(p) + '<div class="bl-actions"><a class="bl-read" href="' + esc(path) + '" aria-label="' + esc(tt('blog.readPost') + ': ' + title) + '">' +
-          esc(tt('blog.readPost')) + ' <span aria-hidden="true">→</span></a><span class="bl-like"></span></div></article>';
+          esc(tt('blog.readPost')) + ' <span aria-hidden="true">→</span></a></div></article>';
       }).join('');
     } else {
       html += posts.map(p => '<article class="bp bl-reader" data-id="' + esc(p.id) + '"><div class="bp-meta"><span class="bp-when"><time datetime="' + esc(p.date) + '">' +
