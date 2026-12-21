@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Billing from CDRs – Demo</title>
+<meta name="description" content="Calculate call costs from sample or local CSV call records. Data stays in your browser.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/call-billing/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/call-billing/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/call-billing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Call Billing from CDRs – Demo">
+<meta property="og:description" content="Calculate call costs from sample or local CSV call records. Data stays in your browser.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="stylesheet" href="/demos/call-billing/demo.css">
+</head>
+<body>
+<div class="banner">Working demo with sample data. Paste or upload your own CSV files – nothing leaves your browser. Built by Geylani K.</div>
+<nav class="demo-languages" aria-label="Demo language"><a href="/demos/call-billing/tr/" hreflang="tr" lang="tr">Türkçe</a><a href="/demos/call-billing/en/" hreflang="en" lang="en" aria-current="page">English</a><a href="/demos/call-billing/de/" hreflang="de" lang="de">Deutsch</a></nav>
+<main>
+  <h1>Call billing from monthly CDRs</h1>
+  <p class="sub">Matches every call to the longest matching dial code in your rate sheet, rounds to your billing increment and totals the cost per extension.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Rate sheet <input class="file" type="file" accept=".csv,.txt" id="rateFile" aria-label="Upload rate sheet CSV"></h2>
+      <p>CSV columns: <code>destination, dial_code, rate_per_min</code></p>
+      <textarea id="rates" aria-label="Rate sheet CSV"></textarea>
+    </div>
+    <div class="card">
+      <h2>2. Call records (CDR) <input class="file" type="file" accept=".csv,.txt" id="cdrFile" aria-label="Upload call records CSV"></h2>
+      <p>CSV columns: <code>datetime, extension, dialled_number, duration_sec</code></p>
+      <textarea id="cdr" aria-label="Call records CSV"></textarea>
+    </div>
+  </div>
+
+  <div class="row">
+    <label>Billing increment
+      <select id="inc"><option value="60" selected>Per 60 seconds (round up)</option><option value="1">Per second</option><option value="30">Per 30 seconds (round up)</option></select>
+    </label>
+    <label>Min. charge (sec) <input type="number" id="minsec" value="0" min="0" style="width:80px"></label>
+    <label>Currency
+      <select id="cur"><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="$">$ USD</option></select>
+    </label>
+    <label>Strip prefix <input id="strip" value="00" style="width:70px;font:inherit;padding:7px 9px;border:1px solid #e2e6ee;border-radius:8px"></label>
+    <button id="run">Calculate</button>
+    <button class="ghost" id="dlCalls">Download call costs CSV</button>
+    <button class="ghost" id="dlExt">Download extension totals CSV</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="kCalls">–</div><div class="l">Calls billed</div></div>
+    <div class="kpi"><div class="n" id="kMins">–</div><div class="l">Billable minutes</div></div>
+    <div class="kpi"><div class="n" id="kTotal">–</div><div class="l">Total cost</div></div>
+    <div class="kpi"><div class="n" id="kUnmatched">–</div><div class="l">Unmatched numbers</div></div>
+  </div>
+
+  <h2 style="font-size:16px">Totals per extension</h2>
+  <div class="tw"><table><thead><tr><th>Extension</th><th class="num">Calls</th><th class="num">Billable min</th><th class="num">Cost</th></tr></thead><tbody id="extRows"></tbody></table></div>
+
+  <h2 style="font-size:16px">Call detail</h2>
+  <div class="tw"><table><thead><tr><th>Date/time</th><th>Ext.</th><th>Number</th><th>Destination</th><th>Code</th><th class="num">Duration</th><th class="num">Billed sec</th><th class="num">Rate/min</th><th class="num">Cost</th></tr></thead><tbody id="callRows"></tbody></table></div>
+
+  <details><summary>How the matching works</summary>
+    <p>Each dialled number is normalised (spaces, “+” and the international prefix removed), then compared with every dial code in the rate sheet. The longest matching code wins, so <code>34 6</code> (Spain mobile) beats <code>34</code> (Spain) when both exist. Duration is rounded up to the billing increment, then <code>cost = billed_seconds / 60 × rate_per_min</code>. Numbers with no matching code are flagged instead of silently costed at zero.</p>
+  </details>
+</main>
+<script src="/demos/call-billing/demo.js" defer></script>
+</body>
+</html>

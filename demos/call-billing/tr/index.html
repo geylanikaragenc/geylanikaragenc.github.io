@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çağrı Kayıtlarından Faturalama · Demo</title>
+<meta name="description" content="Örnek veya yerel CSV çağrı kayıtlarından arama maliyetlerini hesaplayın. Veriler tarayıcıda kalır.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/call-billing/tr/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/call-billing/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/call-billing/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/call-billing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Çağrı Kayıtlarından Faturalama · Demo">
+<meta property="og:description" content="Örnek veya yerel CSV çağrı kayıtlarından arama maliyetlerini hesaplayın. Veriler tarayıcıda kalır.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/call-billing/tr/">
+<link rel="stylesheet" href="/demos/call-billing/demo.css">
+</head>
+<body>
+<div class="banner">Örnek verilerle çalışan demo. CSV içeriği yapıştırabilir veya dosya seçebilirsiniz. Verileriniz bu tarayıcıdan çıkmaz. Geylani K. tarafından geliştirildi.</div>
+<nav class="demo-languages" aria-label="Demo dili"><a href="/demos/call-billing/tr/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a><a href="/demos/call-billing/en/" hreflang="en" lang="en">English</a><a href="/demos/call-billing/de/" hreflang="de" lang="de">Deutsch</a></nav>
+<main>
+  <h1>Aylık çağrı kayıtlarından faturalama</h1>
+  <p class="sub">Her çağrıyı tarife listesindeki en uzun eşleşen önekle eşleştirir, süreyi ücretlendirme adımına yuvarlar ve dahili numara başına maliyeti toplar.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Tarife listesi <input class="file" type="file" accept=".csv,.txt" id="rateFile" aria-label="Tarife listesi CSV dosyası seç"></h2>
+      <p>CSV sütunları: <code>destination, dial_code, rate_per_min</code></p>
+      <textarea id="rates" aria-label="Tarife listesi CSV içeriği"></textarea>
+    </div>
+    <div class="card">
+      <h2>2. Çağrı kayıtları (CDR) <input class="file" type="file" accept=".csv,.txt" id="cdrFile" aria-label="Çağrı kayıtları CSV dosyası seç"></h2>
+      <p>CSV sütunları: <code>datetime, extension, dialled_number, duration_sec</code></p>
+      <textarea id="cdr" aria-label="Çağrı kayıtları CSV içeriği"></textarea>
+    </div>
+  </div>
+
+  <div class="row">
+    <label>Ücretlendirme adımı
+      <select id="inc"><option value="60" selected>60 saniyede bir (yukarı yuvarla)</option><option value="1">Saniye başına</option><option value="30">30 saniyede bir (yukarı yuvarla)</option></select>
+    </label>
+    <label>En az ücretlendirilen süre (sn) <input type="number" id="minsec" value="0" min="0" style="width:80px"></label>
+    <label>Para birimi
+      <select id="cur"><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="$">$ USD</option></select>
+    </label>
+    <label>Kaldırılacak önek <input id="strip" value="00" style="width:70px;font:inherit;padding:7px 9px;border:1px solid #e2e6ee;border-radius:8px"></label>
+    <button id="run">Hesapla</button>
+    <button class="ghost" id="dlCalls">Çağrı maliyetlerini CSV indir</button>
+    <button class="ghost" id="dlExt">Dahili toplamlarını CSV indir</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="kCalls">–</div><div class="l">Ücretlendirilen çağrı</div></div>
+    <div class="kpi"><div class="n" id="kMins">–</div><div class="l">Ücretlendirilen dakika</div></div>
+    <div class="kpi"><div class="n" id="kTotal">–</div><div class="l">Toplam maliyet</div></div>
+    <div class="kpi"><div class="n" id="kUnmatched">–</div><div class="l">Eşleşmeyen numaralar</div></div>
+  </div>
+
+  <h2 style="font-size:16px">Dahili numara başına toplamlar</h2>
+  <div class="tw"><table><thead><tr><th>Dahili</th><th class="num">Çağrı</th><th class="num">Ücretlendirilen dk.</th><th class="num">Maliyet</th></tr></thead><tbody id="extRows"></tbody></table></div>
+
+  <h2 style="font-size:16px">Çağrı ayrıntıları</h2>
+  <div class="tw"><table><thead><tr><th>Tarih/saat</th><th>Dahili</th><th>Numara</th><th>Hedef</th><th>Önek</th><th class="num">Süre</th><th class="num">Ücretlendirilen sn.</th><th class="num">Dakika ücreti</th><th class="num">Maliyet</th></tr></thead><tbody id="callRows"></tbody></table></div>
+
+  <details><summary>Eşleştirme nasıl çalışır?</summary>
+    <p>Aranan her numara sadeleştirilir (boşluklar, «+» ve uluslararası arama öneki kaldırılır), ardından tarifedeki öneklerle karşılaştırılır. İki önek de varsa en uzun olan <code>34 6</code> (İspanya mobil), <code>34</code> (İspanya) önekinden önce gelir. Süre, ücretlendirme adımına yukarı yuvarlanır ve tutar şu formülle hesaplanır: <code>cost = billed_seconds / 60 × rate_per_min</code>. Öneki eşleşmeyen numaralar sıfır ücretli sayılmaz, ayrıca işaretlenir.</p>
+  </details>
+</main>
+<script src="/demos/call-billing/demo.js" defer></script>
+</body>
+</html>

@@ -4,53 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Call Billing from CDRs – Demo</title>
-<style>
-  :root{--bg:#f5f6f8;--ink:#1c2230;--muted:#687186;--line:#e2e6ee;--brand:#0f766e;--card:#fff}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  .banner{background:#ecfdf5;color:#065f46;font-size:13px;padding:8px 16px;text-align:center;border-bottom:1px solid #c7eedc}
-  main{max-width:1150px;margin:0 auto;padding:24px}
-  h1{margin:0 0 4px;font-size:24px} .sub{color:var(--muted);margin:0 0 20px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-  .card h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
-  .card p{font-size:13px;color:var(--muted);margin:0 0 10px}
-  textarea{width:100%;height:190px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
-  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
-  label{font-size:13px;color:var(--muted)}
-  select,input[type=number]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
-  button{font:inherit;border:0;border-radius:8px;padding:9px 14px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
-  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .file{font-size:12px}
-  table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
-  th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
-  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#fafbfc}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  .tw{border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:16px}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-  .kpi .n{font-size:22px;font-weight:700} .kpi .l{font-size:12px;color:var(--muted)}
-  .warn{color:#b45309} .ok{color:#047857}
-  details{margin-top:8px;font-size:13px;color:var(--muted)}
-  @media(max-width:800px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
-</style>
+<meta name="description" content="Calculate call costs from sample or local CSV call records. Data stays in your browser.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/call-billing/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/call-billing/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/call-billing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Call Billing from CDRs – Demo">
+<meta property="og:description" content="Calculate call costs from sample or local CSV call records. Data stays in your browser.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="stylesheet" href="/demos/call-billing/demo.css">
 </head>
 <body>
 <div class="banner">Working demo with sample data. Paste or upload your own CSV files – nothing leaves your browser. Built by Geylani K.</div>
+<nav class="demo-languages" aria-label="Demo language"><a href="/demos/call-billing/tr/" hreflang="tr" lang="tr">Türkçe</a><a href="/demos/call-billing/en/" hreflang="en" lang="en" aria-current="page">English</a><a href="/demos/call-billing/de/" hreflang="de" lang="de">Deutsch</a></nav>
 <main>
   <h1>Call billing from monthly CDRs</h1>
   <p class="sub">Matches every call to the longest matching dial code in your rate sheet, rounds to your billing increment and totals the cost per extension.</p>
 
   <div class="grid">
     <div class="card">
-      <h2>1. Rate sheet <input class="file" type="file" accept=".csv,.txt" id="rateFile"></h2>
+      <h2>1. Rate sheet <input class="file" type="file" accept=".csv,.txt" id="rateFile" aria-label="Upload rate sheet CSV"></h2>
       <p>CSV columns: <code>destination, dial_code, rate_per_min</code></p>
-      <textarea id="rates"></textarea>
+      <textarea id="rates" aria-label="Rate sheet CSV"></textarea>
     </div>
     <div class="card">
-      <h2>2. Call records (CDR) <input class="file" type="file" accept=".csv,.txt" id="cdrFile"></h2>
+      <h2>2. Call records (CDR) <input class="file" type="file" accept=".csv,.txt" id="cdrFile" aria-label="Upload call records CSV"></h2>
       <p>CSV columns: <code>datetime, extension, dialled_number, duration_sec</code></p>
-      <textarea id="cdr"></textarea>
+      <textarea id="cdr" aria-label="Call records CSV"></textarea>
     </div>
   </div>
 
@@ -85,68 +67,6 @@
     <p>Each dialled number is normalised (spaces, “+” and the international prefix removed), then compared with every dial code in the rate sheet. The longest matching code wins, so <code>34 6</code> (Spain mobile) beats <code>34</code> (Spain) when both exist. Duration is rounded up to the billing increment, then <code>cost = billed_seconds / 60 × rate_per_min</code>. Numbers with no matching code are flagged instead of silently costed at zero.</p>
   </details>
 </main>
-<script>
-const SAMPLE_RATES=`destination,dial_code,rate_per_min
-UK Landline,441,0.010
-UK Landline,442,0.010
-UK Mobile,447,0.035
-Spain,34,0.040
-Spain Mobile,346,0.060
-France,33,0.035
-France Mobile,336,0.070
-Germany,49,0.030
-USA/Canada,1,0.012
-Ireland,353,0.032
-Turkey,90,0.080
-Turkey Mobile,905,0.110`;
-const SAMPLE_CDR=`datetime,extension,dialled_number,duration_sec
-2026-11-02 09:14,201,00349123456789,125
-2026-11-02 09:40,201,07700 900123,61
-2026-11-02 10:05,202,+33 1 42 68 53 00,300
-2026-11-02 11:22,203,0034612345678,47
-2026-11-03 14:10,202,02079460101,600
-2026-11-03 15:01,201,+1 415 555 0134,180
-2026-11-04 08:55,204,00905321234567,95
-2026-11-04 09:30,203,0049301234567,59
-2026-11-04 16:45,204,0088 1234 5678,30
-2026-11-05 12:00,202,+353 1 555 0199,240
-2026-11-05 12:30,201,0033612345678,15`;
-const $=id=>document.getElementById(id);
-$("rates").value=SAMPLE_RATES;$("cdr").value=SAMPLE_CDR;
-function parseCSV(t){const lines=t.trim().split(/\r?\n/).filter(l=>l.trim());const head=lines.shift().split(",").map(h=>h.trim().toLowerCase());
-  return lines.map(l=>{const v=l.split(",");const o={};head.forEach((h,i)=>o[h]=(v[i]??"").trim());return o})}
-function normalise(num,strip){let n=num.replace(/[^\d+]/g,"");if(n.startsWith("+"))return n.slice(1);if(strip&&n.startsWith(strip))return n.slice(strip.length);
-  // UK national format (0xxxx) -> 44xxxx
-  if(n.startsWith("0"))return "44"+n.slice(1);return n}
-let lastCalls=[],lastExt=[];
-function run(){
-  const rates=parseCSV($("rates").value).map(r=>({dest:r.destination,code:String(r.dial_code).replace(/\D/g,""),rate:parseFloat(r.rate_per_min)})).filter(r=>r.code&&!isNaN(r.rate)).sort((a,b)=>b.code.length-a.code.length);
-  const inc=+$("inc").value, minsec=+$("minsec").value||0, cur=$("cur").value, strip=$("strip").value.trim();
-  const calls=parseCSV($("cdr").value).map(c=>{
-    const num=normalise(c.dialled_number||"",strip), dur=parseInt(c.duration_sec,10)||0;
-    const r=rates.find(x=>num.startsWith(x.code));
-    const billed=dur<=0?0:Math.max(minsec,Math.ceil(dur/inc)*inc);
-    const cost=r?billed/60*r.rate:null;
-    return {dt:c.datetime,ext:c.extension,raw:c.dialled_number,num,dur,billed,dest:r?r.dest:"No match",code:r?r.code:"",rate:r?r.rate:null,cost};
-  });
-  const byExt={};calls.forEach(c=>{const e=byExt[c.ext]||(byExt[c.ext]={ext:c.ext,calls:0,sec:0,cost:0});e.calls++;if(c.cost!==null){e.sec+=c.billed;e.cost+=c.cost}});
-  const ext=Object.values(byExt).sort((a,b)=>b.cost-a.cost);
-  const f=v=>v===null?"–":cur+v.toFixed(4).replace(/(\.\d\d)(\d*?)0+$/,"$1$2");
-  $("callRows").innerHTML=calls.map(c=>`<tr><td>${c.dt}</td><td>${c.ext}</td><td>${c.raw}</td><td class="${c.cost===null?"warn":""}">${c.dest}</td><td>${c.code}</td><td class="num">${c.dur}s</td><td class="num">${c.billed}</td><td class="num">${c.rate===null?"–":cur+c.rate.toFixed(3)}</td><td class="num">${f(c.cost)}</td></tr>`).join("");
-  $("extRows").innerHTML=ext.map(e=>`<tr><td><b>${e.ext}</b></td><td class="num">${e.calls}</td><td class="num">${(e.sec/60).toFixed(1)}</td><td class="num"><b>${cur}${e.cost.toFixed(2)}</b></td></tr>`).join("");
-  const billedCalls=calls.filter(c=>c.cost!==null);
-  $("kCalls").textContent=billedCalls.length;$("kMins").textContent=(billedCalls.reduce((s,c)=>s+c.billed,0)/60).toFixed(1);
-  $("kTotal").textContent=cur+billedCalls.reduce((s,c)=>s+c.cost,0).toFixed(2);
-  const un=calls.length-billedCalls.length;$("kUnmatched").textContent=un;$("kUnmatched").className="n "+(un?"warn":"ok");
-  lastCalls=calls;lastExt=ext;
-}
-function dl(name,rows){const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=name;a.click()}
-$("run").onclick=run;
-$("dlCalls").onclick=()=>dl("call_costs.csv",[["datetime","extension","dialled_number","destination","dial_code","duration_sec","billed_sec","rate_per_min","cost"],...lastCalls.map(c=>[c.dt,c.ext,c.raw,c.dest,c.code,c.dur,c.billed,c.rate??"",c.cost===null?"":c.cost.toFixed(4)])]);
-$("dlExt").onclick=()=>dl("extension_totals.csv",[["extension","calls","billable_minutes","cost"],...lastExt.map(e=>[e.ext,e.calls,(e.sec/60).toFixed(2),e.cost.toFixed(2)])]);
-function loadFile(input,target){input.onchange=()=>{const f=input.files[0];if(!f)return;f.text().then(t=>{$(target).value=t;run()})}}
-loadFile($("rateFile"),"rates");loadFile($("cdrFile"),"cdr");
-run();
-</script>
+<script src="/demos/call-billing/demo.js" defer></script>
 </body>
 </html>

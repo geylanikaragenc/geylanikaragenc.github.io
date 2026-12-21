@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beispielbericht zur Datenbankprüfung – PostgreSQL</title>
+<meta name="description" content="Beispiel eines PostgreSQL-Zustandsberichts mit priorisierten Befunden für eine fiktive E-Commerce-Datenbank.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/db-audit/de/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/db-audit/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/db-audit/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/db-audit/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/db-audit/">
+<meta property="og:title" content="Beispielbericht zur Datenbankprüfung – PostgreSQL">
+<meta property="og:description" content="Beispiel eines PostgreSQL-Zustandsberichts mit priorisierten Befunden für eine fiktive E-Commerce-Datenbank.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/db-audit/de/">
+<meta property="og:locale" content="de_DE">
+
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1c2330;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:36px 22px}
+  .note{background:#fff7e0;border:1px solid #f0d98a;border-radius:8px;padding:10px 14px;font-size:13.5px;margin-bottom:22px}
+  h1{margin:0 0 4px;font-size:28px}.meta{color:#667085;margin:0 0 24px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+  .kpi{background:#fff;border-radius:10px;padding:14px;border:1px solid #e5e8ee}
+  .kpi b{display:block;font-size:24px}.kpi span{font-size:13px;color:#667085}
+  .card{background:#fff;border:1px solid #e5e8ee;border-radius:12px;padding:20px 22px;margin-bottom:16px}
+  .card h2{font-size:17px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+  .sev{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+  .high{background:#fde8e8;color:#b42318}.med{background:#fff1db;color:#b54708}.low{background:#e7f4ec;color:#067647}
+  .card p{margin:6px 0;color:#475467}
+  pre{background:#0f1720;color:#d5e2f0;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eef0f3}th{color:#667085;font-weight:600}
+  a{color:#2459c7}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+  .locale-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem;font:600 .875rem system-ui,sans-serif}
+  .locale-links a{color:inherit;text-underline-offset:.2em;border:1px solid currentColor;border-radius:2rem;padding:.5rem .7rem}
+  .locale-links a[aria-current]{text-decoration:none;font-weight:800}
+  .locale-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  h1,h2,td,th{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="locale-links" role="navigation" aria-label="Sprache der Demo"><a hreflang="tr" lang="tr" href="../tr/">Türkçe</a><a hreflang="en" lang="en" href="../en/">English</a><a hreflang="de" lang="de" href="../de/" aria-current="page">Deutsch</a></div>
+<div class="wrap">
+  <div class="note">Ein Bericht für eine fiktive E-Commerce-Datenbank zeigt mein übliches Ergebnisformat. Erstellt mit meinem schreibgeschützten <a href="../postgres_health_check.sql">PostgreSQL-Prüfskript</a> (nur SELECT-Abfragen, keine Änderungen). — Geylani K.</div>
+  <h1>Bericht zur Datenbankprüfung</h1>
+  <p class="meta">PostgreSQL 15 · Datenbank <code>shop_prod</code> (Beispiel) · 4,2 GB · 38 Tabellen</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>2</b><span>Hohe Priorität</span></div>
+    <div class="kpi"><b>3</b><span>Mittlere Priorität</span></div>
+    <div class="kpi"><b>2</b><span>Niedrige Priorität</span></div>
+    <div class="kpi"><b>~70%</b><span>schnellere Bestellliste nach den Korrekturen</span></div>
+  </div>
+
+  <div class="card"><h2><span class="sev high">Hoch</span>Fehlender Index für <code>order_items.order_id</code></h2>
+    <p>Fremdschlüssel ohne Index: Jede Bestellseite löst einen sequenziellen Scan über 3,1 Mio. Zeilen aus (durchschnittlich 420 ms).</p>
+    <pre>CREATE INDEX CONCURRENTLY idx_order_items_order_id ON order_items(order_id);</pre>
+    <p>Erwartung: Bestelldetailabfrage von etwa 420 ms auf unter 5 ms.</p></div>
+
+  <div class="card"><h2><span class="sev high">Hoch</span>Zeilenbasierte Sicherheit ist bei 4 public-Tabellen deaktiviert</h2>
+    <p>Auf <code>customers</code>, <code>addresses</code>, <code>orders</code> und <code>payments_log</code> kann über die öffentliche API ohne RLS zugegriffen werden. Angemeldete Benutzer könnten Daten anderer Kunden lesen.</p>
+    <pre>ALTER TABLE customers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "own rows" ON customers FOR SELECT USING (auth.uid() = user_id);</pre></div>
+
+  <div class="card"><h2><span class="sev med">Mittel</span>Tabellen ohne Primärschlüssel</h2>
+    <p><code>import_staging</code> und <code>audit_events</code> haben keinen Primärschlüssel. Duplikate sind möglich; die logische Replikation schlägt fehl.</p></div>
+
+  <div class="card"><h2><span class="sev med">Mittel</span>5 ungenutzte Indizes belegen 610 MB</h2>
+    <table><tr><th>Index</th><th>Größe</th><th>Scans</th></tr>
+      <tr><td>products_name_trgm_old</td><td>240 MB</td><td>0</td></tr>
+      <tr><td>orders_created_at_idx2</td><td>180 MB</td><td>0</td></tr>
+      <tr><td>customers_email_lower_idx (Duplikat)</td><td>95 MB</td><td>0</td></tr>
+      <tr><td>…2 weitere Indizes</td><td>95 MB</td><td>0</td></tr></table>
+    <p>Das Entfernen beschleunigt Schreibvorgänge und spart Speicherplatz. Zunächst wurden Statistiken über 30 Tage geprüft.</p></div>
+
+  <div class="card"><h2><span class="sev med">Mittel</span>Hoher Anteil veralteter Zeilen in <code>sessions</code> (38 %)</h2>
+    <p>Autovacuum hält mit den häufigen Aktualisierungen nicht Schritt. Passe die Autovacuum-Einstellungen je Tabelle an und entferne abgelaufene Sitzungen mit einem geplanten Auftrag.</p></div>
+
+  <div class="card"><h2><span class="sev low">Niedrig</span>Uneinheitliche Benennung und Datentypen</h2>
+    <p>Spalten nutzen sowohl <code>camelCase</code> als auch <code>snake_case</code>. Preise werden in zwei Tabellen als <code>float</code> gespeichert. <code>numeric(12,2)</code> vermeidet Rundungsfehler.</p></div>
+
+  <div class="card"><h2><span class="sev low">Niedrig</span>pg_stat_statements ist nicht aktiviert</h2>
+    <p>Aktiviere die Erweiterung, um langsame Abfragen im Zeitverlauf zu verfolgen.</p></div>
+
+  <div class="card"><h2>Was du erhältst</h2>
+    <p>1) Diesen Bericht mit Prioritäten, 2) eine SQL-Migrationsdatei für vereinbarte Korrekturen (zuerst an einer Kopie getestet), 3) Zeitmessungen vor und nach den Änderungen, 4) ein ER-Diagramm des aktuellen Schemas.</p></div>
+</div>
+</body>
+</html>

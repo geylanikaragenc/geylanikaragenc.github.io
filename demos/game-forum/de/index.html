@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaming-Community-Forum – Demo</title>
+<meta name="description" content="Erkunde ein Gaming-Forum: Sieh Kategorien und Themen an und verfasse einen Demo-Beitrag mit Spitznamen.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/game-forum/de/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/game-forum/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/game-forum/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/game-forum/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/game-forum/">
+<meta property="og:title" content="Gaming-Community-Forum – Demo">
+<meta property="og:description" content="Erkunde ein Gaming-Forum: Sieh Kategorien und Themen an und verfasse einen Demo-Beitrag mit Spitznamen.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/game-forum/de/">
+<meta property="og:locale" content="de_DE">
+
+<style>
+  :root{--bg:#120f0d;--panel:#1d1815;--panel2:#26201b;--line:#3a3028;--gold:#d9a441;--red:#b8412f;--txt:#eee3d3;--mut:#a8998a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at top,#2a1d14,var(--bg) 60%);color:var(--txt);min-height:100vh}
+  .banner{background:#000;color:#c9b89f;font-size:12px;text-align:center;padding:6px}
+  header{border-bottom:1px solid var(--line);background:rgba(0,0,0,.35)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+  .top{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:Georgia,serif;font-size:24px;font-weight:700;color:var(--gold);letter-spacing:1px;text-shadow:0 0 18px rgba(217,164,65,.35)}
+  nav a{color:var(--mut);text-decoration:none;margin-left:18px;font-size:14px;cursor:pointer}
+  nav a.on,nav a:hover{color:var(--gold)}
+  .btn{background:linear-gradient(#c79236,#9c6c1f);border:1px solid #e0b25a;color:#1a120a;font-weight:700;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px}
+  .btn.ghost{background:transparent;color:var(--gold)}
+  main{display:grid;grid-template-columns:1fr 280px;gap:20px;padding:22px 0}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+  .box h3{margin:0;padding:12px 16px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:var(--panel2);border-bottom:1px solid var(--line)}
+  .cat{display:grid;grid-template-columns:44px 1fr 90px 190px;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+  .cat:last-child{border-bottom:0}.cat:hover{background:#221c18}
+  .ic{width:40px;height:40px;border-radius:8px;background:#2f251d;display:grid;place-items:center;font-size:20px}
+  .cat b{display:block;font-size:15px}.cat small{color:var(--mut);font-size:13px}
+  .num{text-align:center;color:var(--mut);font-size:13px}.num b{color:var(--txt);font-size:15px}
+  .last{font-size:12.5px;color:var(--mut)}.last b{color:var(--txt);font-weight:600}
+  .side p{margin:0;padding:12px 16px;font-size:13.5px;color:var(--mut);border-bottom:1px solid var(--line)}
+  .side p b{color:var(--txt)}
+  .online span{display:inline-block;margin:3px;padding:3px 8px;border-radius:999px;background:#2f251d;font-size:12px}
+  .online span.adm{color:var(--red);font-weight:700}.online span.mod{color:#5aa0e0;font-weight:700}
+  .topic{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+  .topic:hover{background:#221c18}.topic .t{font-weight:600}.topic .m{font-size:12.5px;color:var(--mut)}
+  .pin{color:var(--gold);font-size:11px;font-weight:700;margin-right:6px}
+  .post{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line)}
+  .post .u{padding:16px;background:var(--panel2);text-align:center;font-size:13px;border-right:1px solid var(--line)}
+  .av{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:700;font-size:22px;background:#3a2c20;color:var(--gold)}
+  .rank{font-size:11px;color:var(--mut)}
+  .post .c{padding:16px;line-height:1.6;font-size:14.5px}
+  textarea,input{width:100%;background:#16120f;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:10px;font:inherit}
+  .pad{padding:16px}
+  .crumb{font-size:13px;color:var(--mut);margin-bottom:10px}.crumb a{color:var(--gold);cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center}
+  .modal .box{width:360px}
+  @media(max-width:820px){main{grid-template-columns:1fr}.cat{grid-template-columns:44px 1fr}.cat .num,.cat .last{display:none}nav{display:none}.post{grid-template-columns:1fr}}
+  .locale-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem;font:600 .875rem system-ui,sans-serif}
+  .locale-links a{color:inherit;text-underline-offset:.2em;border:1px solid currentColor;border-radius:2rem;padding:.5rem .7rem}
+  .locale-links a[aria-current]{text-decoration:none;font-weight:800}
+  .locale-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .modal .box{width:min(360px,calc(100vw - 20px))}.top{height:auto;min-height:64px;gap:.5rem;flex-wrap:wrap;padding-top:.5rem;padding-bottom:.5rem}.logo{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="locale-links" role="navigation" aria-label="Sprache der Demo"><a hreflang="tr" lang="tr" href="../tr/">Türkçe</a><a hreflang="en" lang="en" href="../en/">English</a><a hreflang="de" lang="de" href="../de/" aria-current="page">Deutsch</a></div>
+<div class="banner">Beispieldemo von Geylani K. Die Vollversion wäre mit Konten, Moderation, Benachrichtigungen und Datenbank ausgestattet.</div>
+<header><div class="wrap top">
+  <div class="logo">⚔ EFSANE FORUM</div>
+  <nav><a class="on" onclick="home()">Forum</a><a onclick="home()">Servervorstellungen</a><a onclick="home()">Events</a><a onclick="home()">Marktplatz</a></nav>
+  <div id="acct"><button class="btn" onclick="openLogin()">Demo-Profil</button></div>
+</div></header>
+<div class="wrap"><main><div id="content"></div>
+  <aside class="side">
+    <div class="box"><h3>Statistik</h3><p>Themen: <b>12.480</b></p><p>Beiträge: <b>186.902</b></p><p>Mitglieder: <b>9.214</b></p><p>Neuestes Mitglied: <b>KaraKılıç34</b></p></div>
+    <div class="box online"><h3>Online (37)</h3><div class="pad"><span class="adm">Admin</span><span class="mod">ModEren</span><span>Shamanci</span><span>Ninja_Ali</span><span>SuraTR</span><span>Lykos</span><span>+31</span></div></div>
+  </aside></main></div>
+<div class="modal" id="login"><div class="box"><h3>Demo-Profil</h3><div class="pad"><p>Diese Demo erstellt keine echten Konten. Verwende nur einen Spitznamen, keine E-Mail-Adresse und kein Passwort.</p>
+  <label for="un">Spitzname</label><input id="un" placeholder="Beispiel: Gast" style="margin-bottom:10px">
+  <button class="btn" onclick="doLogin()">Demo betreten</button> <button class="btn ghost" onclick="closeLogin()">Schließen</button>
+  <p style="font-size:12px;color:var(--mut)">In dieser Demo kannst du einen beliebigen Spitznamen verwenden.</p></div></div></div>
+<script>
+let user=null;
+const cats=[
+ {id:1,ic:"📢",n:"Ankündigungen",d:"Ankündigungen für Forum und Community",t:42,m:310,l:["Das Neujahrsevent hat begonnen!","Admin"]},
+ {id:2,ic:"🛡️",n:"Servervorstellungen",d:"Entdecke neue und aktive Server",t:1204,m:18322,l:["Ein Classic-Server für Level 1–99 startet","SuraTR"]},
+ {id:3,ic:"📜",n:"Leitfäden & Taktiken",d:"Charakterentwicklung, Fertigkeiten und Bosstaktiken",t:860,m:9450,l:["Build-Leitfaden für Support-Schamanen","Shamanci"]},
+ {id:4,ic:"💰",n:"Marktplatz",d:"Regelkonformer Handel mit Gegenständen und Konten",t:3120,m:27740,l:["+9-Waffenset zu verkaufen","Lykos"]},
+ {id:5,ic:"🎉",n:"Events & Turniere",d:"Gildenkämpfe und PvP-Turniere",t:315,m:4102,l:["Anmeldung zum wöchentlichen PvP-Turnier","ModEren"]},
+ {id:6,ic:"💬",n:"Plauderecke",d:"Gespräche abseits des Spiels",t:6939,m:126978,l:["Wie lange spielt ihr dieses Spiel schon?","Ninja_Ali"]}];
+let topics={3:[{t:"Build-Leitfaden für Support-Schamanen",a:"Shamanci",r:24,v:1840,pin:true,posts:[["Shamanci","Hier sind meine Tipps zu Fertigkeiten und Ausrüstung für Support-Schamanen. Bringt zuerst die Heilfertigkeit auf die höchste Stufe, dann …"],["Lykos","Sehr hilfreich, danke!"]]},
+ {t:"Bosstaktiken: Drachentempel",a:"Ninja_Ali",r:11,v:932,posts:[["Ninja_Ali","Gruppe: 2 Tanks, 2 Schamanen, der Rest verursacht Schaden. Geht in Phase 2 an den Rand der Arena …"]]}]};
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function home(){el("content").innerHTML='<div class="box"><h3>Forumkategorien</h3>'+cats.map(c=>`<div class="cat" onclick="openCat(${c.id})"><div class="ic">${c.ic}</div><div><b>${c.n}</b><small>${c.d}</small></div><div class="num"><b>${c.t.toLocaleString("de")}</b><br>Themen</div><div class="last">Zuletzt: <b>${c.l[0]}</b><br>${c.l[1]} · heute</div></div>`).join("")+'</div>'}
+function openCat(id){const c=cats.find(x=>x.id==id);const list=topics[id]||[{t:c.l[0],a:c.l[1],r:3,v:120,posts:[[c.l[1],"Beispielinhalt des Themas."]]}];topics[id]=list;
+ el("content").innerHTML=`<div class="crumb"><a onclick="home()">Forum</a> › ${c.n}</div><div class="box"><h3>${c.n}</h3>`+list.map((t,i)=>`<div class="topic" onclick="openTopic(${id},${i})"><div><div class="t">${t.pin?'<span class="pin">ANGEHEFTET</span>':''}${esc(t.t)}</div><div class="m">von ${esc(t.a)}</div></div><div class="m">${t.r} Antworten · ${t.v} Aufrufe</div></div>`).join("")+`</div>`+(user?`<div class="box"><h3>Neues Thema erstellen</h3><div class="pad"><input id="nt" placeholder="Titel des Themas" style="margin-bottom:10px"><textarea id="nb" rows="4" placeholder="Deine Nachricht"></textarea><br><br><button class="btn" onclick="newTopic(${id})">Thema erstellen</button></div></div>`:`<p style="color:var(--mut)">Betritt die Demo, um ein Thema zu erstellen.</p>`)}
+function openTopic(cid,i){const c=cats.find(x=>x.id==cid),t=topics[cid][i];
+ el("content").innerHTML=`<div class="crumb"><a onclick="home()">Forum</a> › <a onclick="openCat(${cid})">${c.n}</a> › ${esc(t.t)}</div><div class="box"><h3>${esc(t.t)}</h3>`+t.posts.map(p=>`<div class="post"><div class="u"><div class="av">${esc(p[0][0])}</div><b>${esc(p[0])}</b><div class="rank">${p[0]=="Admin"?"Administrator":"Mitglied"}</div></div><div class="c">${esc(p[1])}</div></div>`).join("")+`</div>`+(user?`<div class="box"><h3>Antwort schreiben</h3><div class="pad"><textarea id="rp" rows="4"></textarea><br><br><button class="btn" onclick="reply(${cid},${i})">Antwort senden</button></div></div>`:`<p style="color:var(--mut)">Betritt die Demo, um zu antworten.</p>`)}
+function reply(cid,i){const v=el("rp").value.trim();if(!v)return;topics[cid][i].posts.push([user,v]);topics[cid][i].r++;openTopic(cid,i)}
+function newTopic(cid){const t=el("nt").value.trim(),b=el("nb").value.trim();if(!t||!b)return;topics[cid].unshift({t,a:user,r:0,v:1,posts:[[user,b]]});openCat(cid)}
+function openLogin(){el("login").style.display="grid"}function closeLogin(){el("login").style.display="none"}
+function doLogin(){user=el("un").value.trim()||"Gast";closeLogin();el("acct").innerHTML=`<span style="color:var(--gold);font-weight:600">${esc(user)}</span> <button class="btn ghost" onclick="user=null;location.reload()">Demo verlassen</button>`;home()}
+home();
+</script>
+</body>
+</html>

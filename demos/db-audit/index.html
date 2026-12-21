@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sample Database Audit Report – PostgreSQL</title>
+<meta name="description" content="A sample PostgreSQL health report with prioritized findings for a fictional e-commerce database.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/db-audit/en/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/db-audit/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/db-audit/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/db-audit/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/db-audit/">
+<meta property="og:title" content="Sample Database Audit Report – PostgreSQL">
+<meta property="og:description" content="A sample PostgreSQL health report with prioritized findings for a fictional e-commerce database.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/db-audit/en/">
+<meta property="og:locale" content="en_GB">
+
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1c2330;line-height:1.55}
@@ -23,9 +34,15 @@
   th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eef0f3}th{color:#667085;font-weight:600}
   a{color:#2459c7}
   @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+  .locale-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem;font:600 .875rem system-ui,sans-serif}
+  .locale-links a{color:inherit;text-underline-offset:.2em;border:1px solid currentColor;border-radius:2rem;padding:.5rem .7rem}
+  .locale-links a[aria-current]{text-decoration:none;font-weight:800}
+  .locale-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  h1,h2,td,th{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+<div class="locale-links" role="navigation" aria-label="Demo language"><a hreflang="tr" lang="tr" href="tr/">Türkçe</a><a hreflang="en" lang="en" href="en/" aria-current="page">English</a><a hreflang="de" lang="de" href="de/">Deutsch</a></div>
 <div class="wrap">
   <div class="note">Sample report on a fictional e-commerce database, to show the format I deliver. Produced with my read-only <a href="postgres_health_check.sql">PostgreSQL health-check script</a> (SELECT queries only – nothing is changed). — Geylani K.</div>
   <h1>Database audit report</h1>

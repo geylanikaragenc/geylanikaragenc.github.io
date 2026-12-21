@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Örnek Veritabanı Denetim Raporu – PostgreSQL</title>
+<meta name="description" content="Kurgusal bir e-ticaret veritabanı için önceliklendirilmiş PostgreSQL sağlık raporu örneği.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/db-audit/tr/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/db-audit/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/db-audit/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/db-audit/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/db-audit/">
+<meta property="og:title" content="Örnek Veritabanı Denetim Raporu – PostgreSQL">
+<meta property="og:description" content="Kurgusal bir e-ticaret veritabanı için önceliklendirilmiş PostgreSQL sağlık raporu örneği.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/db-audit/tr/">
+<meta property="og:locale" content="tr_TR">
+
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1c2330;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:36px 22px}
+  .note{background:#fff7e0;border:1px solid #f0d98a;border-radius:8px;padding:10px 14px;font-size:13.5px;margin-bottom:22px}
+  h1{margin:0 0 4px;font-size:28px}.meta{color:#667085;margin:0 0 24px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+  .kpi{background:#fff;border-radius:10px;padding:14px;border:1px solid #e5e8ee}
+  .kpi b{display:block;font-size:24px}.kpi span{font-size:13px;color:#667085}
+  .card{background:#fff;border:1px solid #e5e8ee;border-radius:12px;padding:20px 22px;margin-bottom:16px}
+  .card h2{font-size:17px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+  .sev{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+  .high{background:#fde8e8;color:#b42318}.med{background:#fff1db;color:#b54708}.low{background:#e7f4ec;color:#067647}
+  .card p{margin:6px 0;color:#475467}
+  pre{background:#0f1720;color:#d5e2f0;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eef0f3}th{color:#667085;font-weight:600}
+  a{color:#2459c7}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+  .locale-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem;font:600 .875rem system-ui,sans-serif}
+  .locale-links a{color:inherit;text-underline-offset:.2em;border:1px solid currentColor;border-radius:2rem;padding:.5rem .7rem}
+  .locale-links a[aria-current]{text-decoration:none;font-weight:800}
+  .locale-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  h1,h2,td,th{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="locale-links" role="navigation" aria-label="Demo dili"><a hreflang="tr" lang="tr" href="../tr/" aria-current="page">Türkçe</a><a hreflang="en" lang="en" href="../en/">English</a><a hreflang="de" lang="de" href="../de/">Deutsch</a></div>
+<div class="wrap">
+  <div class="note">Kurgusal bir e-ticaret veritabanı için hazırladığım örnek rapor, teslim biçimini gösterir. Salt okunur <a href="../postgres_health_check.sql">PostgreSQL sağlık kontrolü betiğimle</a> üretildi (yalnızca SELECT sorguları; hiçbir şey değiştirilmez). — Geylani K.</div>
+  <h1>Veritabanı denetim raporu</h1>
+  <p class="meta">PostgreSQL 15 · veritabanı <code>shop_prod</code> (örnek) · 4,2 GB · 38 tablo</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>2</b><span>Yüksek öncelik</span></div>
+    <div class="kpi"><b>3</b><span>Orta öncelik</span></div>
+    <div class="kpi"><b>2</b><span>Düşük öncelik</span></div>
+    <div class="kpi"><b>~70%</b><span>düzeltmeler sonrası daha hızlı sipariş listesi</span></div>
+  </div>
+
+  <div class="card"><h2><span class="sev high">Yüksek</span><code>order_items.order_id</code> alanında indeks eksik</h2>
+    <p>İndeksi olmayan yabancı anahtar: sipariş sayfası her açıldığında 3,1 milyon satır sıralı taranıyor (ortalama 420 ms).</p>
+    <pre>CREATE INDEX CONCURRENTLY idx_order_items_order_id ON order_items(order_id);</pre>
+    <p>Beklenen: sipariş ayrıntısı sorgusu ~420 ms’den &lt;5 ms’ye düşer.</p></div>
+
+  <div class="card"><h2><span class="sev high">Yüksek</span>4 public tablosunda satır düzeyi güvenlik kapalı</h2>
+    <p><code>customers</code>, <code>addresses</code>, <code>orders</code>, <code>payments_log</code> tablolarına herkese açık API üzerinden RLS olmadan erişilebiliyor. Oturum açan herhangi bir kullanıcı diğer müşterilerin verilerini okuyabilir.</p>
+    <pre>ALTER TABLE customers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "own rows" ON customers FOR SELECT USING (auth.uid() = user_id);</pre></div>
+
+  <div class="card"><h2><span class="sev med">Orta</span>Birincil anahtarı olmayan tablolar</h2>
+    <p><code>import_staging</code> ve <code>audit_events</code> tablolarında birincil anahtar yok. Yinelenen satırlar oluşabilir ve mantıksal çoğaltma başarısız olur.</p></div>
+
+  <div class="card"><h2><span class="sev med">Orta</span>610 MB yer tutan 5 kullanılmayan indeks</h2>
+    <table><tr><th>İndeks</th><th>Boyut</th><th>Tarama</th></tr>
+      <tr><td>products_name_trgm_old</td><td>240 MB</td><td>0</td></tr>
+      <tr><td>orders_created_at_idx2</td><td>180 MB</td><td>0</td></tr>
+      <tr><td>customers_email_lower_idx (yinelenen)</td><td>95 MB</td><td>0</td></tr>
+      <tr><td>…2 indeks daha</td><td>95 MB</td><td>0</td></tr></table>
+    <p>Kaldırılmaları yazma işlemlerini hızlandırır ve disk alanı kazandırır. Önce 30 günlük istatistikler kontrol edildi.</p></div>
+
+  <div class="card"><h2><span class="sev med">Orta</span><code>sessions</code> tablosunda yüksek ölü satır oranı (%38)</h2>
+    <p>Autovacuum sık güncellemelere yetişemiyor. Tabloya özel autovacuum ayarlarını düzenle ve süresi dolmuş oturumları zamanlanmış bir görevle temizle.</p></div>
+
+  <div class="card"><h2><span class="sev low">Düşük</span>Tutarsız adlandırma ve veri türleri</h2>
+    <p>Sütunlarda <code>camelCase</code> ve <code>snake_case</code> karışık kullanılıyor. İki tabloda fiyatlar <code>float</code> olarak saklanmış. Yuvarlama hatalarını önlemek için <code>numeric(12,2)</code> kullanılmalı.</p></div>
+
+  <div class="card"><h2><span class="sev low">Düşük</span>pg_stat_statements etkin değil</h2>
+    <p>Yavaş sorguları zaman içinde takip etmek için etkinleştir.</p></div>
+
+  <div class="card"><h2>Neler teslim edilir?</h2>
+    <p>1) Önceliklendirilmiş bu rapor, 2) kararlaştırılan düzeltmeler için önce bir kopyada test edilmiş SQL geçiş dosyası, 3) önceki ve sonraki süre ölçümleri, 4) mevcut şemanın ER diyagramı.</p></div>
+</div>
+</body>
+</html>

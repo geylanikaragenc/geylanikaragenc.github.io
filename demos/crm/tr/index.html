@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Müşteri Veritabanı · CRM Demosu</title>
+<meta name="description" content="Örnek müşteri kayıtlarını, rolleri, filtrelemeyi ve CSV aktarımını tarayıcıda çalışan CRM demosunda deneyin.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/crm/tr/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/crm/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/crm/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/crm/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/crm/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Müşteri Veritabanı · CRM Demosu">
+<meta property="og:description" content="Örnek müşteri kayıtlarını, rolleri, filtrelemeyi ve CSV aktarımını tarayıcıda çalışan CRM demosunda deneyin.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/crm/tr/">
+<link rel="stylesheet" href="/demos/crm/demo.css">
+</head>
+<body>
+<div class="demo-banner">Örnek verilerle çalışan demo. Değişiklikler yalnızca bu tarayıcıda kalır. Geylani K. tarafından geliştirildi.</div>
+<nav class="demo-languages" aria-label="Demo dili"><a href="/demos/crm/tr/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a><a href="/demos/crm/en/" hreflang="en" lang="en">English</a><a href="/demos/crm/de/" hreflang="de" lang="de">Deutsch</a></nav>
+
+<section id="login">
+  <form class="login-card" id="loginForm" aria-describedby="crm-demo-warning">
+    <h1>Müşteri Veritabanı</h1>
+    <p id="crm-demo-warning">Yalnızca aşağıdaki örnek giriş bilgilerini kullanın. Bu gerçek bir oturum açma ekranı değildir; kendi e-posta adresinizi veya şifrenizi girmeyin.</p>
+    <div class="field"><label for="email">E-posta</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" style="width:100%">Giriş yap</button>
+    <div class="hint"><b>Demo hesapları</b><br>Yönetici: admin@demo.com / admin123<br>Sorumlu: manager@demo.com / manager123<br><span style="opacity:.8">Sorumlular kayıt ekleyebilir ve düzenleyebilir. Yalnızca yöneticiler kayıt silebilir.</span></div>
+  </form>
+</section>
+
+<section id="app">
+  <header>
+    <div class="logo">Müşteri Veritabanı</div>
+    <div class="user"><span id="whoami"></span><button class="btn ghost" id="logout">Çıkış yap</button></div>
+  </header>
+  <main>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sTotal">0</div><div class="l">Toplam müşteri</div></div>
+      <div class="stat"><div class="n" id="sActive">0</div><div class="l">Aktif</div></div>
+      <div class="stat"><div class="n" id="sLead">0</div><div class="l">Potansiyel müşteriler</div></div>
+      <div class="stat"><div class="n" id="sPending">0</div><div class="l">Beklemede</div></div>
+    </div>
+    <div class="toolbar">
+      <input id="search" placeholder="Ad, telefon, e-posta veya not ara…">
+      <select id="filter"><option value="">Tüm durumlar</option><option value="Active">Aktif</option><option value="Lead">Potansiyel</option><option value="Pending">Beklemede</option><option value="Inactive">Pasif</option></select>
+      <button class="btn ghost" id="exportBtn">CSV dışa aktar</button>
+      <button class="btn" id="addBtn">+ Müşteri ekle</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-k="name">Ad</th><th data-k="phone">Telefon</th><th data-k="email">E-posta</th><th data-k="notes">Notlar</th><th data-k="status">Durum</th><th data-k="updated">Güncellenme</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none">Aramanıza uygun müşteri bulunamadı.</div>
+    </div>
+  </main>
+</section>
+
+<div class="overlay" id="overlay">
+  <form class="modal" id="clientForm">
+    <h2 id="modalTitle">Müşteri ekle</h2>
+    <div class="field"><label for="fName">Ad *</label><input id="fName" required></div>
+    <div class="grid2">
+      <div class="field"><label for="fPhone">Telefon</label><input id="fPhone"></div>
+      <div class="field"><label for="fEmail">E-posta</label><input id="fEmail" type="email"></div>
+    </div>
+    <div class="field"><label for="fStatus">Durum</label><select id="fStatus"><option value="Lead">Potansiyel</option><option value="Active">Aktif</option><option value="Pending">Beklemede</option><option value="Inactive">Pasif</option></select></div>
+    <div class="field"><label for="fNotes">Notlar</label><textarea id="fNotes" rows="3"></textarea></div>
+    <div class="modal-actions"><button type="button" class="btn ghost" id="cancel">İptal</button><button class="btn">Kaydet</button></div>
+  </form>
+</div>
+
+<script src="/demos/crm/demo.js" defer></script>
+</body>
+</html>

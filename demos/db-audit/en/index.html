@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Database Audit Report – PostgreSQL</title>
+<meta name="description" content="A sample PostgreSQL health report with prioritized findings for a fictional e-commerce database.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/db-audit/en/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/db-audit/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/db-audit/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/db-audit/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/db-audit/">
+<meta property="og:title" content="Sample Database Audit Report – PostgreSQL">
+<meta property="og:description" content="A sample PostgreSQL health report with prioritized findings for a fictional e-commerce database.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/db-audit/en/">
+<meta property="og:locale" content="en_GB">
+
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1c2330;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:36px 22px}
+  .note{background:#fff7e0;border:1px solid #f0d98a;border-radius:8px;padding:10px 14px;font-size:13.5px;margin-bottom:22px}
+  h1{margin:0 0 4px;font-size:28px}.meta{color:#667085;margin:0 0 24px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+  .kpi{background:#fff;border-radius:10px;padding:14px;border:1px solid #e5e8ee}
+  .kpi b{display:block;font-size:24px}.kpi span{font-size:13px;color:#667085}
+  .card{background:#fff;border:1px solid #e5e8ee;border-radius:12px;padding:20px 22px;margin-bottom:16px}
+  .card h2{font-size:17px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+  .sev{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+  .high{background:#fde8e8;color:#b42318}.med{background:#fff1db;color:#b54708}.low{background:#e7f4ec;color:#067647}
+  .card p{margin:6px 0;color:#475467}
+  pre{background:#0f1720;color:#d5e2f0;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eef0f3}th{color:#667085;font-weight:600}
+  a{color:#2459c7}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+  .locale-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem;font:600 .875rem system-ui,sans-serif}
+  .locale-links a{color:inherit;text-underline-offset:.2em;border:1px solid currentColor;border-radius:2rem;padding:.5rem .7rem}
+  .locale-links a[aria-current]{text-decoration:none;font-weight:800}
+  .locale-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  h1,h2,td,th{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="locale-links" role="navigation" aria-label="Demo language"><a hreflang="tr" lang="tr" href="../tr/">Türkçe</a><a hreflang="en" lang="en" href="../en/" aria-current="page">English</a><a hreflang="de" lang="de" href="../de/">Deutsch</a></div>
+<div class="wrap">
+  <div class="note">Sample report on a fictional e-commerce database, to show the format I deliver. Produced with my read-only <a href="../postgres_health_check.sql">PostgreSQL health-check script</a> (SELECT queries only – nothing is changed). — Geylani K.</div>
+  <h1>Database audit report</h1>
+  <p class="meta">PostgreSQL 15 · database <code>shop_prod</code> (sample) · 4.2 GB · 38 tables</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>2</b><span>High priority</span></div>
+    <div class="kpi"><b>3</b><span>Medium priority</span></div>
+    <div class="kpi"><b>2</b><span>Low priority</span></div>
+    <div class="kpi"><b>~70%</b><span>faster order list after fixes</span></div>
+  </div>
+
+  <div class="card"><h2><span class="sev high">High</span>Missing index on <code>order_items.order_id</code></h2>
+    <p>Foreign key with no index: every order page does a sequential scan over 3.1M rows (avg 420 ms).</p>
+    <pre>CREATE INDEX CONCURRENTLY idx_order_items_order_id ON order_items(order_id);</pre>
+    <p>Expected: order detail query from ~420 ms to &lt;5 ms.</p></div>
+
+  <div class="card"><h2><span class="sev high">High</span>Row level security disabled on 4 public tables</h2>
+    <p><code>customers</code>, <code>addresses</code>, <code>orders</code>, <code>payments_log</code> are reachable through the public API without RLS. Any logged-in user could read other customers' data.</p>
+    <pre>ALTER TABLE customers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "own rows" ON customers FOR SELECT USING (auth.uid() = user_id);</pre></div>
+
+  <div class="card"><h2><span class="sev med">Medium</span>Tables without a primary key</h2>
+    <p><code>import_staging</code> and <code>audit_events</code> have no primary key – duplicates are possible and logical replication will fail.</p></div>
+
+  <div class="card"><h2><span class="sev med">Medium</span>5 unused indexes using 610 MB</h2>
+    <table><tr><th>Index</th><th>Size</th><th>Scans</th></tr>
+      <tr><td>products_name_trgm_old</td><td>240 MB</td><td>0</td></tr>
+      <tr><td>orders_created_at_idx2</td><td>180 MB</td><td>0</td></tr>
+      <tr><td>customers_email_lower_idx (duplicate)</td><td>95 MB</td><td>0</td></tr>
+      <tr><td>…2 more</td><td>95 MB</td><td>0</td></tr></table>
+    <p>Dropping them speeds up writes and saves disk. Checked against a 30-day stats window first.</p></div>
+
+  <div class="card"><h2><span class="sev med">Medium</span>High dead-tuple ratio on <code>sessions</code> (38%)</h2>
+    <p>Autovacuum can't keep up with frequent updates. Tune per-table autovacuum settings and delete expired sessions with a scheduled job.</p></div>
+
+  <div class="card"><h2><span class="sev low">Low</span>Inconsistent naming and types</h2>
+    <p>Mixed <code>camelCase</code>/<code>snake_case</code> columns; prices stored as <code>float</code> in 2 tables – should be <code>numeric(12,2)</code> to avoid rounding errors.</p></div>
+
+  <div class="card"><h2><span class="sev low">Low</span>pg_stat_statements not enabled</h2>
+    <p>Enable it to track slow queries over time.</p></div>
+
+  <div class="card"><h2>What you get</h2>
+    <p>1) This report with priorities, 2) a migration SQL file for the agreed fixes (tested on a copy first), 3) before/after timings, 4) an ER diagram of the current schema.</p></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anrufabrechnung aus Verbindungsdaten · Demo</title>
+<meta name="description" content="Berechnen Sie Anrufkosten anhand von Beispiel- oder lokalen CSV-Verbindungsdaten. Die Daten bleiben im Browser.">
+<link rel="canonical" href="https://geylanikaragenc.com/demos/call-billing/de/">
+<link rel="alternate" hreflang="tr" href="https://geylanikaragenc.com/demos/call-billing/tr/">
+<link rel="alternate" hreflang="en" href="https://geylanikaragenc.com/demos/call-billing/en/">
+<link rel="alternate" hreflang="de" href="https://geylanikaragenc.com/demos/call-billing/de/">
+<link rel="alternate" hreflang="x-default" href="https://geylanikaragenc.com/demos/call-billing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Anrufabrechnung aus Verbindungsdaten · Demo">
+<meta property="og:description" content="Berechnen Sie Anrufkosten anhand von Beispiel- oder lokalen CSV-Verbindungsdaten. Die Daten bleiben im Browser.">
+<meta property="og:url" content="https://geylanikaragenc.com/demos/call-billing/de/">
+<link rel="stylesheet" href="/demos/call-billing/demo.css">
+</head>
+<body>
+<div class="banner">Funktionsfähige Demo mit Beispieldaten. Fügen Sie CSV-Inhalte ein oder wählen Sie Dateien aus. Die Daten bleiben in diesem Browser. Erstellt von Geylani K.</div>
+<nav class="demo-languages" aria-label="Sprache der Demo"><a href="/demos/call-billing/tr/" hreflang="tr" lang="tr">Türkçe</a><a href="/demos/call-billing/en/" hreflang="en" lang="en">English</a><a href="/demos/call-billing/de/" hreflang="de" lang="de" aria-current="page">Deutsch</a></nav>
+<main>
+  <h1>Anrufabrechnung aus monatlichen Verbindungsdaten</h1>
+  <p class="sub">Ordnet jedem Anruf das längste passende Präfix in Ihrer Tarifliste zu, rundet die Dauer auf den gewählten Abrechnungstakt auf und summiert die Kosten je Durchwahl.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Tarifliste <input class="file" type="file" accept=".csv,.txt" id="rateFile" aria-label="CSV-Tarifliste auswählen"></h2>
+      <p>CSV-Spalten: <code>destination, dial_code, rate_per_min</code></p>
+      <textarea id="rates" aria-label="CSV-Tarifliste"></textarea>
+    </div>
+    <div class="card">
+      <h2>2. Verbindungsdaten (CDR) <input class="file" type="file" accept=".csv,.txt" id="cdrFile" aria-label="CSV-Verbindungsdaten auswählen"></h2>
+      <p>CSV-Spalten: <code>datetime, extension, dialled_number, duration_sec</code></p>
+      <textarea id="cdr" aria-label="CSV-Verbindungsdaten"></textarea>
+    </div>
+  </div>
+
+  <div class="row">
+    <label>Abrechnungstakt
+      <select id="inc"><option value="60" selected>Je 60 Sekunden (aufrunden)</option><option value="1">Sekundengenau</option><option value="30">Je 30 Sekunden (aufrunden)</option></select>
+    </label>
+    <label>Mindestabrechnung (Sek.) <input type="number" id="minsec" value="0" min="0" style="width:80px"></label>
+    <label>Währung
+      <select id="cur"><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="$">$ USD</option></select>
+    </label>
+    <label>Präfix entfernen <input id="strip" value="00" style="width:70px;font:inherit;padding:7px 9px;border:1px solid #e2e6ee;border-radius:8px"></label>
+    <button id="run">Berechnen</button>
+    <button class="ghost" id="dlCalls">Anrufkosten als CSV herunterladen</button>
+    <button class="ghost" id="dlExt">Summen je Durchwahl als CSV herunterladen</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="kCalls">–</div><div class="l">Abgerechnete Anrufe</div></div>
+    <div class="kpi"><div class="n" id="kMins">–</div><div class="l">Abgerechnete Minuten</div></div>
+    <div class="kpi"><div class="n" id="kTotal">–</div><div class="l">Gesamtkosten</div></div>
+    <div class="kpi"><div class="n" id="kUnmatched">–</div><div class="l">Nummern ohne Tarif</div></div>
+  </div>
+
+  <h2 style="font-size:16px">Summen je Durchwahl</h2>
+  <div class="tw"><table><thead><tr><th>Durchwahl</th><th class="num">Anrufe</th><th class="num">Abgerechnete Min.</th><th class="num">Kosten</th></tr></thead><tbody id="extRows"></tbody></table></div>
+
+  <h2 style="font-size:16px">Anrufdetails</h2>
+  <div class="tw"><table><thead><tr><th>Datum/Uhrzeit</th><th>Durchw.</th><th>Nummer</th><th>Ziel</th><th>Präfix</th><th class="num">Dauer</th><th class="num">Abgerechnete Sek.</th><th class="num">Preis/Min.</th><th class="num">Kosten</th></tr></thead><tbody id="callRows"></tbody></table></div>
+
+  <details><summary>Wie funktioniert die Zuordnung?</summary>
+    <p>Jede gewählte Nummer wird normalisiert (Leerzeichen, „+“ und internationale Verkehrsausscheidungsziffer werden entfernt) und mit den Präfixen der Tarifliste verglichen. Das längste passende Präfix hat Vorrang. Deshalb geht <code>34 6</code> (Spanien Mobilfunk) vor <code>34</code> (Spanien), wenn beide existieren. Die Dauer wird auf den Abrechnungstakt aufgerundet. Die Kosten werden so berechnet: <code>cost = billed_seconds / 60 × rate_per_min</code>. Nummern ohne passendes Präfix werden markiert und nicht mit Kosten von null angesetzt.</p>
+  </details>
+</main>
+<script src="/demos/call-billing/demo.js" defer></script>
+</body>
+</html>
