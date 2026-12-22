@@ -1,5 +1,6 @@
 /* Blog yazılarından feed.xml (RSS 2.0) üretir.
-   Yazılar Supabase'deki herkese açık blog_posts tablosundan, sitenin kendi okuma anahtarıyla okunur.
+   Yazılar, sitenin blog akışının kullandığı Supabase tablosundan (js/blog-public-feed.js içindeki
+   adres ve herkese açık okuma anahtarı) okunur; böylece akış ile RSS hep aynı kaynağı izler.
    GitHub Actions saatte bir çalıştırır (.github/workflows/rss.yml); elle: node tools/rss.cjs */
 const fs = require('fs');
 const path = require('path');
@@ -8,9 +9,9 @@ const renderMarkdown = require('../js/markdown.js');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://geylanikaragenc.com/';
-const src = fs.readFileSync(path.join(ROOT, 'js/passkey.js'), 'utf8');
-const BASE = /var BASE = '([^']+)'/.exec(src)[1];
-const KEY = /var KEY = '([^']+)'/.exec(src)[1];
+const src = fs.readFileSync(path.join(ROOT, 'js/blog-public-feed.js'), 'utf8');
+const ENDPOINT = /new URL\('(https:\/\/[^']+\/rest\/v1\/[A-Za-z_]+)'\)/.exec(src)[1];
+const KEY = /publishableKey = '(sb_publishable_[\w-]+)'/.exec(src)[1];
 
 const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cdata = s => '<![CDATA[' + String(s).replace(/]]>/g, ']]]]><![CDATA[>') + ']]>';
@@ -45,7 +46,8 @@ function build(posts) {
 }
 
 async function main() {
-  const r = await fetch(BASE + '/rest/v1/blog_posts?select=id,date,text,kind,announce&order=date.desc', { headers: { apikey: KEY } });
+  const r = await fetch(ENDPOINT + '?select=id,date,text,kind,announce&order=date.desc,id.asc&limit=100',
+    { headers: { apikey: KEY }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('Yazılar okunamadı: HTTP ' + r.status);
   const posts = BlogStore.normalizePosts(await r.json());
   fs.writeFileSync(path.join(ROOT, 'feed.xml'), build(posts));
