@@ -47,7 +47,7 @@ const P = [
     tech: ['JavaScript', 'HTML + CSS', 'Supabase', 'PostgreSQL', 'Row Level Security'], live: SITE + 'quatro-store-demo/' },
   { slug: 'tablepay', app: 'tablepay', k: 'tp', name: 'TablePay', acc: '#e08a5f', pts: 4,
     tech: ['Node.js', 'Express', 'iyzico', 'Firebase', 'QR', 'node:test'], demoHome: true },
-  { slug: 'restoran-siteleri', app: 'rs', k: 'rs', nameKey: 'rs.title', acc: '#4ade80', pts: 4, rs: 6, noteKey: 'rs.note',
+  { slug: 'restoran-siteleri', app: 'rs', k: 'rs', nameKey: 'rs.title', acc: '#4ade80', pts: 4, rs: [4, 5, 6, 13, 14, 17], noteKey: 'rs.note',
     tech: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'Cloudflare Tunnel'] }
 ];
 
@@ -71,7 +71,7 @@ function page(p, l) {
   } else if (p.wide) {
     shots = '<section class="pc-sec"><h2>' + E(u.shots) + '</h2><figure class="pc-wide"><img src="../../' + p.wide[0] + '" width="' + p.wide[1] + '" height="' + p.wide[2] + '" loading="lazy" decoding="async" alt="' + E(t(p.k + '.alt')) + '"><figcaption>' + E(t(p.k + '.alt')) + '</figcaption></figure></section>';
   } else if (p.rs) {
-    const items = []; for (let i = 1; i <= p.rs; i++) items.push('<figure><img src="../../img/rs-' + String(i).padStart(2, '0') + '.webp" width="360" height="720" loading="lazy" decoding="async" alt="' + E(t('rs.alt')) + '"></figure>');
+    const items = []; for (const i of p.rs) items.push('<figure><img src="../../img/rs-' + String(i).padStart(2, '0') + '.webp" width="360" height="720" loading="lazy" decoding="async" alt="' + E(t('rs.alt')) + '"></figure>');
     shots = '<section class="pc-sec"><h2>' + E(u.shots) + '</h2><div class="pc-shots tall">' + items.join('') + '</div><p class="pc-note">' + E(t(p.noteKey)) + '</p></section>';
   }
   const links = [];
