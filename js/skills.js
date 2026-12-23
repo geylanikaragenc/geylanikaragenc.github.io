@@ -13,16 +13,16 @@ var SKILLS = [
     { n: { tr: 'Kod güvenlik taraması', en: 'Code security scanning' }, s: 'used', note: { tr: 'Bandit ve pip-audit ile 7 güvenlik uygulamamın test hattı', en: 'Bandit and pip-audit in the test pipeline of my 7 security apps' } },
     { n: { tr: 'Oltalama tespiti', en: 'Phishing detection' }, s: 'used', note: { tr: 'Tarayıcı eklentili oltalama tespit uygulaması; QuaTro Cyber Simulator\'da sahte SMS\'lerle oltalamayı öğreten görevler', en: 'Phishing detection app with a browser extension; QuaTro Cyber Simulator missions that teach smishing with fake texts' } },
     { n: { tr: 'Log analizi', en: 'Log analysis' }, s: 'used', note: { tr: 'SOC uygulamasında Windows olay günlüklerini okudum.', en: 'I used Windows event logs in a SOC application.' } },
-    { n: { tr: 'KVKK ve güvenlik politikaları', en: 'Privacy law (KVKK) and security policy' }, s: 'used', note: { tr: 'QuaTro ve Codlab için aydınlatma metinleri ve kullanım koşulları; bu dönem Güvenlik Politikaları ve Yasal Mevzuat dersi', en: 'Privacy notices and terms for QuaTro and Codlab; Security Policies and Legislation course this term' } }
+    { n: { tr: 'KVKK ve güvenlik politikaları', en: 'Privacy law (KVKK) and security policy' }, s: 'used', note: { tr: 'QuaTro ve CodLab için aydınlatma metinleri ve kullanım koşulları; bu dönem Güvenlik Politikaları ve Yasal Mevzuat dersi', en: 'Privacy notices and terms for QuaTro and CodLab; Security Policies and Legislation course this term' } }
   ] },
   { cat: 'dev', icon: 'code', items: [
     { n: { tr: 'Python', en: 'Python' }, s: 'used', note: { tr: 'Python’ı programlama derslerimde ve yedi masaüstü siber güvenlik uygulamasında kullandım (Tkinter, unittest).', en: 'I used Python in programming courses and seven desktop security apps (Tkinter, unittest).' } },
-    { n: { tr: 'JavaScript', en: 'JavaScript' }, s: 'used', note: { tr: 'QuaTro Cyber Simulator, QuaTro Codlab, TablePay ve restoran siteleri', en: 'QuaTro Cyber Simulator, QuaTro Codlab, TablePay and the restaurant sites' } },
+    { n: { tr: 'JavaScript', en: 'JavaScript' }, s: 'used', note: { tr: 'QuaTro Cyber Simulator, QuaTro CodLab, TablePay ve restoran siteleri', en: 'QuaTro Cyber Simulator, QuaTro CodLab, TablePay and the restaurant sites' } },
     { n: { tr: 'TypeScript', en: 'TypeScript' }, s: 'used', note: { tr: 'StudySystem ve M&H Hotel', en: 'StudySystem and M&H Hotel' } },
     { n: { tr: 'Node.js + Express', en: 'Node.js + Express' }, s: 'used', note: { tr: 'TablePay, CybSec ve M&H Hotel API', en: 'TablePay, CybSec and the M&H Hotel API' } },
     { n: { tr: 'React + Next.js', en: 'React + Next.js' }, s: 'used', note: { tr: 'M&H Hotel’in web sitesinde ve yönetim panelinde kullandım.', en: 'I used these on the M&H Hotel website and admin panel.' } },
-    { n: { tr: 'HTML + CSS', en: 'HTML + CSS' }, s: 'used', note: { tr: 'QuaTro Studio sitesi, 20 restoran sitesi ve bu site', en: 'The QuaTro Studio site, 20 restaurant sites and this one' } },
-    { n: { tr: 'Three.js (3B)', en: 'Three.js (3D)' }, s: 'used', note: { tr: 'Codlab\'ın 3B maskotu Quatro ve 3B avatarlar', en: 'Codlab\'s 3D mascot Quatro and 3D avatars' } },
+    { n: { tr: 'HTML + CSS', en: 'HTML + CSS' }, s: 'used', note: { tr: 'QuaTro Studios sitesi, 16 restoran sitesi ve bu site', en: 'The QuaTro Studios site, 16 restaurant sites and this one' } },
+    { n: { tr: 'Three.js (3B)', en: 'Three.js (3D)' }, s: 'used', note: { tr: 'CodLab\'ın 3B maskotu Quatro ve 3B avatarlar', en: 'CodLab\'s 3D mascot Quatro and 3D avatars' } },
     { n: { tr: 'Blender', en: 'Blender' }, s: 'used', note: { tr: 'QuaTro Cyber Simulator\'ın 3B karakterleri', en: '3D characters of QuaTro Cyber Simulator' } },
     { n: { tr: 'Zod doğrulama', en: 'Zod validation' }, s: 'used', note: { tr: 'StudySystem ve M&H Hotel API’lerinde gelen veriyi doğrulamak için kullandım.', en: 'I used Zod to validate inputs in the StudySystem and M&H Hotel APIs.' } },
     { n: { tr: 'C', en: 'C' }, s: 'used', note: { tr: 'Algoritma ve Programlamaya Giriş ve Bilgisayar Programlama dersleri', en: 'Introduction to Algorithms and Programming, and Computer Programming courses' } },
@@ -36,8 +36,8 @@ var SKILLS = [
     { n: { tr: 'SQLite', en: 'SQLite' }, s: 'used', note: { tr: 'CybSec', en: 'CybSec' } },
     { n: { tr: 'Firebase', en: 'Firebase' }, s: 'used', note: { tr: 'TablePay’de sipariş ve ödeme verilerini saklamak için kullandım.', en: 'I used Firebase for order and payment data in TablePay.' } },
     { n: { tr: 'Docker Compose', en: 'Docker Compose' }, s: 'used', note: { tr: 'M&H Hotel’de PostgreSQL ve Redis’i Docker Compose ile çalıştırdım.', en: 'I used Docker Compose to run PostgreSQL and Redis for M&H Hotel.' } },
-    { n: { tr: 'Git + GitHub', en: 'Git + GitHub' }, s: 'used', note: { tr: 'Tüm projelerim; QuaTro, Codlab ve bu site GitHub Pages\'te', en: 'All my projects; QuaTro, Codlab and this site run on GitHub Pages' } },
-    { n: { tr: 'PWA ve Android (TWA)', en: 'PWA and Android (TWA)' }, s: 'used', note: { tr: 'QuaTro ve Codlab: çevrimdışı çalışma, Google Play paketi', en: 'QuaTro and Codlab: offline support, Google Play package' } },
+    { n: { tr: 'Git + GitHub', en: 'Git + GitHub' }, s: 'used', note: { tr: 'Tüm projelerim; QuaTro, CodLab ve bu site GitHub Pages\'te', en: 'All my projects; QuaTro, CodLab and this site run on GitHub Pages' } },
+    { n: { tr: 'PWA ve Android (TWA)', en: 'PWA and Android (TWA)' }, s: 'used', note: { tr: 'QuaTro ve CodLab: çevrimdışı çalışma, Google Play paketi', en: 'QuaTro and CodLab: offline support, Google Play package' } },
     { n: { tr: 'iyzico entegrasyonu', en: 'iyzico integration' }, s: 'used', note: { tr: 'TablePay’in ödeme akışında ve 3D Secure adımında kullandım.', en: 'I used iyzico for TablePay’s checkout and 3D Secure flow.' } },
     { n: { tr: 'Cloudflare Tunnel', en: 'Cloudflare Tunnel' }, s: 'used', note: { tr: 'Restoranlar için hazırladığım demo sitelerine hızlı bağlantı vermek için kullandım.', en: 'I used Cloudflare Tunnel to share quick links to the restaurant demos.' } },
     { n: { tr: 'Windows paketleme', en: 'Windows packaging' }, s: 'used', note: { tr: 'Güvenlik uygulamalarının .exe derlemeleri ve PowerShell kurulumları', en: '.exe builds and PowerShell installers for the security apps' } }

@@ -3,17 +3,17 @@
   'use strict';
   const applicationEndpoint=window.GKCodLabApplication?.endpoint === '/api/codlab-test' ? '/api/codlab-test' : null;
   const content={
-    tr:{label:'Hesapsız mini deneme',heading:'QuaTro CodLab · Lite',intro:'Üç kısa alıştırmayla kodu okumayı ve ne yapacağını tahmin etmeyi dene. Bu bağımsız portföy demosu, QuaTro CodLab’ın tam sürümü değildir.',
+    tr:{label:'Mini deneme',heading:'QuaTro CodLab · Lite',intro:'Üç kısa alıştırmayla kodu okumayı ve ne yapacağını tahmin etmeyi dene. Bu bağımsız portföy demosu, QuaTro CodLab’ın tam sürümü değildir.',
       preview:'ALIŞTIRMA DEFTERİ',check:'Yanıtı kontrol et',retry:'Bir daha düşün.',next:'Sonraki alıştırma',finish:'Sonucu gör',done:'Tüm alıştırmaları çözdün.',repeat:'Yeniden başla',progress:'Alıştırma ilerlemesi',
-      original:'QuaTro CodLab’ın tam sürümünü aç ↗',test:'Tam sürümü test etmek ister misin?',testBody:'Tam uygulama için test daveti planlanıyor.',gmail:'Gmail adresin',invite:'Test daveti iste',consent:'Test başvurum için Gmail adresimin iletilmesini kabul ediyorum.',privacy:'Aydınlatma metni',sent:'Test başvurun alındı.',failure:'Başvuru gönderilemedi. Biraz sonra tekrar dene.',sending:'Gönderiliyor…',closed:'Başvurular henüz açık değil. Bu önizleme Gmail adresi toplamaz ve e-posta göndermez.',
+      original:'QuaTro CodLab’ın tam sürümünü aç ↗',test:'Android sürümünü test etmek ister misin?',testBody:'Web sürümü yayında. Android uygulaması için test daveti planlanıyor.',gmail:'Gmail adresin',invite:'Test daveti iste',consent:'Test başvurum için Gmail adresimin iletilmesini kabul ediyorum.',privacy:'Aydınlatma metni',sent:'Test başvurun alındı.',failure:'Başvuru gönderilemedi. Biraz sonra tekrar dene.',sending:'Gönderiliyor…',closed:'Başvurular henüz açık değil. Bu önizleme Gmail adresi toplamaz ve e-posta göndermez.',
       chapters:[
         {title:'Kutuların sırası',prompt:'Ekranda hangi sayı görünür?',code:'let lamp = 2;\nlamp = lamp + 3;\nconsole.log(lamp);',options:['2','3','5'],right:2,explanation:'lamp önce 2’dir. İkinci satır 3 ekler ve sonucu yeniden lamp’e yazar.'},
         {title:'Karar kapısı',prompt:'Hangi metin yazdırılır?',code:'level = 4\nif level >= 5:\n    print("ileri")\nelse:\n    print("başla")',options:['ileri','başla','İkisi de'],right:1,explanation:'4, 5’e eşit veya büyük değildir; bu yüzden else içindeki komut çalışır.'},
         {title:'Say ve topla',prompt:'Döngü bittiğinde stars kaçtır?',code:'stars = 0\nfor step in [1, 2, 3]:\n    stars = stars + step\nprint(stars)',options:['6','3','0'],right:0,explanation:'Döngü sırayla 1, 2 ve 3 ekler: 0 + 1 + 2 + 3 = 6.'}
       ]},
-    en:{label:'No-account mini demo',heading:'QuaTro CodLab · Lite',intro:'Read code and predict what it will do in three short exercises. This independent portfolio demo is not the full QuaTro CodLab app.',
+    en:{label:'Mini demo',heading:'QuaTro CodLab · Lite',intro:'Read code and predict what it will do in three short exercises. This independent portfolio demo is not the full QuaTro CodLab app.',
       preview:'EXERCISE BOOK',check:'Check your answer',retry:'Think it through again.',next:'Next exercise',finish:'See results',done:'You solved all the exercises.',repeat:'Start again',progress:'Exercise progress',
-      original:'Open the full QuaTro CodLab ↗',test:'Want to test the full app?',testBody:'Test invitations for the full app are planned.',gmail:'Your Gmail address',invite:'Request a test invitation',consent:'I agree to submit my Gmail address for this test application.',privacy:'Privacy notice',sent:'Your test application was received.',failure:'The application could not be sent. Please try again.',sending:'Sending…',closed:'Applications are not open yet. This preview does not collect Gmail addresses or send email.',
+      original:'Open the full QuaTro CodLab ↗',test:'Want to test the Android version?',testBody:'The web version is live. Test invitations for the Android app are planned.',gmail:'Your Gmail address',invite:'Request a test invitation',consent:'I agree to submit my Gmail address for this test application.',privacy:'Privacy notice',sent:'Your test application was received.',failure:'The application could not be sent. Please try again.',sending:'Sending…',closed:'Applications are not open yet. This preview does not collect Gmail addresses or send email.',
       chapters:[
         {title:'Order of operations',prompt:'Which number appears on the screen?',code:'let lamp = 2;\nlamp = lamp + 3;\nconsole.log(lamp);',options:['2','3','5'],right:2,explanation:'lamp starts at 2. The second line adds 3 and writes the new value back to lamp.'},
         {title:'The decision gate',prompt:'Which text is printed?',code:'level = 4\nif level >= 5:\n    print("go")\nelse:\n    print("start")',options:['go','start','Both'],right:1,explanation:'4 is not greater than or equal to 5, so the instruction inside else runs.'},
@@ -36,7 +36,7 @@
     const send=make('button',{type:applicationEndpoint?'submit':'button',disabled:!applicationEndpoint},L.invite);
     const controls=make('div',{class:'cld-invite-field'},make('label',{},L.gmail,email),send);
     const notice=make('p',{id:'cld-invite-disabled',role:'status','aria-live':'polite'},applicationEndpoint?'':L.closed);
-    const privacyLink=()=>make('a',{class:'cld-invite-policy',href:'/yasal/cihaz-tercihleri/#codlab-basvuru',target:'_blank',rel:'noopener noreferrer'},L.privacy);
+    const privacyLink=()=>make('a',{class:'cld-invite-policy',href:'/yasal/',target:'_blank',rel:'noopener noreferrer'},L.privacy);
     let content=controls;
     if(applicationEndpoint){
       const check=make('input',{type:'checkbox',required:true});

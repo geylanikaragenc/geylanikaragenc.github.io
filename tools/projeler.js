@@ -28,17 +28,17 @@ const P = [
   { slug: 'cyber-simulator', app: 'quatro', k: 'qt', name: 'QuaTro Cyber Simulator', acc: '#56e0cb', pts: 5, shots: 5, tall: true,
     tech: ['JavaScript', 'HTML + CSS', 'Web Audio', 'Blender', 'PWA', 'Android (TWA)', 'GitHub Actions'],
     live: SITE + 'quatro-web/', role: QUATRO_ROLE },
-  { slug: 'codlab', app: 'codlab', k: 'cl', name: 'QuaTro Codlab', acc: '#a78bfa', pts: 5, shots: 4, tall: true,
+  { slug: 'codlab', app: 'codlab', k: 'cl', name: 'QuaTro CodLab', acc: '#a78bfa', pts: 5, shots: 4, tall: true,
     tech: ['JavaScript', 'SQL', 'Three.js', 'Web Worker', 'Supabase', 'Google OAuth', 'Web Push', 'PWA'],
     live: SITE + 'codlab/',
     role: {
       tr: [QUATRO_ROLE.tr[0],
-           "QuaTro Codlab'ı web'de yayına aldık ve Google Play dahili test aşamasına getirdik.",
+           "QuaTro CodLab'ı web'de yayına aldık ve Google Play dahili test aşamasına getirdik.",
            "Supabase (PostgreSQL) üzerinde hesaplar, haftalık lig ve bildir/engelle özelliklerini kurduk; SQL migration'ları ve yetkilendirmeyle çalıştım.",
            "Profillerin kaydedilmemesine yol açan veritabanı kısıtı hatasını buldum; geçici çözümle kullanıcıları korudum, düzeltmeyi yerel PostgreSQL 16'da test edip canlıya aldım.",
            'Android paketini GitHub Actions ile ürettik; KVKK metni ve hesap silme akışını hazırladık.'],
       en: [QUATRO_ROLE.en[0],
-           'Launched QuaTro Codlab on the web and brought it to internal testing on Google Play.',
+           'Launched QuaTro CodLab on the web and brought it to internal testing on Google Play.',
            'Built accounts, weekly leagues and report/block features on Supabase (PostgreSQL); worked with SQL migrations and authorization.',
            'Found a database constraint bug that stopped profiles from saving; protected users with a temporary fix, tested the real fix on a local PostgreSQL 16 and shipped it.',
            'Built the Android package with GitHub Actions; prepared the privacy notice (KVKK) and the account deletion flow.']
@@ -46,13 +46,16 @@ const P = [
   { slug: 'quatro-store', app: 'store', k: 'st', name: 'QuaTro Store', acc: '#f5b638', pts: 4, wide: ['img/st-01.webp', 960, 577],
     tech: ['JavaScript', 'HTML + CSS', 'Supabase', 'PostgreSQL', 'Row Level Security'], live: SITE + 'quatro-store-demo/' },
   { slug: 'tablepay', app: 'tablepay', k: 'tp', name: 'TablePay', acc: '#e08a5f', pts: 4,
-    tech: ['Node.js', 'Express', 'iyzico', 'Firebase', 'QR', 'node:test'], demoHome: true },
+    tech: ['Node.js', 'Express', 'iyzico', 'Firebase', 'QR', 'node:test'] },
   { slug: 'restoran-siteleri', app: 'rs', k: 'rs', nameKey: 'rs.title', acc: '#4ade80', pts: 4, rs: [4, 5, 6, 13, 14, 17], noteKey: 'rs.note',
     tech: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'Cloudflare Tunnel'] }
 ];
 
-const LIVE = { tr: { qt: 'Tarayıcıda oyna', cl: "Web'de dene", st: 'Demoyu aç', tp: 'Ana sayfadaki telefon demosunu dene' },
-               en: { qt: 'Play in the browser', cl: 'Try it on the web', st: 'Open the demo', tp: 'Try the phone demo on the home page' } };
+/* Tabletin Projeler klasöründe duran uygulamalar (js/main.js, projectApps). Diğerlerinin bağlantısı ana sayfaya gider. */
+const TABLET_APPS = ['quatro'];
+
+const LIVE = { tr: { qt: 'Tarayıcıda oyna', cl: "Web'de dene", st: 'Demoyu aç' },
+               en: { qt: 'Play in the browser', cl: 'Try it on the web', st: 'Open the demo' } };
 
 function page(p, l) {
   const t = k => I18N[l][k] || I18N.tr[k] || '';
@@ -76,8 +79,7 @@ function page(p, l) {
   }
   const links = [];
   if (p.live) links.push('<a class="pc-btn" href="' + p.live + '">' + E(LIVE[l][p.k]) + ' ↗</a>');
-  if (p.demoHome) links.push('<a class="pc-btn" href="../../#projeler/tablepay">' + E(LIVE[l].tp) + '</a>');
-  links.push('<a class="pc-btn ghost" href="../../#projeler/' + p.app + '">' + E(u.home) + '</a>');
+  links.push('<a class="pc-btn ghost" href="../../' + (TABLET_APPS.includes(p.app) ? '#projeler/' + p.app : '') + '">' + E(u.home) + '</a>');
   links.push('<a class="pc-btn ghost" href="../../cv/' + (l === 'tr' ? '' : 'en.html') + '">' + E(u.cv) + '</a>');
   const others = P.filter(o => o !== p).map(o => '<li><a href="../' + o.slug + '/' + (l === 'tr' ? '' : 'en.html') + '">' + E(o.nameKey ? t(o.nameKey) : o.name) + '</a></li>').join('');
   const desc = t(p.k + '.desc');

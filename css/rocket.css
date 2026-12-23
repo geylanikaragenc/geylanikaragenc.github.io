@@ -42,3 +42,7 @@ html.light #top-rocket:focus-visible{outline-color:#503788}
 html.light .rocket-flight{filter:drop-shadow(0 1px 2px #41297580)}
 @media(prefers-reduced-motion:reduce){.rocket-astronaut *{animation:none!important}}
 @media print{#rocket-scene,#top-rocket{display:none}}
+/* Roket ve ay, dar ekranlarda başlığın üstüne binmesin: etiket ayın sağından, ad ayın altından başlar. */
+@media(max-width:1180px){body #home>#top .kicker{padding-inline-start:max(0px,calc(88px - 6vw))}}
+@media(max-width:639px){body #home>#top .kicker{padding-inline-start:max(0px,calc(70px - 6vw))}}
+@media(min-width:640px) and (max-width:1180px){body #home>#top .kicker{margin-top:42px}}

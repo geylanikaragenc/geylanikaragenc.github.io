@@ -18,9 +18,9 @@ D = {
   'title': 'Siber Güvenlik Öğrencisi · Yazılım Geliştirici', 'loc': 'İstanbul',
   'h': {'profile': 'Profil', 'exp': 'Deneyim', 'edu': 'Eğitim', 'proj': 'Projeler', 'skills': 'Yetenekler', 'certs': 'Sertifikalar', 'langs': 'Diller'},
   'dl': 'PDF indir', 'school': 'Okul e-postası', 'back': 'Siteye dön',
-  'profile': "Siber Güvenlik önlisans 2. sınıf öğrencisi (GNO 3,70/4) ve QuaTro Studios kurucu ortağı. Canlı yayındaki kod öğretme uygulaması QuaTro Codlab'da hata ayıklama ve veritabanı deneyimi edindim. Staj, yarı zamanlı ve giriş seviyesi IT / siber güvenlik fırsatları arıyorum.",
+  'profile': "Siber Güvenlik önlisans 2. sınıf öğrencisi (GNO 3,70/4) ve QuaTro Studios kurucu ortağı. Canlı yayındaki kod öğretme uygulaması QuaTro CodLab'da hata ayıklama ve veritabanı deneyimi edindim. Staj, yarı zamanlı ve giriş seviyesi IT / siber güvenlik fırsatları arıyorum.",
   'exp': [('Kurucu Ortak ve Geliştirici', 'QuaTro Studios', 'Kasım 2026 – devam ediyor', [
-     "QuaTro Codlab'ı web'de yayına aldık ve Google Play dahili test aşamasına getirdik.",
+     "QuaTro CodLab'ı web'de yayına aldık ve Google Play dahili test aşamasına getirdik.",
      'Supabase (PostgreSQL) üzerinde hesaplar, haftalık lig ve bildir/engelle özelliklerini kurduk; SQL migration\'ları ve yetkilendirmeyle çalıştım.',
      'Profillerin kaydedilmemesine yol açan veritabanı kısıtı hatasını buldum; geçici çözümle kullanıcıları korudum, düzeltmeyi yerel PostgreSQL 16\'da test edip canlıya aldım.',
      'Android paketini GitHub Actions ile ürettik; KVKK metni ve hesap silme akışını hazırladık.'])],
@@ -29,7 +29,7 @@ D = {
      'Araştırma ödevleri: log analizi ile saldırı tespiti, steganografi, honeypot']),
    ('İstanbul Üniversitesi (AUZEF)', 'Önlisans, Bilgisayar Programcılığı', 'Eylül 2026 – Haziran 2028 (1. sınıf)', [
      'Dersler: Açık Kaynak İşletim Sistemleri, Algoritma ve Programlamaya Giriş, Veri Tabanı Tasarımı, Programcılar İçin Matematik'])],
-  'proj': [('QuaTro Codlab', "SQL, Python, JavaScript, C#, HTML ve CSS'i 5 seviyede öğreten uygulama; Oracle ve SQL Server tarzı 60 senaryolu lab. PWA olarak geliştirildi, TWA ile Android'e paketlendi. geylanikaragenc.com/codlab"),
+  'proj': [('QuaTro CodLab', "SQL, Python, JavaScript, C#, HTML ve CSS'i 5 seviyede öğreten uygulama; Oracle ve SQL Server tarzı 60 senaryolu lab. PWA olarak geliştirildi, TWA ile Android'e paketlendi. geylanikaragenc.com/codlab"),
            ('QuaTro Cyber Simulator', "Tarayıcıda çalışan strateji oyunu: görevler, ağ haritası ve konsol; sahte kargo/banka SMS'leriyle smishing farkındalığı. geylanikaragenc.com/quatro-web"),
            ('Kişisel portföy sitesi', 'geylanikaragenc.com: projeler, dersler ve yetenekler.')],
   'skills': [('Siber güvenlik', 'Ağ güvenliği, Linux, Wireshark, Nmap, log analizi, IDS/IPS temelleri'),
@@ -44,9 +44,9 @@ D = {
   'title': 'Cybersecurity Student · Software Developer', 'loc': 'Istanbul',
   'h': {'profile': 'Profile', 'exp': 'Experience', 'edu': 'Education', 'proj': 'Projects', 'skills': 'Skills', 'certs': 'Certificates', 'langs': 'Languages'},
   'dl': 'Download PDF', 'school': 'School email', 'back': 'Back to the site',
-  'profile': "Second-year cybersecurity associate degree student (GPA 3.70/4) and co-founder of QuaTro Studios. I gained debugging and database experience on QuaTro Codlab, a live app that teaches coding. Looking for internships, part-time and entry-level IT / cybersecurity roles.",
+  'profile': "Second-year cybersecurity associate degree student (GPA 3.70/4) and co-founder of QuaTro Studios. I gained debugging and database experience on QuaTro CodLab, a live app that teaches coding. Looking for internships, part-time and entry-level IT / cybersecurity roles.",
   'exp': [('Co-founder and Developer', 'QuaTro Studios', 'November 2026 – present', [
-     'Launched QuaTro Codlab on the web and brought it to internal testing on Google Play.',
+     'Launched QuaTro CodLab on the web and brought it to internal testing on Google Play.',
      'Built accounts, weekly leagues and report/block features on Supabase (PostgreSQL); worked with SQL migrations and authorization.',
      'Found a database constraint bug that stopped profiles from saving; protected users with a temporary fix, tested the real fix on a local PostgreSQL 16 and shipped it.',
      'Built the Android package with GitHub Actions; prepared the privacy notice (KVKK) and the account deletion flow.'])],
@@ -55,7 +55,7 @@ D = {
      'Research assignments: attack detection through log analysis, steganography, honeypots']),
    ('Istanbul University (AUZEF)', 'Associate degree, Computer Programming', 'September 2026 – June 2028 (1st year)', [
      'Courses: Open Source Operating Systems, Introduction to Algorithms and Programming, Database Design, Mathematics for Programmers'])],
-  'proj': [('QuaTro Codlab', 'An app that teaches SQL, Python, JavaScript, C#, HTML and CSS across 5 levels, with 60 scenario labs in the style of Oracle and SQL Server. Built as a PWA and packaged for Android with TWA. geylanikaragenc.com/codlab'),
+  'proj': [('QuaTro CodLab', 'An app that teaches SQL, Python, JavaScript, C#, HTML and CSS across 5 levels, with 60 scenario labs in the style of Oracle and SQL Server. Built as a PWA and packaged for Android with TWA. geylanikaragenc.com/codlab'),
            ('QuaTro Cyber Simulator', 'A browser strategy game with missions, a network map and a console; builds smishing awareness with fake parcel and bank texts. geylanikaragenc.com/quatro-web'),
            ('Personal portfolio site', 'geylanikaragenc.com: projects, courses and skills.')],
   'skills': [('Cybersecurity', 'Network security, Linux, Wireshark, Nmap, log analysis, IDS/IPS basics'),

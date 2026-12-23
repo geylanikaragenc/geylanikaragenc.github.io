@@ -28,7 +28,7 @@ Kişisel site: sade HTML, CSS ve JavaScript. Hiçbir kurulum ya da kütüphane g
 | `js/markdown.js` | Yazıları biçimlendiren küçük çevirici; ```js, ```bash, ```sql, ```python, ```c, ```css, ```html bloklarını renkli gösterir. Tablette her yazıda okuma süresi, 3 ve daha çok ara başlıkta içindekiler çıkar |
 | `js/network.js` | Girişteki canlı ağ animasyonu |
 | `js/main.js` | Dil, açılış, blog çekmecesi, duyuru bandı, terminal, TablePay demosu, galeri, iletişim |
-| `img/` | Restoran sitelerinin mobil önizlemeleri (`rs-*`), QuaTro Cyber Simulator (`qt-*`) ve QuaTro Codlab (`cl-*`) ekranları |
+| `img/` | Restoran sitelerinin mobil önizlemeleri (`rs-*`), QuaTro Cyber Simulator (`qt-*`) ve QuaTro CodLab (`cl-*`) ekranları |
 | `CNAME` | GitHub Pages için alan adı |
 
 ## Blog ve duyurular
